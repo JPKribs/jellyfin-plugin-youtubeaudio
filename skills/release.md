@@ -50,7 +50,7 @@ A feature release is cut on `unstable`, then **Sync Branches** with `promote` mo
 
     Every check must run on the commit that is released. Run them again after any later change.
 
-6. **Pages.** Install the zip on a test server and open each tab and both public pages.
+6. **Pages.** Install the zip on a test server and open each tool and both public pages.
 
 7. **Docs.** Every page describes this release. Retake any screenshot whose subject changed, and all of them when the Stolon version changed, with the [screenshot kit](documentation.md#screenshot-kit). Open each new PNG and look at it. Update [Versioning](../docs/Versioning.md) when the schema reader or the upgrade path changed.
 
@@ -111,7 +111,7 @@ Follow these steps in order, and skip none.
     git pull --ff-only
     ```
 
-6. **Verify.** On a test server, add the repository URL, install the release from the catalog, restart, and open each tab.
+6. **Verify.** On a test server, add the repository URL, install the release from the catalog, restart, and open each tool.
 
 ## When a Release Is Wrong
 

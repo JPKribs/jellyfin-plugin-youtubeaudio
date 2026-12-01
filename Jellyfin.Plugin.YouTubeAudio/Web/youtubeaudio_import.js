@@ -1,5 +1,5 @@
 // youtubeaudio_import.js
-// Drives the Import tab, where downloaded songs are tagged, given covers, and imported into the library.
+// Drives the Import tool, where downloaded songs are tagged, given covers, and imported into the library.
 
 import { countText, createPage, createAudioPlayer, createFilteredList, createImagePicker, confirmDialog } from './configurationpage?name=youtubeaudio_shared.js';
 
@@ -754,7 +754,6 @@ export default function (view) {
     }
 
     var page = createPage(view, {
-        tabIndex: 1,
         bind: bindEvents,
         load: loadPage,
         onHide: function () {

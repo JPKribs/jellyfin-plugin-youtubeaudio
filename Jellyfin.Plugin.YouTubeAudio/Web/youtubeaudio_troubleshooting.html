@@ -1,0 +1,44 @@
+<!-- youtubeaudio_troubleshooting.html -->
+<!-- The Troubleshooting tool: resets that clear the download queue or the whole download cache. -->
+
+<div id="YouTubeAudioTroubleshootingPage" data-role="page" class="page type-interior pluginConfigurationPage"
+     data-require="emby-button"
+     data-controller="__plugin/youtubeaudio_troubleshooting.js">
+    <div data-role="content">
+        <div class="content-primary">
+            <div class="verticalSection verticalSection-extrabottompadding">
+                <div class="fieldDescription" data-str="ResetIntro">Both stop running downloads first and cannot be undone.</div>
+
+                <div id="resetStatus" class="stolon-status-text" role="status"></div>
+
+                <!-- Resets -->
+                <!-- Clears the queue or the whole download cache. -->
+                <h3 class="stolon-subsection-title" data-str="Reset">Reset</h3>
+                <div class="stolon-reset-group">
+                    <div class="stolon-reset-row">
+                        <span class="stolon-collapsible-tile" aria-hidden="true"><span class="material-icons">playlist_remove</span></span>
+                        <div class="stolon-reset-info">
+                            <div data-str="HeaderResetQueue">Reset queue</div>
+                            <div class="fieldDescription" data-str="ResetQueueHelp">Clears the download queue and deletes the cached files of every item not yet imported.</div>
+                        </div>
+                        <button is="emby-button" type="button" id="btnResetQueue" class="raised stolon-button stolon-destructive stolon-small">
+                            <span data-str="Reset">Reset</span>
+                        </button>
+                    </div>
+                    <div class="stolon-reset-row stolon-reset-row-nuclear">
+                        <span class="stolon-collapsible-tile stolon-red" aria-hidden="true"><span class="material-icons">delete_forever</span></span>
+                        <div class="stolon-reset-info">
+                            <div data-str="HeaderResetCache">Reset cache</div>
+                            <div class="fieldDescription" data-str="ResetCacheHelp">Deletes every file in the download cache and clears the download queue.</div>
+                        </div>
+                        <button is="emby-button" type="button" id="btnResetCache" class="raised stolon-button stolon-destructive stolon-small">
+                            <span data-str="ButtonResetAll">Reset all</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <link rel="stylesheet" href="configurationpage?name=youtubeaudio_stolon.css">
+</div>

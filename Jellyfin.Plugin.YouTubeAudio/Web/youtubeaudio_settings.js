@@ -1,7 +1,7 @@
 // youtubeaudio_settings.js
-// Drives the Settings tab, where each section saves its own part of the plugin config.
+// Drives the Settings tool, where each section saves its own part of the plugin config.
 
-import { createPage, createCheckbox, createOrderedList, createSaveBar, confirmDialog, fillLinks } from './configurationpage?name=youtubeaudio_shared.js';
+import { createPage, createCheckbox, createOrderedList, createSaveBar, fillLinks } from './configurationpage?name=youtubeaudio_shared.js';
 
 // COVER_TEXT_KEYS
 // The translation key that names each text line a generated cover can show, by stored key.
@@ -207,36 +207,6 @@ export default function (view) {
             .then(function () { if (btn) btn.disabled = false; });
     }
 
-    // resetQueue
-    // Stops downloads and clears the queue with its cached files, after a confirm.
-    function resetQueue() {
-        confirmDialog(t.tr('ConfirmResetQueue'), {
-            title: t.tr('HeaderResetQueue'),
-            confirmText: t.tr('Reset'),
-            destructive: true
-        }).then(function (ok) {
-            if (!ok) return;
-            Shared.apiRequest('ResetQueue', 'POST')
-                .then(function () { Shared.setStatus('resetStatus', t.tr('MessageQueueReset'), false); })
-                .catch(function (err) { Shared.errorText(err, t.tr('ErrorResetQueue')).then(function (text) { Shared.setStatus('resetStatus', text, true); }); });
-        });
-    }
-
-    // resetCache
-    // Stops downloads, deletes every cached file, and clears the queue, after a confirm.
-    function resetCache() {
-        confirmDialog(t.tr('ConfirmResetCache'), {
-            title: t.tr('HeaderResetCache'),
-            confirmText: t.tr('ButtonResetAll'),
-            destructive: true
-        }).then(function (ok) {
-            if (!ok) return;
-            Shared.apiRequest('ResetCache', 'POST')
-                .then(function () { Shared.setStatus('resetStatus', t.tr('MessageCacheReset'), false); })
-                .catch(function (err) { Shared.errorText(err, t.tr('ErrorResetCache')).then(function (text) { Shared.setStatus('resetStatus', text, true); }); });
-        });
-    }
-
     // bindEvents
     // Wires the page's controls once, on the first viewshow.
     function bindEvents() {
@@ -284,12 +254,9 @@ export default function (view) {
 
         Shared.bindClick('btnUpdateYtDlp', updateYtDlp);
 
-        Shared.bindClick('btnResetQueue', resetQueue);
-        Shared.bindClick('btnResetCache', resetCache);
     }
 
     var page = createPage(view, {
-        tabIndex: 2,
         bind: bindEvents,
         load: loadConfig
     });

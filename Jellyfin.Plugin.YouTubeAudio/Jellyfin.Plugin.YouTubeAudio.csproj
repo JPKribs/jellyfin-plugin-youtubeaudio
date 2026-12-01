@@ -54,6 +54,7 @@
     <JellyfinString Include="Reset" />
     <JellyfinString Include="Settings" />
     <JellyfinString Include="Track" />
+    <JellyfinString Include="TabDashboard" />
     <JellyfinString Include="TrackCount" />
   </ItemGroup>
 

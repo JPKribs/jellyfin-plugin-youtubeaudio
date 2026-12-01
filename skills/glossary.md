@@ -7,13 +7,21 @@ The agreed name for every concept in this plugin. The UI, the docs, messages, an
 * Never use a word from the **Not** column for the concept.
 * Add a term here before it appears anywhere else. Rename it here first when it changes, then everywhere in the same commit.
 
+## The Page
+
+| Term | Meaning | In Code | Not |
+| :--- | :--- | :--- | :--- |
+| Tool | One entry in the YouTube Audio page's sidebar, with its own page. **Dashboard**, **Download**, **Import**, **Settings**, and **Troubleshooting** | `getTools` | Tab, page, section |
+| Dashboard | The first tool, whose cards sum up the queue, the downloaded files, the playlist imports, the music library, and the approved users | `youtubeaudio_dashboard` | Overview, home |
+| Troubleshooting | The tool that holds **Reset queue** and **Reset cache** | `youtubeaudio_troubleshooting` | Maintenance, advanced |
+
 ## Sources
 
 | Term | Meaning | In Code | Not |
 | :--- | :--- | :--- | :--- |
-| Source | Where songs come from, picked with a card on the **Download** tab | `IPlaylistSource` for an export, `QueueItem.Source` | Provider, origin |
+| Source | Where songs come from, picked with a card in **Download** | `IPlaylistSource` for an export, `QueueItem.Source` | Provider, origin |
 | YouTube URL | A YouTube video or playlist link to queue | `QueueUrlRequest.Url` | Link field, address |
-| Playlist export | A file the Music app or Exportify wrote, uploaded on the **Download** tab | `PlaylistImportRequest` | Playlist file, dump |
+| Playlist export | A file the Music app or Exportify wrote, uploaded in **Download** | `PlaylistImportRequest` | Playlist file, dump |
 | Apple Music | Playlist and library exports from the Music app | `AppleMusicPlaylistSource`, `AppleMusicLibrarySource` | iTunes |
 | Spotify | Playlist exports written by Exportify | `SpotifyPlaylistSource` | |
 | Replace a song | Swaps a library song's audio for a different YouTube upload | `ReplaceSongRequest` | Redownload, overwrite |
@@ -23,9 +31,9 @@ The agreed name for every concept in this plugin. The UI, the docs, messages, an
 
 | Term | Meaning | In Code | Not |
 | :--- | :--- | :--- | :--- |
-| Queue | The songs waiting to download, downloading, downloaded, or failed, on the **Download** tab | `QueueDatabase` | List, backlog |
+| Queue | The songs waiting to download, downloading, downloaded, or failed, in **Download** | `QueueDatabase` | List, backlog |
 | Queue item | One song in the queue, drawn as a media card with its status and **Change link** | `QueueItem`, `renderQueueRow` | Job, task, entry |
-| Status cards | The cards above the queue, one per status with its count, that each show only songs with that status | `QUEUE_STATES` | Count cards, tiles, filters |
+| Status cards | The cards above the queue in **Download**, one per status with its count, that each show only songs with that status. The **Dashboard** cards are status cards too, each with a pill and a chart | `QUEUE_STATES`, `createStatusCardGrid` | Count cards, tiles, filters |
 | Download | Turns a queued song into an audio file in the download cache with yt-dlp | `DownloadService` | Fetch, rip |
 | Match | The YouTube upload a playlist track downloads from, found when it downloads | `YouTubeMatcher` | Hit, result |
 | Check match | The badge on a queue item whose match is worth a look, with its note | `MatchNote` | Warning, low confidence |
@@ -40,7 +48,7 @@ The agreed name for every concept in this plugin. The UI, the docs, messages, an
 | Queued | Waiting to download | `QueueStatus.Queued` |
 | Downloading | Being downloaded now | `QueueStatus.Downloading` |
 | Downloaded | In the download cache, ready to import | `QueueStatus.Downloaded` |
-| Imported | Filed in the library, and shown on neither tab | `QueueStatus.Imported` |
+| Imported | Filed in the library, and shown in neither **Download** nor **Import** | `QueueStatus.Imported` |
 | Error | Failed, with the reason on the row | `QueueStatus.Error` |
 
 The [public queue](../docs/PublicQueue.md) names each status for any signed in user. Its pills read **Waiting**, **Downloading**, **Downloaded**, and **Failed**.
@@ -57,7 +65,7 @@ The [public queue](../docs/PublicQueue.md) names each status for any signed in u
 | Term | Meaning | In Code | Not |
 | :--- | :--- | :--- | :--- |
 | Import | Files downloaded songs into the music library | `LibraryService`, `POST Import` | Move, publish |
-| Downloaded file | A downloaded song on the **Import** tab, before it is imported | `QueueItemDto` | Staged file, track |
+| Downloaded file | A downloaded song in **Import**, before it is imported | `QueueItemDto` | Staged file, track |
 | Tags | The title, artist, album, and other details written into a file | `TagUpdateRequest` | Metadata fields, ID3 |
 | Bulk updates | Copies filled fields into every selected file | | Batch edit, mass edit |
 | Featured artists | Artists credited with "feat." on a song | `FeaturedArtist` | Feat. Artists, guests |

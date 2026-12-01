@@ -1,16 +1,12 @@
 <div id="YouTubeAudioDownloadPage" data-role="page"
-     class="page type-interior pluginConfigurationPage withTabs"
+     class="page type-interior pluginConfigurationPage"
      data-require="emby-input,emby-button"
      data-controller="__plugin/youtubeaudio_download.js">
     <div data-role="content">
         <div class="content-primary">
             <form id="YouTubeAudioDownloadForm">
                 <div class="verticalSection verticalSection-extrabottompadding">
-
-                    <div class="sectionTitleContainer flex align-items-center">
-                        <h1 class="sectionTitle" data-str="Download">Download</h1>
-                    </div>
-                    <div class="fieldDescription" data-str="DownloadIntro">Queues songs to download as audio, ready to tag and import on the Import tab.</div>
+                    <div class="fieldDescription" data-str="DownloadIntro">Queues songs to download as audio, ready to tag and import in Import.</div>
 
                     <!-- Sources -->
                     <!-- Picks where songs come from, and shows that source's form below. -->
@@ -88,7 +84,7 @@
                         <div class="inputContainer">
                             <label for="txtReplaceUrl" data-str="LabelYouTubeUrl">YouTube URL</label>
                             <input is="emby-input" type="text" id="txtReplaceUrl" placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ" />
-                            <div class="fieldDescription" data-str="ReplaceUrlHelp">The video with the right audio. Importing it on the Import tab overwrites the song's file.</div>
+                            <div class="fieldDescription" data-str="ReplaceUrlHelp">The video with the right audio. Importing it in Import overwrites the song's file.</div>
                         </div>
                         <button is="emby-button" type="button" id="btnReplace" class="raised stolon-button stolon-primary stolon-small" disabled>
                             <span data-str="ButtonQueueReplacement">Queue replacement</span>

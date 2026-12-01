@@ -44,55 +44,27 @@ public class Plugin : PluginBase<Plugin, PluginConfiguration>
     {
         var ns = typeof(Plugin).Namespace;
 
-        // Tab 1: Download (the dashboard menu entry).
+        // The menu opens youtubeaudio, which holds every tool below in a sidebar and swaps them in place.
         yield return new PluginPageInfo
         {
-            Name = "youtubeaudio_download",
-            EmbeddedResourcePath = $"{ns}.Web.youtubeaudio_download.html",
+            Name = "youtubeaudio",
+            EmbeddedResourcePath = $"{ns}.Web.youtubeaudio.html",
             MenuSection = "server",
             DisplayName = "YouTube Audio",
             EnableInMainMenu = true,
             MenuIcon = "music_note"
         };
 
-        yield return new PluginPageInfo
+        // Each tool's page and script, and the plugin's shared script layered on top of Stolon, which holds all shared CSS.
+        foreach (var name in new[] { "youtubeaudio.js", "youtubeaudio_dashboard", "youtubeaudio_dashboard.js", "youtubeaudio_download", "youtubeaudio_download.js", "youtubeaudio_import", "youtubeaudio_import.js", "youtubeaudio_settings", "youtubeaudio_settings.js", "youtubeaudio_troubleshooting", "youtubeaudio_troubleshooting.js", "youtubeaudio_shared.js" })
         {
-            Name = "youtubeaudio_download.js",
-            EmbeddedResourcePath = $"{ns}.Web.youtubeaudio_download.js"
-        };
-
-        // Tab 2: Import.
-        yield return new PluginPageInfo
-        {
-            Name = "youtubeaudio_import",
-            EmbeddedResourcePath = $"{ns}.Web.youtubeaudio_import.html"
-        };
-
-        yield return new PluginPageInfo
-        {
-            Name = "youtubeaudio_import.js",
-            EmbeddedResourcePath = $"{ns}.Web.youtubeaudio_import.js"
-        };
-
-        // Tab 3: Settings.
-        yield return new PluginPageInfo
-        {
-            Name = "youtubeaudio_settings",
-            EmbeddedResourcePath = $"{ns}.Web.youtubeaudio_settings.html"
-        };
-
-        yield return new PluginPageInfo
-        {
-            Name = "youtubeaudio_settings.js",
-            EmbeddedResourcePath = $"{ns}.Web.youtubeaudio_settings.js"
-        };
-
-        // Plugin-specific shared JS layered on top of Stolon, which holds all shared CSS.
-        yield return new PluginPageInfo
-        {
-            Name = "youtubeaudio_shared.js",
-            EmbeddedResourcePath = $"{ns}.Web.youtubeaudio_shared.js"
-        };
+            var file = name.Contains('.', StringComparison.Ordinal) ? name : name + ".html";
+            yield return new PluginPageInfo
+            {
+                Name = name,
+                EmbeddedResourcePath = $"{ns}.Web.{file}"
+            };
+        }
 
         foreach (var page in GetSharedPages("youtubeaudio"))
         {

@@ -1,5 +1,5 @@
 // youtubeaudio_download.js
-// Drives the Download tab, where songs are queued from each source and the queue is downloaded.
+// Drives the Download tool, where songs are queued from each source and the queue is downloaded.
 
 import {
     STATUS_STATES,
@@ -17,7 +17,7 @@ import {
 } from './configurationpage?name=youtubeaudio_shared.js';
 
 // queueStates
-// The queue statuses the Download tab shows, as count card filters colored by meaning.
+// The queue statuses the Download tool shows, as count card filters colored by meaning.
 //
 // Inputs
 // t [object]: The translations handle.
@@ -34,13 +34,13 @@ function queueStates(t) {
 }
 
 // visibleQueueItems
-// Leaves out imported items, which belong to the Import tab.
+// Leaves out imported items, which belong to the Import tool.
 //
 // Inputs
 // items [object[]]: Every queue item.
 //
 // Output
-// [object[]]: The items the Download tab shows.
+// [object[]]: The items the Download tool shows.
 function visibleQueueItems(items) {
     return (items || []).filter(function (item) { return item.StatusCode !== 3; });
 }
@@ -708,7 +708,6 @@ export default function (view) {
     }
 
     var page = createPage(view, {
-        tabIndex: 0,
         bind: bindEvents,
         load: loadPage,
         // The page's poller is already stopped, so drop it before a late answer starts it again.

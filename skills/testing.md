@@ -18,7 +18,7 @@ Test each behavior at the lowest layer that can prove it. Go up a layer only for
 | Controller | A route's status codes, guards, and response shape | `dotnet test` | Seconds |
 | Download | yt-dlp downloads and matches against real YouTube | `YTA_RUN_INTEGRATION=1 dotnet test` | Minutes |
 | End to end | The whole pipeline on a throwaway Jellyfin in Docker | `tools/e2e/run.sh` | Minutes |
-| Harness | A tab or a user page draws and behaves right under Jellyfin's real CSS | The [harness](#harness) in headless Chromium | Minutes |
+| Harness | A tool or a user page draws and behaves right under Jellyfin's real CSS | The [harness](#harness) in headless Chromium | Minutes |
 | Page | A config page draws, reads, and saves as it should | By hand, on a test server | Minutes |
 
 | A change to | Needs |
@@ -122,17 +122,17 @@ python3 tools/e2e/docker_e2e.py --zip dist/jellyfin-plugin-youtubeaudio-<version
 
 ## Harness
 
-The harness is the page the [screenshot kit](documentation.md#screenshot-kit) serves. It loads a tab the way the dashboard does, with no Jellyfin server behind it.
+The harness is the page the [screenshot kit](documentation.md#screenshot-kit) serves. It loads the plugin's page, `youtubeaudio`, the way the dashboard does, with no Jellyfin server behind it. The tool app draws its sidebar, and `harness.html#/configurationpage?name=youtubeaudio&tool=<key>` opens one tool.
 
 * It loads Jellyfin's real stylesheets from the installed jellyfin-web, `index.html`'s first two, then the dark theme and the chunks. It leaves out the chunks that set the root font to anything but the dashboard's 93%, which belong to other layouts such as TV. Stolon's CSS alone hides real bugs, such as Jellyfin's `.card` rule or its widened inputs.
 * It mimics the upgrade of each `emby-*` element in `upgrade.js`, so labels, select arrows, and checkboxes are drawn as the dashboard draws them.
-* It serves the tab's HTML and JS from the repository and Stolon's assets from the NuGet package the plugin builds against, with stub API answers and generic data.
+* It serves each tool's HTML and JS from the repository and Stolon's assets from the NuGet package the plugin builds against, with stub API answers and generic data.
 * It renders the user pages through Stolon's status template, as the controller does, so they get only the template's styles.
 
 Click through each changed page like a user, at 1280 and at 375 px wide.
 
 * Type real keystrokes into every picker and lookup, such as part of an artist's name, and check that the list fills.
-* Open every tab, every collapsible, and every dialog, such as **Change link** and **Delete files**.
+* Open every tool, every collapsible, and every dialog, such as **Change link** and **Delete files**.
 * Take a screenshot of each state and look at it.
 
 A harness run never makes a change done. It finds problems before the test server does.
@@ -142,7 +142,7 @@ A harness run never makes a change done. It finds problems before the test serve
 The config pages and the public pages have no automated tests. After the harness, check every changed page by hand on a test server.
 
 * Install the build, restart, and hard reload the dashboard, since it caches scripts.
-* Open every changed tab, and use every control the change touched.
+* Open every changed tool, and use every control the change touched.
 * Check the page at 375 px wide.
 * Check the browser console for errors.
 

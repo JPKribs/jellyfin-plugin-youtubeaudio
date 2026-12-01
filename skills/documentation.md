@@ -53,8 +53,8 @@ Remove compatibility notes for versions the plugin no longer supports. The plugi
 ### UI Names
 
 * Write a label exactly as the page shows it, in bold. **Playlist limit**.
-* Write a path through the UI with `>` between the steps, in bold. **Dashboard > Plugins > YouTube Audio > Settings**.
-* Write a tab as its label, in bold. **Download**, **Import**, **Settings**.
+* Write a path through the UI with `>` between the steps, in bold. **Dashboard > YouTube Audio > Settings**.
+* Write a tool as its label, in bold. **Dashboard**, **Download**, **Import**, **Settings**, **Troubleshooting**. Call it a tool, never a tab, and write "in **Download**", never "on the Download tab".
 * Quote on-screen messages in double quotes. "Download started."
 * Write routes, files, settings keys, and values in code. `POST /YouTubeAudio/Queue/Process`.
 
@@ -70,7 +70,7 @@ Keep the nav in this order.
 
 1. **Overview** (`index.md`). What the plugin is and how it works.
 2. **Installation** (`Installation.md`).
-3. **Getting started**. Settings, Download, Import, Public queue, and Approved user downloads, in the order a new user meets them.
+3. **Getting started**. Settings, Download, Import, Dashboard, Troubleshooting, Public queue, and Approved user downloads, in the order a new user meets them.
 4. **Development**. The end-to-end test (`Testing.md`).
 5. **Reference**. Versioning.
 
@@ -78,12 +78,12 @@ Name page files in PascalCase with no spaces, such as `PublicQueue.md`.
 
 ## Page Templates
 
-A tab page follows this shape.
+A tool page follows this shape.
 
 ```markdown
 # Download
 
-One sentence that says what the tab is for.
+One sentence that says what the tool is for.
 
 ![Download](screenshots/Download.png)
 
@@ -170,7 +170,7 @@ Use `##` for README headings. Keep the README under 40 lines.
 
 ### What to Capture
 
-* Capture every tab and user page a docs page describes, at the state the page explains.
+* Capture every tool and user page a docs page describes, at the state the page explains.
 * Capture the dark theme only, which is Jellyfin's default.
 * Capture from the [screenshot kit](#screenshot-kit) with its generic data. Never capture from a live server or its data.
 * Fill the queue, its status cards, the playlist imports, and the downloaded files first, so nothing shows empty unless the shot is of the empty state.
@@ -183,7 +183,7 @@ Every capture is headless Chromium at 2x.
 
 | Kind | Size | How |
 | :--- | :--- | :--- |
-| Tab | 1720 wide | An 860 px window, from the top of the page to its last element, with no Jellyfin header |
+| Tool | 2360 wide | A 1180 px window, with the plugin's sidebar beside the tool, from the top of the page to its last element, with no Jellyfin header |
 | User page | The status card's width | The status card alone. `User-Download.png` is 840 wide from a 960 px window, and `Queue.png` is 1184 wide from a 640 px window |
 
 Keep each file's width when it is retaken. Its height follows the content.
@@ -194,9 +194,9 @@ The kit in `tools/screenshots/` captures every screenshot in `docs/screenshots/`
 
 | File | Does |
 | :--- | :--- |
-| `server.py` | Serves the [harness](testing.md#harness), the tab HTML and JS from the repository, Stolon's assets from the NuGet package the csproj names, and jellyfin-web from the installed Jellyfin app. It renders `/YouTube/Download` and `/YouTube/Queue` through Stolon's status template the way the controller's `StatusPage.Render` does, and answers their API calls with generic songs |
-| `harness.html`, `upgrade.js`, `stub.js` | Load a tab under Jellyfin's real stylesheets, upgrade its `emby-*` elements, and answer its API calls with a generic queue, downloaded files, playlist imports, users, and covers |
-| `shoot.mjs` | Captures **Download**, **Import**, **Settings**, **Queue**, and **User-Download** into `docs/screenshots/` |
+| `server.py` | Serves the [harness](testing.md#harness), each tool's HTML and JS from the repository, Stolon's assets from the NuGet package the csproj names, and jellyfin-web from the installed Jellyfin app. It renders `/YouTube/Download` and `/YouTube/Queue` through Stolon's status template the way the controller's `StatusPage.Render` does, and answers their API calls with generic songs |
+| `harness.html`, `upgrade.js`, `stub.js` | Load the plugin's page under Jellyfin's real stylesheets, so the tool app draws its sidebar and its tools, upgrade its `emby-*` elements, and answer its API calls with a generic queue, downloaded files, playlist imports, users, and covers |
+| `shoot.mjs` | Captures **Dashboard**, **Download**, **Import**, **Settings**, **Troubleshooting**, **Queue**, and **User-Download** into `docs/screenshots/`. It opens each tool inside the tool app through `harness.html#/configurationpage?name=youtubeaudio&tool=<key>` |
 
 Run the kit from its folder. Set `PLAYWRIGHT_CORE` to playwright-core's `index.mjs`, `CHROMIUM` to a Chromium binary, and `JELLYFIN_WEB` to a jellyfin-web folder other than the macOS app's when the defaults do not fit.
 
@@ -222,7 +222,7 @@ PLAYWRIGHT_CORE=/path/to/node_modules/playwright-core/index.mjs node shoot.mjs
 
 ### When to Retake
 
-Retake a screenshot in the same commit as any change that alters what it shows, including a label, a tab, a layout, or a status card's color. A new Stolon version changes how every component looks, so retake every screenshot when it is raised. A screenshot that shows a tab or label the plugin does not have is a bug.
+Retake a screenshot in the same commit as any change that alters what it shows, including a label, a tool, a layout, or a status card's color. A new Stolon version changes how every component looks, so retake every screenshot when it is raised. A screenshot that shows a tool or label the plugin does not have is a bug.
 
 ## The Test Server
 

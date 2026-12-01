@@ -22,7 +22,7 @@ These rules apply to every string a user can see. That includes HTML, JS, C# mes
 * **No semicolons.** Split the sentence.
 * **Avoid colons.** Never end a label with one. In a sentence, rewrite it. "How fast files move: downloads and uploads." becomes "Sets how fast files move in each direction."
 * **One sentence.** Two only when the second gives the fix or the consequence.
-* **End every sentence with a period.** Labels, buttons, titles, tabs, and table cells are not sentences and take no period.
+* **End every sentence with a period.** Labels, buttons, titles, tool names, and table cells are not sentences and take no period.
 * **No "please", "successfully", "simply", or "just".**
 * **No exclamation marks.**
 * **No ALL CAPS for emphasis.** Say why it matters instead.
@@ -38,7 +38,7 @@ Every string is in sentence case, mirroring Jellyfin, such as "Allow media playb
 
 | Text | Example |
 | :--- | :--- |
-| Tab | Download |
+| Tool | Download |
 | Section and collapsible title | Import behavior |
 | Field label | Target library |
 | Checkbox label | Embed cover art |
@@ -165,7 +165,7 @@ confirmDialog('Delete 3 items from the queue? This cannot be undone.', {
 | Where | Pattern | Example |
 | :--- | :--- | :--- |
 | List under a form | `No <things> yet. Add one above.` | No songs queued yet. Add one above. |
-| List filled elsewhere | `No <things> yet. <Where they come from>.` | No downloaded files yet. Download songs on the Download tab. |
+| List filled elsewhere | `No <things> yet. <Where they come from>.` | No downloaded files yet. Download songs in Download. |
 | Search results | `No <things> match.` | No library songs match. |
 
 Give a Stolon list its sentence as `emptyText`. Use `shared.emptySection(text)` for a region with no list.
@@ -227,19 +227,16 @@ A color means the same thing on every page and in every plugin.
 
 ### Shell
 
-Every config page uses Jellyfin's page shell.
+Every tool's page uses Jellyfin's page shell. The tool app takes the page's view out of its markup and shows it beside the sidebar, and the shell's heading names it.
 
 ```html
-<div id="YouTubeAudioSettingsPage" data-role="page" class="page type-interior pluginConfigurationPage withTabs"
+<div id="YouTubeAudioSettingsPage" data-role="page" class="page type-interior pluginConfigurationPage"
      data-require="emby-input,emby-button,emby-select,emby-checkbox"
      data-controller="__plugin/youtubeaudio_settings.js">
     <div data-role="content">
         <div class="content-primary">
             <div class="verticalSection">
-                <div class="sectionTitleContainer flex align-items-center">
-                    <h1 class="sectionTitle">Settings</h1>
-                </div>
-                <div class="fieldDescription">Sets where songs go and how they are downloaded.</div>
+                <div class="fieldDescription">Sets where songs go and how they are downloaded. Each section saves on its own.</div>
             </div>
         </div>
     </div>
@@ -247,6 +244,7 @@ Every config page uses Jellyfin's page shell.
 </div>
 ```
 
+* A tool opens with one intro line, a `fieldDescription` of one or two sentences. It has no `h1` and no title of its own, since the tool app draws the heading.
 * List `data-require` in the order `emby-input,emby-button,emby-select,emby-checkbox`, dropping any the page does not use.
 * Use no inline `style` attributes. Add a `yta-` class to the page's `<style>` block, or to Stolon when it is reusable.
 
@@ -262,12 +260,15 @@ Every config page uses Jellyfin's page shell.
 * The user download page imports Stolon's script only for `loadTranslations`, and none of Stolon's CSS.
 * Hide the template's loading heading and spinner when the page leaves its loading state.
 
-### Tabs
+### Sidebar
 
-* One registered page per tab, wired with `createConfigPage` and `setTabs`.
-* Tab names are one word.
-* Keep the tab list in one place, the plugin's shared module, never copied into each page.
-* Order tabs from what is used most to what is set once. YouTube Audio is **Download**, **Import**, **Settings**.
+* YouTube Audio is one menu page, `youtubeaudio`, built by `createApp` with Stolon's tool app. Each sidebar entry is a tool, with its own registered page and script, wired with `createPage`, and swapped in place. A tool sets no Jellyfin tabs.
+* The Dashboard is the first entry. Its cards sum up the queue, the downloaded files, the playlist imports, the music library, and the approved users. Each card opens its tool with `openTool`.
+* Entry names are one word, each with a Material icon. No two entries share an icon.
+* Keep the list in one place, `getTools` in `youtubeaudio_shared.js`, never copied into each page.
+* Order entries from what is used most to what is set once, with the Dashboard first and Troubleshooting last. YouTube Audio is **Dashboard**, **Download**, **Import**, **Settings**, **Troubleshooting**.
+* Say "tool" for a sidebar entry, never "tab". A string that points to a tool reads "in Import", never "on the Import tab".
+* Resets live in **Troubleshooting**, in one `stolon-reset-group`, never in **Settings**.
 
 ### Sections
 
@@ -299,7 +300,7 @@ Every save is Stolon's `createSaveBar` with `fill: true`, and its button reads *
 * Other actions that belong with the save, such as Update yt-dlp, go in one `stolon-button-row` directly above the Save Bar, each `raised stolon-button stolon-secondary stolon-fill`, or `stolon-destructive stolon-fill` for one that deletes or resets data. Stolon spaces that row. Its buttons have no margin of their own, so their edges line up with the Save Bar's, the row sits one `--stolon-gap-narrow` above the Save Bar, and its buttons use the same font weight as Save. A plugin adds no margin, gap, or weight of its own. The Save Bar's element goes directly after the row, never inside a wrapper, since Stolon spaces them as siblings.
 * Never hand place a Save button, use a `stolon-small` Save, or keep a status span beside one. The Save Bar shows the unsaved, saving, saved, and failed lines.
 * Call the bar's `setDirty(true)` when a field in what it saves changes, and clear it after the page loads.
-* `onSave` returns the save promise, so the bar shows saved or failed. Use `shared.saveConfigWith` for get, change, and save. The Settings tab saves one section at a time this way.
+* `onSave` returns the save promise, so the bar shows saved or failed. Use `shared.saveConfigWith` for get, change, and save. **Settings** saves one section at a time this way.
 * Guard leaving the page with `page.guardUnsaved`.
 
 ## Components
@@ -374,7 +375,8 @@ grep -o "export function create[A-Za-z]*" ~/.nuget/packages/siphonophore.stolon/
 * Every button is `<button is="emby-button" type="button">`.
 * Icons are `<span class="material-icons" aria-hidden="true">name</span>`.
 * A sidecar's close button is a `stolon-row-btn stolon-dialog-close` holding the `close` icon, at the end of its header. Never "✕", `&times;`, or another glyph. A confirmation dialog has no close button.
-* Every collapsible section header leads with an icon tile, `<span class="stolon-collapsible-tile" aria-hidden="true"><span class="material-icons">icon</span></span>` before the title. No two sections on a page share an icon, and the **Reset** section's tile takes `stolon-red`.
+* Every collapsible section header leads with an icon tile, `<span class="stolon-collapsible-tile" aria-hidden="true"><span class="material-icons">icon</span></span>` before the title. No two sections on a page share an icon.
+* Every reset row leads with the same tile, before its `stolon-reset-info`. The most destructive row, **Reset cache**, takes `stolon-reset-row-nuclear` and a `stolon-red` tile.
 
 | Action | Icon |
 | :--- | :--- |
@@ -420,10 +422,12 @@ grep -o "export function create[A-Za-z]*" ~/.nuget/packages/siphonophore.stolon/
 | A notice in the page | `stolon-info`, `stolon-success`, `stolon-warn`, `stolon-error`, `stolon-neutral` |
 | Raw failure text | `stolon-error-message` |
 | The result of an action | `shared.setStatus` |
-| A row of reset actions | `stolon-reset-group` with `stolon-reset-row` |
+| A row of reset actions | `stolon-reset-group` with `stolon-reset-row`, each led by an icon tile |
+| What a tool holds, on the Dashboard | `createStatusCardGrid`, one card per subject, with `onClick` opening its tool through `openTool` |
 
 * Never use `Dashboard.alert` for a result. It blocks the page. Use `setStatus`.
 * A notice holds one sentence. Use a callout for something the reader must know before acting, not for a result.
+* Every Dashboard card has a status pill and a chart, bars, a split bar with a legend, or dots, never an icon and a number alone. A card whose read failed shows a red **Error** pill and an empty chart, so it keeps the shape of the cards beside it.
 * Count cards in one row each take their own color, and no two neighbors match. The queue's status cards are orange **Queued**, purple **Downloading**, green **Downloaded**, and red **Error**.
 
 ### Charts
@@ -448,7 +452,7 @@ grep -o "export function create[A-Za-z]*" ~/.nuget/packages/siphonophore.stolon/
 | :--- | :--- |
 | A song or file in a list, with its artwork, status, and actions | `createMediaCard`, with `shape: 'square'` and the `music_note` icon |
 | A player for a song | `createAudioPlayer`, with `size: 'small'` in a list |
-| A cover to set or replace | `createImagePicker` through the Import tab's `createCoverPicker` |
+| A cover to set or replace | `createImagePicker` through `createCoverPicker` in **Import** |
 
 * Every player is Stolon's Audio Player. Never use a bare `<audio>` element or a hand built play button.
 * A media card action that cannot run now stays in place with `disabled: true`, such as **Change link** while its song downloads.
@@ -456,12 +460,13 @@ grep -o "export function create[A-Za-z]*" ~/.nuget/packages/siphonophore.stolon/
 
 ### Import Panel
 
-Each downloaded file on the Import tab is one `stolon-panel` drawn by `renderImportRow`.
+Each downloaded file in **Import** is one `stolon-panel` drawn by `renderImportRow`.
 
 * The header holds the selection checkbox and the title at the start, then the size, the **In library** badge, **Generate cover**, and **Save tags** at the end. On a phone the end group takes a line of its own.
 * The body is a grid with the cover cell first, as wide as the cover, so **Set cover** sits under it. The cover cell takes back the Image Picker's bottom margin, so the cover is one gap from the fields.
 * The fields share three equal columns, with **Track** and **Year** in a narrow last column that keeps four digits. The rows are Title and Track, then Artist, Album artist, and Featured artists, then Album, Genre, and Year.
 * The Audio Player spans the full width under the cover and the fields.
+* A selected file keeps its panel on the plain surface, with the accent on its outline and its header, through `yta-import-row`. The list's own row wash and leading bar stay off.
 * At 768 px the cover moves above the fields. At 600 px each field takes its own line.
 * Size the columns in `rem` and `fr` from `--stolon-gap-wide`, never in pixels or `em`.
 
@@ -521,6 +526,8 @@ Every list, row, card, badge, picker, player, and button in this plugin is a Sto
 | Piece | Missing Stolon option |
 | :--- | :--- |
 | The user page suggests artist and album names through a plain `datalist` | The user download page loads no Stolon CSS, so `createComboBox` cannot draw there |
+* A Status Card that opens a tool is a button, whose title and detail grow as wide as their text. The Dashboard's page holds both to the card's width, so a long line ends in an ellipsis. Stolon lacks this on the card itself.
+* A selected row of a plain Filtered List takes the list's wash and leading bar around whatever it draws. **Import** draws a panel per file, so `yta-import-row` puts the accent on the panel's outline and header instead. Stolon lacks a selected look for a panel row.
 
 ## Checklist
 
@@ -530,7 +537,7 @@ Run every new or changed string through this list.
 * [ ] No colon at the end of a label, and none in a sentence unless it introduces a list.
 * [ ] One sentence, or two when the second is the fix or the consequence.
 * [ ] Sentences end with a period. Labels, buttons, and titles do not.
-* [ ] Sentence case for every label, button, title, tab, badge, and sentence, with casing.json words kept as written.
+* [ ] Sentence case for every label, button, title, tool name, badge, and sentence, with casing.json words kept as written.
 * [ ] No "please", "successfully", exclamation marks, ALL CAPS, "(s)", or contractions.
 * [ ] The word matches [Words to Use](#words-to-use).
 * [ ] Stolon's typings were searched before any markup was built by hand.

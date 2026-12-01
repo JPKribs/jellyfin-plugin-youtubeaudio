@@ -87,12 +87,18 @@ validate_resources() {
 
     local missing_files=()
     local config_files=(
+        "$PROJECT_DIR/Web/youtubeaudio.html"
+        "$PROJECT_DIR/Web/youtubeaudio.js"
+        "$PROJECT_DIR/Web/youtubeaudio_dashboard.html"
+        "$PROJECT_DIR/Web/youtubeaudio_dashboard.js"
         "$PROJECT_DIR/Web/youtubeaudio_download.html"
         "$PROJECT_DIR/Web/youtubeaudio_download.js"
         "$PROJECT_DIR/Web/youtubeaudio_import.html"
         "$PROJECT_DIR/Web/youtubeaudio_import.js"
         "$PROJECT_DIR/Web/youtubeaudio_settings.html"
         "$PROJECT_DIR/Web/youtubeaudio_settings.js"
+        "$PROJECT_DIR/Web/youtubeaudio_troubleshooting.html"
+        "$PROJECT_DIR/Web/youtubeaudio_troubleshooting.js"
         "$PROJECT_DIR/Web/youtubeaudio_shared.js"
         "$PROJECT_DIR/Web/youtubeaudio_download_public.html"
     )

@@ -6,7 +6,7 @@ Queue up audio for download.
 
 ## Queue a YouTube link
 
-1. Choose **YouTube** on the Download tab.
+1. Choose **YouTube** in **Download**.
 2. Paste a video or playlist link into **YouTube URL**.
 3. Click **Queue** to add it to the queue. A playlist link adds each of its videos.
 
@@ -28,7 +28,7 @@ While downloads are running, **Cancel downloads** appears beside **Search queue*
 
 ## Import a playlist from another service
 
-1. Choose **Apple Music** or **Spotify** on the Download tab, then export.
+1. Choose **Apple Music** or **Spotify** in **Download**, then export.
     * **Apple Music.** For one playlist, select it in the Music app and choose **File > Library > Export Playlist**, as Unicode Text or XML. For your whole library, choose **File > Library > Export Library**, which lets you pick any of your playlists, or the entire library, in the next step.
     * **Spotify.** Use [Exportify](https://github.com/watsonbox/exportify) to export one playlist as a CSV file, or all of them as a ZIP to pick from in the next step. Playlist names come from the file names. Liked Songs is offered like Apple Music's entire library and does not become a playlist. Spotify's own album cover is embedded, the genre (which Spotify does not export) comes from the Apple Music lookup, and each track's ISRC is used to find its official YouTube upload.
 2. Pick the **Playlist owner**. Each imported playlist becomes a private Jellyfin playlist with the same name, owned by that user (choose "Do not create playlists" to only download). Then drop the file on **Playlist export**, or click it to choose the file, and click **Queue playlist**. For a library export, turn off any playlists you do not want and click **Queue selected**. A track in more than one selected playlist is queued once. Every track is added to the queue with its title, artist, album, genre, composer, year and track and disc numbers from the export (and its album artist, from a library or XML export).
@@ -42,6 +42,6 @@ While downloads are running, **Cancel downloads** appears beside **Search queue*
 
 ## Replace a song already in your library
 
-If a song reached your library with the wrong audio, choose **Replace a song** on the Download tab, search for the song under **Library song** and select it, paste the right YouTube link into **YouTube URL** and click **Queue replacement**. The new audio downloads with the song's own tags and cover, and importing it from the [Import](Import.md) tab overwrites the song's file in place, so it keeps its place in the library and in playlists.
+If a song reached your library with the wrong audio, choose **Replace a song** in **Download**, search for the song under **Library song** and select it, paste the right YouTube link into **YouTube URL** and click **Queue replacement**. The new audio downloads with the song's own tags and cover, and importing it in [Import](Import.md) overwrites the song's file in place, so it keeps its place in the library and in playlists.
 
 Next: [Import](Import.md).

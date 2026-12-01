@@ -47,6 +47,8 @@ nav:
       - Settings: Settings.md
       - Download: Download.md
       - Import: Import.md
+      - Dashboard: Dashboard.md
+      - Troubleshooting: Troubleshooting.md
       - Public queue: PublicQueue.md
       - Approved user downloads: ApprovedUserDownloads.md
   - Development:

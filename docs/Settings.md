@@ -40,7 +40,7 @@ By default, downloaded files are cached in the Jellyfin data directory. Override
 
 ## Album art
 
-These settings shape the cover the wand on the [Import](Import.md) tab generates for an album with no art.
+These settings shape the cover the wand in [Import](Import.md) generates for an album with no art.
 
 * The text list sets which lines the cover shows, top to bottom. Turn **Album name**, **Artist name** and **Year** on or off, and move a line up or down with the arrows beside it. Only **Album name** is on by default.
 * **Colors from** sets what the colors are drawn from, **Album**, **Album and year**, or **Album artist and year**. The same values always give the same colors.
@@ -49,7 +49,7 @@ These settings shape the cover the wand on the [Import](Import.md) tab generates
 
 By default, only users with access to the Admin Dashboard can download and import tracks. Turn on a user here to let them queue downloads into your queue from the user page, which you can then import into your library. They cannot import themselves. Administrators are not listed, since they can always use the page. See [Approved user downloads](ApprovedUserDownloads.md).
 
-The Settings tab shows no links to the user pages. Share their addresses yourself. Each is your server address followed by its path.
+**Settings** shows no links to the user pages. Share their addresses yourself. Each is your server address followed by its path.
 
 | Page | Address | Who can use it |
 | :--- | :--- | :--- |
@@ -63,15 +63,6 @@ The Settings tab shows no links to the user pages. Share their addresses yoursel
 The plugin downloads [yt-dlp](https://github.com/yt-dlp/yt-dlp) and the [Deno](https://deno.com) JavaScript runtime that yt-dlp needs for YouTube into the plugin folder the first time they are needed, from their official GitHub releases. Both are kept up to date. Every 12 hours, before a download starts, the plugin checks for newer releases and replaces its own copies. Every file is checked against the SHA-256 checksum published with its release before it is made executable, `SHA2-256SUMS` for yt-dlp and `.sha256sum` for Deno. A file that does not match is deleted and never run, and the error says so.
 
 * **yt-dlp path override.** Set an absolute path (for example `/opt/homebrew/bin/yt-dlp`) to use your own yt-dlp instead. The plugin then never downloads or replaces yt-dlp, and **Update yt-dlp** runs that binary's own updater (`yt-dlp -U`). A system yt-dlp is otherwise only used when the plugin's own copy cannot be downloaded. A Deno installed on the system is used when the plugin has no copy of its own, and is never updated by the plugin.
-* **Update yt-dlp.** Updates yt-dlp and the plugin's Deno right away instead of waiting for the next check. It sits above the section's **Save**, and its result shows on the line above **Save**. It waits for running downloads, so cancel them on the [Download](Download.md) tab to update now.
-
-## Reset
-
-Both actions stop any running downloads first and cannot be undone. Each asks you to confirm first.
-
-* **Reset queue**, with its **Reset** button, clears the download queue and deletes the cached files of every queued, failed and downloaded item that has not been imported.
-* **Reset cache**, with its **Reset all** button, deletes every file in the download cache and clears the download queue.
-
-Files left in the cache by an interrupted download (for example when the server stopped mid-download) are removed automatically the next time the server starts, and songs that were downloading go back to the queue.
+* **Update yt-dlp.** Updates yt-dlp and the plugin's Deno right away instead of waiting for the next check. It sits above the section's **Save**, and its result shows on the line above **Save**. It waits for running downloads, so cancel them in [Download](Download.md) to update now.
 
 Next: [Download](Download.md).

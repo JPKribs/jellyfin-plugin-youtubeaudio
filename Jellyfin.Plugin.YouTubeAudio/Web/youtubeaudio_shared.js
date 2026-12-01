@@ -1,5 +1,7 @@
 // youtubeaudio_shared.js
-// Holds the tab list, the page wrapper, and the translations, and passes on each Stolon builder the pages use.
+// Holds the tool list, the tool app, the page wrapper, and the translations, and passes on each Stolon builder the pages use.
+//
+// YouTube Audio is one page, youtubeaudio, whose sidebar lists every tool, and each tool is its own registered page that Stolon's tool app swaps in place.
 
 import {
     createConfigPage,
@@ -13,8 +15,11 @@ import {
     createMediaCard,
     createOrderedList,
     createSaveBar,
+    createStatusCardGrid,
+    createToolApp,
     confirmDialog,
     loadTranslations,
+    openTool,
     promptSidecar
 } from './configurationpage?name=youtubeaudio_stolon.js';
 
@@ -29,9 +34,15 @@ export {
     createMediaCard,
     createOrderedList,
     createSaveBar,
+    createStatusCardGrid,
     confirmDialog,
+    openTool,
     promptSidecar
 };
+
+// PLUGIN_ID
+// The plugin's id, which names its configuration.
+export var PLUGIN_ID = '7323ea64-a200-4265-ab8f-e7ae27d06c38';
 
 // STATUS_STATES
 // Maps each queue status code to the Stolon badge state that colors it.
@@ -109,36 +120,66 @@ export function fillLinks(el, text, links) {
     });
 }
 
-// getTabs
-// Returns the dashboard tabs of the plugin's pages, named in the viewer's language once the strings have loaded.
+// tool
+// Describes one sidebar entry.
+//
+// Inputs
+// id [string]: The entry's key in the address, such as import.
+// name [string]: The entry's name.
+// icon [string]: The Material icon beside the name.
 //
 // Output
-// [object[]]: The tabs, in order.
-export function getTabs() {
+// [object]: The tool, shown by the registered page youtubeaudio_ and its key.
+function tool(id, name, icon) {
+    var entry = { name: name, icon: icon, page: 'youtubeaudio_' + id };
+    entry.key = id;
+    return entry;
+}
+
+// getTools
+// Lists the plugin's tools in the order the sidebar shows them, the dashboard first, named in the viewer's language once the strings have loaded.
+//
+// Output
+// [object[]]: The tools, in order.
+export function getTools() {
     return [
-        { href: 'configurationpage?name=youtubeaudio_download', name: tr('Download', 'Download') },
-        { href: 'configurationpage?name=youtubeaudio_import', name: tr('Import', 'Import') },
-        { href: 'configurationpage?name=youtubeaudio_settings', name: tr('Settings', 'Settings') }
+        tool('dashboard', tr('TabDashboard', 'Dashboard'), 'dashboard'),
+        tool('download', tr('Download', 'Download'), 'download'),
+        tool('import', tr('Import', 'Import'), 'library_add'),
+        tool('settings', tr('Settings', 'Settings'), 'settings'),
+        tool('troubleshooting', tr('HeaderTroubleshooting', 'Troubleshooting'), 'bug_report')
     ];
 }
 
+// createApp
+// Builds the YouTube Audio page: Stolon's tool app with every tool, which swaps each tool in place. The app is built at once, so it catches the page's first show, and the sidebar names turn to the viewer's language once the strings arrive.
+//
+// Inputs
+// view [HTMLElement]: The host page the dashboard passes to the controller.
+//
+// Output
+// [object]: The tool app's handle.
+export function createApp(view) {
+    var app = createToolApp(view, { storageKey: 'youtubeaudio', name: 'YouTube Audio', tools: getTools });
+    TRANSLATIONS.then(function () { app.refreshTools(); });
+    return app;
+}
+
 // createPage
-// Wires a config page through Stolon's page lifecycle with the plugin's tabs. The page's bind and load wait for the strings,
+// Wires a tool's page through Stolon's page lifecycle. The page's bind and load wait for the strings,
 // which are applied to its markup first, and the helper bag gets the translations as t.
 //
 // Inputs
-// view [HTMLElement]: The page the dashboard passes to the module's default export.
-// opts [object]: The page's createConfigPage options, such as tabIndex, bind, load, and onHide.
+// view [HTMLElement]: The tool's view, which the tool app passes to the module's default export.
+// opts [object]: The page's createConfigPage options, such as bind, load, and onHide.
 //
 // Output
 // [object]: The page handle, whose shared bag also has t.
 export function createPage(view, opts) {
     var bound = null;
     return createConfigPage(view, Object.assign({
-        pluginId: '7323ea64-a200-4265-ab8f-e7ae27d06c38',
-        apiPrefix: 'YouTubeAudio',
-        tabsKey: 'youtubeaudio',
-        tabs: getTabs
+        pluginId: PLUGIN_ID,
+        apiPrefix: 'YouTubeAudio'
     }, opts, {
         bind: function (shared, handle) {
             bound = TRANSLATIONS.then(function (t) {

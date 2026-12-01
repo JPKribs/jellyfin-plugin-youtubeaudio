@@ -20,7 +20,7 @@ window.__styles = fetch('/stylesheets.json').then(function (r) { return r.json()
 <script src="stub.js"></script>
 <script type="module">
 await window.__styles;
-var page = new URLSearchParams(location.search).get('page') || 'youtubeaudio_settings';
+var page = new URLSearchParams(location.search).get('page') || 'youtubeaudio';
 var html = await (await fetch('/configurationpage?name=' + page)).text();
 var host = document.getElementById('host');
 host.innerHTML = html;

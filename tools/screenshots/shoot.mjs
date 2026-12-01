@@ -1,4 +1,4 @@
-// Captures the docs screenshots at 2x: the three tabs at an 860 px window, and the two user pages' status cards.
+// Captures the docs screenshots at 2x: each tool at a 1180 px window, and the two user pages' status cards.
 // Run python3 -I server.py 8857 in the background, then node shoot.mjs [file name ...] to take all or only the named ones.
 // Every PNG goes to docs/screenshots. PLAYWRIGHT_CORE points at playwright-core's index.mjs and CHROMIUM at the Chromium binary.
 import { existsSync } from 'node:fs';
@@ -20,11 +20,15 @@ const wait = (p, ms) => p.waitForTimeout(ms);
 
 const shots = [
   {
-    file: 'Download', page: 'youtubeaudio_download', width: 860, source: 'spotify',
+    file: 'Dashboard', tool: 'dashboard', width: 1180,
     prep: async () => {}
   },
   {
-    file: 'Import', page: 'youtubeaudio_import', width: 860,
+    file: 'Download', tool: 'download', width: 1180, source: 'spotify',
+    prep: async () => {}
+  },
+  {
+    file: 'Import', tool: 'import', width: 1180,
     prep: async () => {
       // Selects the first two files, so Import and Delete act on them.
       const boxes = [...document.querySelectorAll('.yta-import-row .yta-import-head input[type=checkbox]')];
@@ -32,11 +36,15 @@ const shots = [
     }
   },
   {
-    file: 'Settings', page: 'youtubeaudio_settings', width: 860,
+    file: 'Settings', tool: 'settings', width: 1180,
     prep: async () => {
       document.querySelectorAll('.stolon-collapsible-header.stolon-collapsed').forEach((h) => h.click());
       await new Promise((r) => setTimeout(r, 400));
     }
+  },
+  {
+    file: 'Troubleshooting', tool: 'troubleshooting', width: 1180,
+    prep: async () => {}
   },
   {
     file: 'Queue', url: '/YouTube/Queue', width: 640, card: true,
@@ -69,7 +77,7 @@ for (const s of shots) {
   const errs = [];
   p.on('pageerror', (e) => errs.push(e.message));
   p.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) errs.push(m.text()); });
-  await p.goto(ORIGIN + (s.url || '/harness.html?page=' + s.page));
+  await p.goto(ORIGIN + (s.url || '/harness.html#/configurationpage?name=youtubeaudio&tool=' + s.tool));
   if (!s.url) await p.waitForFunction(() => window.__ready);
   await wait(p, 1500);
   await p.evaluate(`(${s.prep.toString()})()`);

@@ -4,7 +4,7 @@ Let anyone signed in see what is coming.
 
 ![Public queue](screenshots/Queue.png)
 
-The public queue is at `/YouTube/Queue` after your server address, such as `https://jellyfin.example.com/YouTube/Queue`. The Settings tab shows no link to it, so share the address yourself. Any signed in Jellyfin user can open it, approved or not, to see what is waiting, downloading, downloaded or failed.
+The public queue is at `/YouTube/Queue` after your server address, such as `https://jellyfin.example.com/YouTube/Queue`. **Settings** shows no link to it, so share the address yourself. Any signed in Jellyfin user can open it, approved or not, to see what is waiting, downloading, downloaded or failed.
 
 * The pills above the list are **All**, **Waiting**, **Downloading**, **Downloaded** and **Failed**, each with its count. Click one to show only those songs.
 * Each row shows the song's title, then its artist, album and source, with its status at the right. The statuses read "Waiting to download", "Downloading", "Downloaded, not yet added" and "Could not be downloaded".

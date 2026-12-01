@@ -40,7 +40,10 @@ How to write, comment, and test code in this plugin. It covers C#, JavaScript, H
 | SQLite versioning | `DatabaseSchema` |
 | JSON state file | `JsonFileStore<T>` |
 | Formatting and names | `FormatUtilities`, `ItemTitles`, `RateUtilities`, `FileNameSanitizer` |
-| Config page lifecycle | `createConfigPage`, through `createPage` in `youtubeaudio_shared.js` |
+| The one menu page and its sidebar | `createToolApp`, through `createApp` and `getTools` in `youtubeaudio_shared.js` |
+| A tool's page lifecycle | `createConfigPage`, through `createPage` in `youtubeaudio_shared.js` |
+| Opening one tool from another | `openTool` |
+| Status cards on the Dashboard | `createStatusCardGrid` |
 | Page helpers | `createShared` |
 | Tables | `createPaginatedTable` |
 | Lists and row editors | `createFilteredList`, `createList`, `createCheckboxList`, `createOrderedList`, `createRepeater` |
@@ -142,11 +145,11 @@ internal static bool IsOtherVersion(string? candidateTitle, string? sourceTitle)
 
 ```js
 // createPage
-// Wires a config page through Stolon's page lifecycle with the plugin's tabs.
+// Wires a tool's page through Stolon's page lifecycle.
 //
 // Inputs
-// view [HTMLElement]: The page the dashboard passes to the module's default export.
-// opts [object]: The page's createConfigPage options.
+// view [HTMLElement]: The tool's view, which the tool app passes to the module's default export.
+// opts [object]: The page's createConfigPage options, such as bind, load, and onHide.
 //
 // Output
 // [object]: The page handle.
@@ -206,7 +209,9 @@ export function createPage(view, opts) {
 
 ## JavaScript Conventions
 
-* Each config page is an ES module whose default export calls `createPage`, which wraps Stolon's `createConfigPage` and holds the tab list.
+* YouTube Audio is one menu page, `youtubeaudio`. Its script calls `createApp`, which builds Stolon's tool app from `getTools`, the one list of the tools.
+* Each tool is an ES module whose default export calls `createPage`, which wraps Stolon's `createConfigPage`. It takes no `tabIndex` and sets no Jellyfin tabs.
+* Register each tool's page and script by name in `Plugin.GetPages`. Only `youtubeaudio` is in the menu.
 * Keep one handle for each Stolon component a page draws. Call `destroy` before drawing it again, and `setValue` when only its numbers change.
 * Drop an answer that arrives after the page moved on. Remember the picked key before the request and compare it when the answer lands.
 * Use `const` and `let`, never `var`. Arrow functions are fine for callbacks.

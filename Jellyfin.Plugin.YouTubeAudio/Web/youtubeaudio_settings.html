@@ -1,15 +1,11 @@
 <div id="YouTubeAudioSettingsPage" data-role="page"
-     class="page type-interior pluginConfigurationPage withTabs"
+     class="page type-interior pluginConfigurationPage"
      data-require="emby-input,emby-button,emby-select,emby-checkbox"
      data-controller="__plugin/youtubeaudio_settings.js">
     <div data-role="content">
         <div class="content-primary">
             <form id="YouTubeAudioSettingsForm">
                 <div class="verticalSection verticalSection-extrabottompadding">
-
-                    <div class="sectionTitleContainer flex align-items-center">
-                        <h1 class="sectionTitle" data-str="Settings">Settings</h1>
-                    </div>
                     <div class="fieldDescription" data-str="SettingsIntro">Sets where songs go and how they are downloaded. Each section saves on its own.</div>
 
                     <!-- Music library -->
@@ -116,7 +112,7 @@
                             <span class="stolon-collapsible-icon"></span>
                         </button>
                         <div id="albumArtContent" class="stolon-collapsible-content stolon-collapsed">
-                            <div class="fieldDescription" data-str="AlbumArtIntro">The wand on the Import tab draws a cover for an album with no art. Select the text it shows, top to bottom.</div>
+                            <div class="fieldDescription" data-str="AlbumArtIntro">The wand in Import draws a cover for an album with no art. Select the text it shows, top to bottom.</div>
                             <div id="coverTextList"></div>
                             <div class="selectContainer">
                                 <label class="selectLabel" for="selCoverColors" data-str="LabelColorsFrom">Colors from</label>
@@ -149,11 +145,6 @@
                         </div>
                     </div>
 
-                    <!-- Troubleshooting -->
-                    <div class="sectionTitleContainer flex align-items-center">
-                        <h2 class="sectionTitle" data-str="HeaderTroubleshooting">Troubleshooting</h2>
-                    </div>
-
                     <!-- yt-dlp -->
                     <!-- The downloader the plugin keeps up to date, or the user's own. -->
                     <div class="stolon-collapsible-section">
@@ -172,46 +163,12 @@
                                 <input is="emby-input" type="text" id="txtYtDlpPath" placeholder="/opt/homebrew/bin/yt-dlp" />
                                 <div class="fieldDescription" data-str="YtDlpPathHelp">The absolute path of your own yt-dlp. Leave blank to use the plugin's copy.</div>
                             </div>
-                            <div class="fieldDescription" data-str="UpdateYtDlpHelp">Update yt-dlp updates yt-dlp and Deno without waiting for the next check. It waits for running downloads, so cancel them on the Download tab to update now.</div>
+                            <div class="fieldDescription" data-str="UpdateYtDlpHelp">Update yt-dlp updates yt-dlp and Deno without waiting for the next check. It waits for running downloads, so cancel them in Download to update now.</div>
                             <div class="stolon-button-row">
                                 <button is="emby-button" type="button" id="btnUpdateYtDlp" class="raised stolon-button stolon-secondary stolon-fill">
                                     <span data-str="ButtonUpdateYtDlp">Update yt-dlp</span>
                                 </button>
                             </div>
-                        </div>
-                    </div>
-
-                    <!-- Reset -->
-                    <!-- Clears the queue or the whole download cache. -->
-                    <div class="stolon-collapsible-section">
-                        <button type="button" class="stolon-collapsible-header stolon-collapsed" aria-expanded="false" data-target="resetContent">
-                            <span class="stolon-collapsible-tile stolon-red" aria-hidden="true"><span class="material-icons">restart_alt</span></span>
-                            <span class="stolon-collapsible-title" data-str="Reset">Reset</span>
-                            <span class="stolon-collapsible-icon"></span>
-                        </button>
-                        <div id="resetContent" class="stolon-collapsible-content stolon-collapsed">
-                            <div class="fieldDescription" data-str="ResetIntro">Both stop running downloads first and cannot be undone.</div>
-                            <div class="stolon-reset-group">
-                                <div class="stolon-reset-row">
-                                    <div class="stolon-reset-info">
-                                        <div data-str="HeaderResetQueue">Reset queue</div>
-                                        <div class="fieldDescription" data-str="ResetQueueHelp">Clears the download queue and deletes the cached files of every item not yet imported.</div>
-                                    </div>
-                                    <button is="emby-button" type="button" id="btnResetQueue" class="raised stolon-button stolon-destructive stolon-small">
-                                        <span data-str="Reset">Reset</span>
-                                    </button>
-                                </div>
-                                <div class="stolon-reset-row stolon-reset-row-nuclear">
-                                    <div class="stolon-reset-info">
-                                        <div data-str="HeaderResetCache">Reset cache</div>
-                                        <div class="fieldDescription" data-str="ResetCacheHelp">Deletes every file in the download cache and clears the download queue.</div>
-                                    </div>
-                                    <button is="emby-button" type="button" id="btnResetCache" class="raised stolon-button stolon-destructive stolon-small">
-                                        <span data-str="ButtonResetAll">Reset all</span>
-                                    </button>
-                                </div>
-                            </div>
-                            <span id="resetStatus" class="stolon-status-text" role="status"></span>
                         </div>
                     </div>
 

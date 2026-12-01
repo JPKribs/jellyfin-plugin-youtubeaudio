@@ -15,8 +15,13 @@ artifacts:
 - "YoutubeDLSharp.dll"
 - "TagLibSharp.dll"
 changelog:
+  added:
+  - A Dashboard with a card for the queue, the downloaded files, the playlist imports, the music library, and the approved users
   changed:
+  - The pages are tools in a sidebar, Dashboard, Download, Import, Settings, and Troubleshooting, in place of tabs
+  - Reset queue and Reset cache are in Troubleshooting
   - Every page takes Stolon's look, with an icon tile on each Settings section header
+  - A selected file in Import is outlined in the accent color
   - Change link asks for the new link in a sidecar at the side of the page
   developer:
   - Uses Siphonophore.Stolon 12.4.33 in place of JPKribs.Jellyfin.Base, restored from GitHub Packages through nuget.config

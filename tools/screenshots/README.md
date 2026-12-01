@@ -5,10 +5,10 @@ Captures every screenshot in `docs/screenshots/` from the repository's own files
 | File | Does |
 | :--- | :--- |
 | `server.py` | Serves the harness, the plugin's pages from `Jellyfin.Plugin.YouTubeAudio/Web`, Stolon's assets from the NuGet package the csproj names, and jellyfin-web. It renders `/YouTube/Download` and `/YouTube/Queue` through Stolon's status template the way `StatusPage.Render` does, answers their API calls with generic songs, and serves the US English strings at `/YouTubeAudio/Translations` as `{ language, strings, casing }`, the way `StolonTranslations.Serve` answers |
-| `harness.html` | Loads jellyfin-web's stylesheets in load order, then mounts one tab the way the dashboard does |
+| `harness.html` | Loads jellyfin-web's stylesheets in load order, then mounts the plugin's page, `youtubeaudio`, the way the dashboard does, so the tool app draws its sidebar and opens the tool the address names |
 | `upgrade.js` | Adds the classes and markup Jellyfin's `emby-*` elements add on upgrade, so the real CSS applies |
 | `stub.js` | A stand-in `ApiClient` with a generic queue, downloaded files, playlist imports, and users |
-| `shoot.mjs` | Captures **Download**, **Import**, **Settings**, **Queue**, and **User-Download** into `docs/screenshots/` |
+| `shoot.mjs` | Captures **Dashboard**, **Download**, **Import**, **Settings**, **Troubleshooting**, **Queue**, and **User-Download** into `docs/screenshots/`. It opens each tool inside the tool app at `harness.html#/configurationpage?name=youtubeaudio&tool=<key>` in a 1180 px window, so each tool PNG is 2360 px wide |
 
 ## Requirements
 
