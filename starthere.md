@@ -24,7 +24,7 @@ A task that touches several areas needs every matching guide. A new setting, for
 
 ## Ground Rules
 
-* **Base comes first.** Anything reusable lives in [JPKribs.Jellyfin.Base](https://github.com/JPKribs/jellyfin-plugin-base). Search it before you build anything, use what it has, and never copy or override it locally.
+* **Stolon comes first.** Anything reusable lives in [Siphonophore.Stolon](https://github.com/siphonophore-org/stolon). Search it before you build anything, use what it has, and never copy or override it locally.
 * **Describe the current release only.** Docs, labels, and comments say what the plugin does today. Release notes are the only place for what changed.
 * **Keep it short.** Every label, message, and comment is as brief as it can be while staying clear.
 * **One word per concept.** Use the term in the glossary, everywhere.
@@ -51,7 +51,7 @@ Stop and ask before any of these, even when the task seems to call for it.
 * **The library.** Anything that writes, renames, moves, replaces, or deletes files in a music library, including the duplicate rules and replacing a library single.
 * **The public pages.** A change to `/YouTube/Download` or `/YouTube/Queue`, to who may use them, or to what they show.
 * **Security.** A change to authentication, the approved users check, the accepted YouTube hosts, or the Playlist limit.
-* **Base.** Any change to Base, since every plugin takes it.
+* **Stolon.** Any change to Stolon, since every plugin takes it.
 * **Settings.** Renaming, removing, or changing the default of a setting users already have.
 * **Releases.** Raising the version, publishing, or pushing to `master`.
 * **The rules.** Any case where following a guide would make the result worse.
@@ -72,4 +72,4 @@ Explain what you would change, why, and what it risks. Wait for an answer before
 | `build.yaml` | The version, the artifacts, and the release notes. |
 | `build.sh` | Builds the release zip into `dist/`. |
 | `skills/` | The guides. |
-| `../Shared/jellyfin-plugin-base/` | A local checkout of Base, when present. Read it, and never change it from work on this plugin. |
+| `../Siphonophore/stolon/` | A local checkout of Stolon, when present. Read it, and never change it from work on this plugin. |

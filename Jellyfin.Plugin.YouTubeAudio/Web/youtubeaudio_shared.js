@@ -1,5 +1,5 @@
 // youtubeaudio_shared.js
-// Holds the tab list, the page wrapper, and the translations, and passes on each Base builder the pages use.
+// Holds the tab list, the page wrapper, and the translations, and passes on each Stolon builder the pages use.
 
 import {
     createConfigPage,
@@ -15,8 +15,8 @@ import {
     createSaveBar,
     confirmDialog,
     loadTranslations,
-    promptDialog
-} from './configurationpage?name=youtubeaudio_jpkribs_shared.js';
+    promptSidecar
+} from './configurationpage?name=youtubeaudio_stolon.js';
 
 export {
     createAudioPlayer,
@@ -30,11 +30,11 @@ export {
     createOrderedList,
     createSaveBar,
     confirmDialog,
-    promptDialog
+    promptSidecar
 };
 
 // STATUS_STATES
-// Maps each queue status code to the Base badge state that colors it.
+// Maps each queue status code to the Stolon badge state that colors it.
 export var STATUS_STATES = { 0: 'Queued', 1: 'Downloading', 2: 'Downloaded', 3: 'Imported', 4: 'Error' };
 
 // TRANSLATIONS
@@ -123,7 +123,7 @@ export function getTabs() {
 }
 
 // createPage
-// Wires a config page through Base's page lifecycle with the plugin's tabs. The page's bind and load wait for the strings,
+// Wires a config page through Stolon's page lifecycle with the plugin's tabs. The page's bind and load wait for the strings,
 // which are applied to its markup first, and the helper bag gets the translations as t.
 //
 // Inputs

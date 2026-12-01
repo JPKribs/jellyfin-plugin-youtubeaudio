@@ -10,7 +10,7 @@ using Jellyfin.Plugin.YouTubeAudio.Models;
 using Jellyfin.Plugin.YouTubeAudio.Services;
 using Jellyfin.Plugin.YouTubeAudio.Services.Playlists;
 using Jellyfin.Plugin.YouTubeAudio.Utilities;
-using JPKribs.Jellyfin.Base;
+using Siphonophore.Stolon;
 using MediaBrowser.Controller;
 using MediaBrowser.Controller.Library;
 using Microsoft.AspNetCore.Authorization;
@@ -75,11 +75,11 @@ public class YouTubePublicController : ControllerBase
     public ContentResult Page()
     {
         PublicPage.ApplyHardeningHeaders(Response);
-        var language = BaseTranslations.RequestLanguage(Request);
+        var language = StolonTranslations.RequestLanguage(Request);
         var html = StatusPage.Render(
-            BaseTranslations.Get(TranslationKeys.MessageLoading, language),
+            StolonTranslations.Get(TranslationKeys.MessageLoading, language),
             string.Empty,
-            title: BaseTranslations.Get(TranslationKeys.Download, language),
+            title: StolonTranslations.Get(TranslationKeys.Download, language),
             buttonText: null,
             showSpinner: true,
             content: (_pageHtml ??= ReadResource("youtubeaudio_download_public.html")) ?? Unavailable(language));
@@ -95,11 +95,11 @@ public class YouTubePublicController : ControllerBase
     public ContentResult QueuePage()
     {
         PublicPage.ApplyHardeningHeaders(Response);
-        var language = BaseTranslations.RequestLanguage(Request);
+        var language = StolonTranslations.RequestLanguage(Request);
         var html = StatusPage.Render(
-            BaseTranslations.Get(TranslationKeys.MessageLoading, language),
+            StolonTranslations.Get(TranslationKeys.MessageLoading, language),
             string.Empty,
-            title: BaseTranslations.Get(TranslationKeys.Queue, language),
+            title: StolonTranslations.Get(TranslationKeys.Queue, language),
             buttonText: null,
             showSpinner: true,
             content: (_queuePageHtml ??= ReadResource("youtubeaudio_queue_public.html")) ?? Unavailable(language));
@@ -118,7 +118,7 @@ public class YouTubePublicController : ControllerBase
     {
         PublicPage.ApplyHardeningHeaders(Response);
         var sourceNames = _playlistImportService.GetSources().ToDictionary(s => s.Id, s => s.Name, StringComparer.Ordinal);
-        return Ok(_downloadService.GetPublicQueue(sourceNames, BaseTranslations.RequestLanguage(Request)));
+        return Ok(_downloadService.GetPublicQueue(sourceNames, StolonTranslations.RequestLanguage(Request)));
     }
 
     /// <summary>Serves the web client's favicon so the page can reuse the server's real icon at a stable path.</summary>
@@ -265,7 +265,7 @@ public class YouTubePublicController : ControllerBase
 
     // The page a missing embedded fragment shows in its place.
     private static string Unavailable(string? language)
-        => "<!DOCTYPE html><html><body>" + BaseTranslations.Get(TranslationKeys.ErrorPageUnavailable, language) + "</body></html>";
+        => "<!DOCTYPE html><html><body>" + StolonTranslations.Get(TranslationKeys.ErrorPageUnavailable, language) + "</body></html>";
 
     private static string? ReadResource(string fileName)
     {

@@ -1,5 +1,5 @@
-"""YouTube Audio screenshot server: jellyfin-web's CSS, the Base bundle the plugin references, the plugin's pages, and the
-user pages rendered through Base's status template the way StatusPage.Render does.
+"""YouTube Audio screenshot server: jellyfin-web's CSS, the Stolon bundle the plugin references, the plugin's pages, and the
+user pages rendered through Stolon's status template the way StatusPage.Render does.
 
 Usage: python3 -I server.py 8857
 JELLYFIN_WEB names the jellyfin-web folder when it is not the macOS app's.
@@ -12,16 +12,16 @@ REPO = os.path.join(PROJECT, 'Web')
 JF = os.environ.get('JELLYFIN_WEB', '/Applications/Jellyfin.app/Contents/Resources/jellyfin-web')
 
 
-def base_version():
-    """The JPKribs.Jellyfin.Base version the plugin's csproj references."""
+def stolon_version():
+    """The Siphonophore.Stolon version the plugin's csproj references."""
     csproj = open(os.path.join(PROJECT, 'Jellyfin.Plugin.YouTubeAudio.csproj'), encoding='utf-8').read()
-    return re.search(r'Include="JPKribs\.Jellyfin\.Base"\s+Version="([^"]+)"', csproj).group(1)
+    return re.search(r'Include="Siphonophore\.Stolon"\s+Version="([^"]+)"', csproj).group(1)
 
 
-BASEPKG = os.path.join(os.environ.get('NUGET_PACKAGES', os.path.expanduser('~/.nuget/packages')), 'jpkribs.jellyfin.base', base_version())
-BASE = os.path.join(BASEPKG, 'assets')
-STATUS = os.path.join(BASEPKG, 'templates', 'status.html')
-for need, hint in ((BASEPKG, 'restore the plugin (dotnet restore) so NuGet caches the Base package'),
+STOLONPKG = os.path.join(os.environ.get('NUGET_PACKAGES', os.path.expanduser('~/.nuget/packages')), 'siphonophore.stolon', stolon_version())
+STOLON = os.path.join(STOLONPKG, 'assets')
+STATUS = os.path.join(STOLONPKG, 'templates', 'status.html')
+for need, hint in ((STOLONPKG, 'restore the plugin (dotnet restore) so NuGet caches the Stolon package'),
                    (os.path.join(JF, 'index.html'), 'set JELLYFIN_WEB to a jellyfin-web folder')):
     if not os.path.exists(need):
         sys.exit('Missing %s: %s.' % (need, hint))
@@ -77,12 +77,12 @@ def sentence(text):
 
 
 def translations():
-    """What the plugin's Translations endpoint serves in US English, as BaseTranslations.Serve answers: Base's own strings,
-    the Jellyfin strings Base and the plugin declare, the local strings, and the casing list."""
+    """What the plugin's Translations endpoint serves in US English, as StolonTranslations.Serve answers: Stolon's own strings,
+    the Jellyfin strings Stolon and the plugin declare, the local strings, and the casing list."""
     csproj = open(os.path.join(PROJECT, 'Jellyfin.Plugin.YouTubeAudio.csproj'), encoding='utf-8').read()
-    web = json.load(open(os.path.join(BASEPKG, 'jellyfin', 'web', 'en-us.json'), encoding='utf-8'))
-    strings = json.load(open(os.path.join(BASEPKG, 'strings', 'en-us.json'), encoding='utf-8'))
-    declared = [(d['key'], d.get('case')) for d in json.load(open(os.path.join(BASEPKG, 'strings', 'jellyfin.json'), encoding='utf-8'))['strings']]
+    web = json.load(open(os.path.join(STOLONPKG, 'jellyfin', 'web', 'en-us.json'), encoding='utf-8'))
+    strings = json.load(open(os.path.join(STOLONPKG, 'strings', 'en-us.json'), encoding='utf-8'))
+    declared = [(d['key'], d.get('case')) for d in json.load(open(os.path.join(STOLONPKG, 'strings', 'jellyfin.json'), encoding='utf-8'))['strings']]
     declared += re.findall(r'<JellyfinString Include="(\w+)"(?:\s+Case="(\w+)")?', csproj)
     for key, case in declared:
         if key in web:
@@ -101,7 +101,7 @@ def status_page(title, fragment):
     """Mirrors the controller's StatusPage.Render("Loading…", "", title, buttonText: null, showSpinner: true, content)."""
     return fill(open(STATUS, encoding='utf-8').read(), {
         'TITLE': html.escape(title), 'HEADING': html.escape('Loading…'), 'MESSAGE': '',
-        'SPINNER': '<div class="base-spinner" role="status" aria-label="Loading"></div>', 'BUTTON': '', 'CONTENT': fragment})
+        'SPINNER': '<div class="stolon-spinner" role="status" aria-label="Loading"></div>', 'BUTTON': '', 'CONTENT': fragment})
 
 
 def cover_svg(seed):
@@ -144,8 +144,8 @@ class H(http.server.BaseHTTPRequestHandler):
             return self.send(json.dumps(stylesheets()), 'application/json')
         if u.path.endswith('/configurationpage'):
             n = q['name'][0]
-            if n.startswith('youtubeaudio_jpkribs_shared'):
-                return self.file(os.path.join(BASE, 'jpkribs_shared' + os.path.splitext(n)[1]))
+            if n.startswith('youtubeaudio_stolon'):
+                return self.file(os.path.join(STOLON, 'stolon' + os.path.splitext(n)[1]))
             if os.path.splitext(n)[1] in ('.js', '.css'):
                 return self.file(os.path.join(REPO, n))
             return self.file(os.path.join(REPO, n + '.html'))

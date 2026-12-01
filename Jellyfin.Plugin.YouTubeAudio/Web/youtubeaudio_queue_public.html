@@ -1,30 +1,30 @@
-<!-- Content fragment injected into the base JPKribs.Jellyfin.Base status card. -->
-<link rel="stylesheet" href="../web/configurationpage?name=youtubeaudio_jpkribs_shared.css" />
+<!-- Content fragment injected into Stolon's status page card. -->
+<link rel="stylesheet" href="../web/configurationpage?name=youtubeaudio_stolon.css" />
 <style>
     /* Widens the status card so the queue's rows have room. */
-    .base-status-card { max-width: 760px; }
-    #filter { margin: var(--base-gap-wide) 0; justify-content: center; }
+    .stolon-status-page-card { max-width: 760px; }
+    #filter { margin: var(--stolon-gap-wide) 0; justify-content: center; }
     #list { text-align: left; }
 </style>
 
-<div id="signin" class="hidden">
+<div id="signin" class="stolon-hidden">
     <h1 data-str="HeaderSignInRequired">Sign in required</h1>
     <p data-str="MessageSignInToView">Sign in to your account to view this page.</p>
-    <a id="signinLink" class="base-btn" href="/" data-str="ButtonSignIn">Sign in</a>
+    <a id="signinLink" class="stolon-btn" href="/" data-str="ButtonSignIn">Sign in</a>
 </div>
 
-<div id="unavailable" class="hidden">
+<div id="unavailable" class="stolon-hidden">
     <h1 data-str="HeaderQueueUnavailable">Queue unavailable</h1>
     <p data-str="ErrorQueueUnavailable">The queue could not be loaded. Try again in a moment.</p>
-    <a id="unavailableLink" class="base-btn" href="/" data-str="ButtonBackToJellyfin">Back to Jellyfin</a>
+    <a id="unavailableLink" class="stolon-btn" href="/" data-str="ButtonBackToJellyfin">Back to Jellyfin</a>
 </div>
 
-<div id="queue" class="hidden">
+<div id="queue" class="stolon-hidden">
     <h1 data-str="HeaderDownloadQueue">Download queue</h1>
     <p data-str="QueueIntro">Songs waiting to be added to the music library, and where each one stands.</p>
-    <div id="filter" class="base-pill-group" role="group" aria-label="Status" data-str-label="LabelStatus"></div>
+    <div id="filter" class="stolon-pill-group" role="group" aria-label="Status" data-str-label="LabelStatus"></div>
     <div id="list"></div>
-    <p id="updated" class="base-note"></p>
+    <p id="updated" class="stolon-note"></p>
 </div>
 
 <script>
@@ -36,7 +36,7 @@
         if (prefix === location.pathname) { prefix = ''; }
         var root = prefix + '/';
         var REFRESH_MS = 10000;
-        // Each status as a pill of the list's filter, by the key that names it, and the Base badge state that colors it.
+        // Each status as a pill of the list's filter, by the key that names it, and the Stolon badge state that colors it.
         var STATES = [
             { value: '0', key: 'StatusWaiting', state: 'Queued' },
             { value: '1', key: 'StatusDownloading', state: 'Downloading' },
@@ -49,15 +49,15 @@
         var t = null;
 
         var el = function (id) { return document.getElementById(id); };
-        function show(id) { el(id).classList.remove('hidden'); }
-        function hide(id) { el(id).classList.add('hidden'); }
+        function show(id) { el(id).classList.remove('stolon-hidden'); }
+        function hide(id) { el(id).classList.add('stolon-hidden'); }
 
-        // Hide the base card's loading heading and spinner when leaving the loading state.
+        // Hide the status page card's loading heading and spinner when leaving the loading state.
         function leaveLoading() {
-            var h = document.querySelector('.base-status-card > h1');
-            var s = document.querySelector('.base-status-card > .base-spinner');
-            if (h) h.classList.add('hidden');
-            if (s) s.classList.add('hidden');
+            var h = document.querySelector('.stolon-status-page-card > h1');
+            var s = document.querySelector('.stolon-status-page-card > .stolon-spinner');
+            if (h) h.classList.add('stolon-hidden');
+            if (s) s.classList.add('stolon-hidden');
         }
 
         ['signinLink', 'unavailableLink'].forEach(function (id) { var a = el(id); if (a) a.href = root; });
@@ -110,7 +110,7 @@
         var OPTIONS = [{ value: 'all', key: 'All' }].concat(STATES);
 
         // badgeNode
-        // Draws a status as a Base status badge, a node the record list can hold.
+        // Draws a status as a Stolon status badge, a node the record list can hold.
         function badgeNode(item) {
             var state = STATES.filter(function (s) { return s.value === String(item.StatusCode); })[0];
             var holder = document.createElement('span');
@@ -119,7 +119,7 @@
         }
 
         // buildQueue
-        // Builds the queue as a Base Record List, with a Base Pill Group that shows one status. Neither draws an icon, since the status card loads no icon font.
+        // Builds the queue as a Stolon Record List, with a Stolon Pill Group that shows one status. Neither draws an icon, since the status card loads no icon font.
         function buildQueue() {
             queue = kit.createRecordList({
                 items: [],
@@ -132,7 +132,7 @@
             OPTIONS.forEach(function (o) {
                 var pill = document.createElement('button');
                 pill.type = 'button';
-                pill.className = 'base-pill';
+                pill.className = 'stolon-pill';
                 pill.setAttribute('data-value', o.value);
                 pill.setAttribute('aria-pressed', 'false');
                 el('filter').appendChild(pill);
@@ -148,7 +148,7 @@
             var chosen = pills.get() || 'all';
             var counts = {};
             items.forEach(function (i) { counts[i.StatusCode] = (counts[i.StatusCode] || 0) + 1; });
-            el('filter').querySelectorAll('.base-pill').forEach(function (pill) {
+            el('filter').querySelectorAll('.stolon-pill').forEach(function (pill) {
                 var value = pill.getAttribute('data-value');
                 var o = OPTIONS.filter(function (x) { return x.value === value; })[0];
                 pill.textContent = t.tr(o.key) + ' ' + (value === 'all' ? items.length : counts[value] || 0);
@@ -186,7 +186,7 @@
                 });
         }
 
-        import(prefix + '/web/configurationpage?name=youtubeaudio_jpkribs_shared.js')
+        import(prefix + '/web/configurationpage?name=youtubeaudio_stolon.js')
             .then(function (mod) {
                 kit = mod;
                 return kit.loadTranslations(prefix + '/YouTubeAudio/Translations', { userId: server ? server.UserId : '' });

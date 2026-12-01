@@ -34,7 +34,7 @@ const shots = [
   {
     file: 'Settings', page: 'youtubeaudio_settings', width: 860,
     prep: async () => {
-      document.querySelectorAll('.base-collapsible-header.collapsed').forEach((h) => h.click());
+      document.querySelectorAll('.stolon-collapsible-header.stolon-collapsed').forEach((h) => h.click());
       await new Promise((r) => setTimeout(r, 400));
     }
   },
@@ -77,7 +77,7 @@ for (const s of shots) {
   await wait(p, 600);
   let clip;
   if (s.card) {
-    const r = await p.evaluate(() => { const c = document.querySelector('.base-status-card').getBoundingClientRect(); return { x: c.left, y: c.top + scrollY, w: c.width, h: c.height }; });
+    const r = await p.evaluate(() => { const c = document.querySelector('.stolon-status-page-card').getBoundingClientRect(); return { x: c.left, y: c.top + scrollY, w: c.width, h: c.height }; });
     clip = { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.w), height: Math.round(r.h) };
   } else {
     const bottom = await p.evaluate(() => {

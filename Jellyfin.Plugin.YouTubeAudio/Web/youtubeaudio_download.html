@@ -14,26 +14,26 @@
 
                     <!-- Sources -->
                     <!-- Picks where songs come from, and shows that source's form below. -->
-                    <div class="base-choice-group yta-source-choices" id="sourceChoices" role="radiogroup" aria-label="Source" data-str-label="LabelSource">
-                        <label class="base-choice">
+                    <div class="stolon-choice-group yta-source-choices" id="sourceChoices" role="radiogroup" aria-label="Source" data-str-label="LabelSource">
+                        <label class="stolon-choice">
                             <input type="radio" name="downloadSource" value="youtube" />
-                            <span class="base-choice-name">YouTube</span>
-                            <span class="base-choice-text" data-str="SourceYouTubeHelp">Paste a link to a video or a playlist.</span>
+                            <span class="stolon-choice-name">YouTube</span>
+                            <span class="stolon-choice-text" data-str="SourceYouTubeHelp">Paste a link to a video or a playlist.</span>
                         </label>
-                        <label class="base-choice">
+                        <label class="stolon-choice">
                             <input type="radio" name="downloadSource" value="applemusic" />
-                            <span class="base-choice-name">Apple Music</span>
-                            <span class="base-choice-text" data-str="SourceAppleMusicHelp">Upload a playlist or library exported from the Music app.</span>
+                            <span class="stolon-choice-name">Apple Music</span>
+                            <span class="stolon-choice-text" data-str="SourceAppleMusicHelp">Upload a playlist or library exported from the Music app.</span>
                         </label>
-                        <label class="base-choice">
+                        <label class="stolon-choice">
                             <input type="radio" name="downloadSource" value="spotify" />
-                            <span class="base-choice-name">Spotify</span>
-                            <span class="base-choice-text" data-str="SourceSpotifyHelp">Upload playlists exported with Exportify.</span>
+                            <span class="stolon-choice-name">Spotify</span>
+                            <span class="stolon-choice-text" data-str="SourceSpotifyHelp">Upload playlists exported with Exportify.</span>
                         </label>
-                        <label class="base-choice">
+                        <label class="stolon-choice">
                             <input type="radio" name="downloadSource" value="replace" />
-                            <span class="base-choice-name" data-str="HeaderReplaceSong">Replace a song</span>
-                            <span class="base-choice-text" data-str="SourceReplaceHelp">Swap a library song's audio for a different YouTube upload.</span>
+                            <span class="stolon-choice-name" data-str="HeaderReplaceSong">Replace a song</span>
+                            <span class="stolon-choice-text" data-str="SourceReplaceHelp">Swap a library song's audio for a different YouTube upload.</span>
                         </label>
                     </div>
 
@@ -44,7 +44,7 @@
                             <input is="emby-input" type="text" id="txtYouTubeUrl" placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ" />
                             <div class="fieldDescription" data-str="YouTubeUrlHelp">A video or playlist link. Each video is queued to download as audio.</div>
                         </div>
-                        <button is="emby-button" type="button" id="btnQueue" class="raised base-button primary small" disabled>
+                        <button is="emby-button" type="button" id="btnQueue" class="raised stolon-button stolon-primary stolon-small" disabled>
                             <span data-str="Queue">Queue</span>
                         </button>
                     </div>
@@ -65,14 +65,14 @@
                             <div id="playlistOwner"></div>
                             <div class="fieldDescription" data-str="PlaylistOwnerHelp">Each playlist becomes a private Jellyfin playlist of this user, filled as its songs reach the library. A playlist the user already has with that name gets the songs it is missing.</div>
                         </div>
-                        <button is="emby-button" type="button" id="btnImportPlaylist" class="raised base-button primary small" disabled>
+                        <button is="emby-button" type="button" id="btnImportPlaylist" class="raised stolon-button stolon-primary stolon-small" disabled>
                             <span data-str="ButtonQueuePlaylist">Queue playlist</span>
                         </button>
 
                         <!-- Playlist imports -->
                         <!-- Jellyfin playlists that fill as their songs reach the library. -->
                         <div id="playlistTargetsSection" hidden>
-                            <h3 class="base-subsection-title" data-str="HeaderPlaylistImports">Playlist imports in progress</h3>
+                            <h3 class="stolon-subsection-title" data-str="HeaderPlaylistImports">Playlist imports in progress</h3>
                             <div id="playlistTargets"></div>
                         </div>
                     </div>
@@ -90,7 +90,7 @@
                             <input is="emby-input" type="text" id="txtReplaceUrl" placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ" />
                             <div class="fieldDescription" data-str="ReplaceUrlHelp">The video with the right audio. Importing it on the Import tab overwrites the song's file.</div>
                         </div>
-                        <button is="emby-button" type="button" id="btnReplace" class="raised base-button primary small" disabled>
+                        <button is="emby-button" type="button" id="btnReplace" class="raised stolon-button stolon-primary stolon-small" disabled>
                             <span data-str="ButtonQueueReplacement">Queue replacement</span>
                         </button>
                     </div>
@@ -100,7 +100,7 @@
                     <div class="sectionTitleContainer flex align-items-center">
                         <h2 class="sectionTitle" data-str="Queue">Queue</h2>
                     </div>
-                    <span id="queueStatus" class="base-status-text" role="status"></span>
+                    <span id="queueStatus" class="stolon-status-text" role="status"></span>
                     <div id="queueList"></div>
 
                 </div>
@@ -108,12 +108,12 @@
         </div>
     </div>
 
-    <link rel="stylesheet" href="configurationpage?name=youtubeaudio_jpkribs_shared.css">
+    <link rel="stylesheet" href="configurationpage?name=youtubeaudio_stolon.css">
     <style>
         /* yta-source-panel */
         /* Spaces the source cards and the chosen source's form under them. */
         /* Example: <div class="yta-source-panel" data-source="youtube"></div> */
         .yta-source-choices,
-        .yta-source-panel { margin-top: var(--base-gap-wide); }
+        .yta-source-panel { margin-top: var(--stolon-gap-wide); }
     </style>
 </div>

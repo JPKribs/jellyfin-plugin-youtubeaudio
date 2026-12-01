@@ -96,7 +96,7 @@ export default function (view) {
     }
 
     // destroyRowParts
-    // Destroys the Base controls of one row, or of every row, which pauses its player.
+    // Destroys the Stolon controls of one row, or of every row, which pauses its player.
     //
     // Inputs
     // id [string]: The row, or nothing for every row.
@@ -130,7 +130,7 @@ export default function (view) {
     }
 
     // buildList
-    // Builds the files as a Base Filtered List with selection, Import and Delete, drawn as one panel per file.
+    // Builds the files as a Stolon Filtered List with selection, Import and Delete, drawn as one panel per file.
     function buildList() {
         var host = Shared.getEl('importList');
         if (!host || _list) return;
@@ -215,7 +215,7 @@ export default function (view) {
     }
 
     // createCoverPicker
-    // Builds a square Base Image Picker that crops a picked picture to its center at most 1200 px.
+    // Builds a square Stolon Image Picker that crops a picked picture to its center at most 1200 px.
     //
     // Inputs
     // opts [object]: Extra Image Picker options, such as value and onChange.
@@ -248,34 +248,34 @@ export default function (view) {
         var esc = Shared.escapeHtml;
         var key = 'yta-' + String(d.Id).replace(/[^A-Za-z0-9_-]/g, '');
         function field(name, area, label, type, value, placeholder) {
-            return '<div class="base-field yta-import-' + area + '"><label for="' + key + '-' + name + '">' + label + '</label>'
-                + '<input type="' + type + '" id="' + key + '-' + name + '" class="base-edit-input yta-field-' + name + '" value="' + esc(value) + '" placeholder="' + placeholder + '" /></div>';
+            return '<div class="stolon-field yta-import-' + area + '"><label for="' + key + '-' + name + '">' + label + '</label>'
+                + '<input type="' + type + '" id="' + key + '-' + name + '" class="stolon-edit-input yta-field-' + name + '" value="' + esc(value) + '" placeholder="' + placeholder + '" /></div>';
         }
         var generate = esc(t.tr('ButtonGenerateCover'));
         var saveTags = esc(t.tr('ButtonSaveTags'));
         var artistText = esc(t.tr('Artist'));
         var row = document.createElement('div');
-        row.className = 'base-panel yta-import-row';
+        row.className = 'stolon-panel yta-import-row';
         row.setAttribute('data-id', d.Id);
         row.innerHTML =
-            '<div class="base-panel-header yta-import-head">'
+            '<div class="stolon-panel-header yta-import-head">'
             + '<span class="yta-import-name"></span>'
             + '<div class="yta-import-tools">'
-            + '<span class="base-edit-secondary">' + esc(Shared.formatSize(d.FileSize)) + '</span>'
+            + '<span class="stolon-edit-secondary">' + esc(Shared.formatSize(d.FileSize)) + '</span>'
             + (d.InLibrary ? '<span title="' + esc(t.tr('InLibraryHelp')) + '">' + Shared.badge('orange', t.tr('LabelInLibrary')) + '</span>' : '')
-            + '<button type="button" class="base-row-btn yta-wand-btn" title="' + generate + '" aria-label="' + generate + '"><span class="material-icons" aria-hidden="true">auto_fix_high</span></button>'
-            + '<button type="button" class="base-row-btn save" title="' + saveTags + '" aria-label="' + saveTags + '"><span class="material-icons" aria-hidden="true">save</span></button>'
+            + '<button type="button" class="stolon-row-btn yta-wand-btn" title="' + generate + '" aria-label="' + generate + '"><span class="material-icons" aria-hidden="true">auto_fix_high</span></button>'
+            + '<button type="button" class="stolon-row-btn stolon-save" title="' + saveTags + '" aria-label="' + saveTags + '"><span class="material-icons" aria-hidden="true">save</span></button>'
             + '</div>'
             + '</div>'
-            + '<div class="base-panel-body yta-import-body">'
+            + '<div class="stolon-panel-body yta-import-body">'
             + '<div class="yta-cover-cell"></div>'
             + '<div class="yta-import-fields">'
             + field('title', 'title', esc(t.tr('LabelTitle')), 'text', d.MetadataTitle, esc(t.tr('LabelTitle')))
             + field('trackNumber', 'track', esc(t.tr('Track')), 'number', d.TrackNumber || '', '1')
-            + '<div class="base-field yta-import-artist yta-artist-cell"><label>' + artistText + '</label></div>'
+            + '<div class="stolon-field yta-import-artist yta-artist-cell"><label>' + artistText + '</label></div>'
             + field('albumArtist', 'album-artist', esc(t.tr('AlbumArtist')), 'text', d.AlbumArtist, artistText)
             + field('feat', 'feat', esc(t.tr('LabelFeaturedArtists')), 'text', d.FeaturedArtist, esc(t.tr('PlaceholderArtists')))
-            + '<div class="base-field yta-import-album yta-album-cell"><label>' + esc(t.tr('Album')) + '</label></div>'
+            + '<div class="stolon-field yta-import-album yta-album-cell"><label>' + esc(t.tr('Album')) + '</label></div>'
             + field('genre', 'genre', esc(t.tr('Genre')), 'text', d.Genre, esc(t.tr('PlaceholderGenres')))
             + field('year', 'year', esc(t.tr('LabelYear')), 'number', d.Year || '', '2024')
             + '</div>'
@@ -291,8 +291,8 @@ export default function (view) {
         var head = row.querySelector('.yta-import-head');
         if (check) head.insertBefore(check, head.firstChild);
 
-        var saveBtn = row.querySelector('.base-row-btn.save');
-        function markDirty() { saveBtn.classList.add('dirty'); }
+        var saveBtn = row.querySelector('.stolon-row-btn.stolon-save');
+        function markDirty() { saveBtn.classList.add('stolon-dirty'); }
 
         destroyRowParts(d.Id);
 
@@ -345,7 +345,7 @@ export default function (view) {
             e.stopPropagation();
             saveRowTags(row);
         });
-        row.querySelectorAll('.base-edit-input').forEach(function (input) {
+        row.querySelectorAll('.stolon-edit-input').forEach(function (input) {
             input.addEventListener('input', markDirty);
         });
         row.querySelector('.yta-wand-btn').addEventListener('click', function (e) {
@@ -399,11 +399,11 @@ export default function (view) {
     // Inputs
     // row [HTMLElement]: The file's row.
     function flashSaved(row) {
-        var btn = row.querySelector('.base-row-btn.save');
+        var btn = row.querySelector('.stolon-row-btn.stolon-save');
         if (!btn) return;
-        btn.classList.remove('dirty');
-        btn.classList.add('success');
-        setTimeout(function () { btn.classList.remove('success'); }, 1000);
+        btn.classList.remove('stolon-dirty');
+        btn.classList.add('stolon-success');
+        setTimeout(function () { btn.classList.remove('stolon-success'); }, 1000);
     }
 
     // saveRowTags

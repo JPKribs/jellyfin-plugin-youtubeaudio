@@ -254,7 +254,7 @@ Try these in order. Each is cheaper and safer than the next.
 1. **Do less.** Skip a track that is already in the library or the queue. Stop a pass at the first answer.
 2. **Do it once.** Hoist work out of a loop. Cache a result for the length of one run, never across runs unless it is invalidated.
 3. **Do it in bulk.** One query for a set, not one per row. One transaction for a batch of writes. One page, not the whole table.
-4. **Do it together.** Run independent calls with `ConcurrentTaskRunner` from Base, with a limit that respects YouTube and Apple's catalog.
+4. **Do it together.** Run independent calls with `ConcurrentTaskRunner` from Stolon, with a limit that respects YouTube and Apple's catalog.
 5. **Allocate less.** Use `Span<T>`, `StringBuilder`, pooled buffers, and `static` lambdas where a trace shows allocation pressure. Never do this without a number.
 6. **Stream, never buffer.** Read a file or a response as a stream. Never load a large file into memory.
 
@@ -277,7 +277,7 @@ Try these in order. Each is cheaper and safer than the next.
 * Reuse `HttpClient`s from `IHttpClientFactory` or a static instance. Never build a new one per call.
 * Keep the pause `AppleCatalogClient` holds between catalog requests. Never remove it for speed.
 * Never loosen the redirect refusal or a checksum check for speed.
-* Copy a stream with Base's `StreamUtilities`. Never write a copy loop or a stall check by hand.
+* Copy a stream with Stolon's `StreamUtilities`. Never write a copy loop or a stall check by hand.
 
 ### Logging
 

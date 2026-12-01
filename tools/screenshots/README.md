@@ -4,7 +4,7 @@ Captures every screenshot in `docs/screenshots/` from the repository's own files
 
 | File | Does |
 | :--- | :--- |
-| `server.py` | Serves the harness, the plugin's pages from `Jellyfin.Plugin.YouTubeAudio/Web`, Base's assets from the NuGet package the csproj names, and jellyfin-web. It renders `/YouTube/Download` and `/YouTube/Queue` through Base's status template the way `StatusPage.Render` does, answers their API calls with generic songs, and serves the US English strings at `/YouTubeAudio/Translations` as `{ language, strings, casing }`, the way `BaseTranslations.Serve` answers |
+| `server.py` | Serves the harness, the plugin's pages from `Jellyfin.Plugin.YouTubeAudio/Web`, Stolon's assets from the NuGet package the csproj names, and jellyfin-web. It renders `/YouTube/Download` and `/YouTube/Queue` through Stolon's status template the way `StatusPage.Render` does, answers their API calls with generic songs, and serves the US English strings at `/YouTubeAudio/Translations` as `{ language, strings, casing }`, the way `StolonTranslations.Serve` answers |
 | `harness.html` | Loads jellyfin-web's stylesheets in load order, then mounts one tab the way the dashboard does |
 | `upgrade.js` | Adds the classes and markup Jellyfin's `emby-*` elements add on upgrade, so the real CSS applies |
 | `stub.js` | A stand-in `ApiClient` with a generic queue, downloaded files, playlist imports, and users |
@@ -14,7 +14,7 @@ Captures every screenshot in `docs/screenshots/` from the repository's own files
 
 * Python 3 and Node.js.
 * playwright-core and a Chromium build for it.
-* The plugin restored once with `dotnet restore`, so NuGet caches the Base version the csproj names.
+* The plugin restored once with `dotnet restore`, so NuGet caches the Stolon version the csproj names.
 * jellyfin-web, which the macOS Jellyfin app includes.
 
 | Variable | Default |

@@ -1,12 +1,12 @@
 # Style
 
-How every page, dialog, label, and message in this plugin looks and reads. It is drawn from Base and from all nine JPKribs plugins, so the same rules carry to each of them.
+How every page, dialog, sidecar, label, and message in this plugin looks and reads. It is drawn from Stolon and from all nine JPKribs plugins, so the same rules carry to each of them.
 
-Base is [JPKribs.Jellyfin.Base](https://github.com/JPKribs/jellyfin-plugin-base). Its README documents each component's options. This guide says which component to use, when, and what to write in it.
+Stolon is [Siphonophore.Stolon](https://github.com/siphonophore-org/stolon). Its README documents each component's options. This guide says which component to use, when, and what to write in it.
 
 ## Principles
 
-1. **One component per concept.** When Base has it, use it. Look before you build, per [Find the Component](#find-the-component). When Base lacks it and a second plugin needs it, add it to Base. Never build a second version.
+1. **One component per concept.** When Stolon has it, use it. Look before you build, per [Find the Component](#find-the-component). When Stolon lacks it and a second plugin needs it, add it to Stolon. Never build a second version.
 2. **Short beats complete.** A label is a few words. A description is one sentence. A message is one sentence.
 3. **The page explains itself.** A reader understands a setting from its label and its one line description, without the docs.
 4. **The same thing has the same name everywhere.** The label, the docs, the message, and the activity log use one word for one concept.
@@ -49,7 +49,7 @@ Every string is in sentence case, mirroring Jellyfin, such as "Allow media playb
 | Activity log name | Songs imported |
 | Description, message, placeholder sentence | Adds the album cover to each downloaded file. |
 
-Words in `Localization/casing.json`, such as YouTube, yt-dlp, and MP3, and Base's defaults, such as Jellyfin and URL, keep their casing. Jellyfin strings stay as Jellyfin writes them. See [translations.md](translations.md#casing).
+Words in `Localization/casing.json`, such as YouTube, yt-dlp, and MP3, and Stolon's defaults, such as Jellyfin and URL, keep their casing. Jellyfin strings stay as Jellyfin writes them. See [translations.md](translations.md#casing).
 
 ### Words to Use
 
@@ -110,7 +110,7 @@ A placeholder shows an example of a valid value. It is never the only place an i
 * Use `example.com` addresses and generic names only.
 * For an override that falls back to a default, show the value it falls back to. When that value is not known, write `Default`.
 * For a search box, write "Search" and the noun, with no ellipsis. `Search queue`.
-* For a secret already stored, Base's `bindSecretField` writes "Saved, leave blank to keep". Leave it as is.
+* For a secret already stored, Stolon's `bindSecretField` writes "Saved, leave blank to keep". Leave it as is.
 * Never put a sentence in a placeholder. Move it to the description.
 
 ### Buttons
@@ -168,14 +168,14 @@ confirmDialog('Delete 3 items from the queue? This cannot be undone.', {
 | List filled elsewhere | `No <things> yet. <Where they come from>.` | No downloaded files yet. Download songs on the Download tab. |
 | Search results | `No <things> match.` | No library songs match. |
 
-Give a Base list its sentence as `emptyText`. Use `shared.emptySection(text)` for a region with no list.
+Give a Stolon list its sentence as `emptyText`. Use `shared.emptySection(text)` for a region with no list.
 
 ### Activity Log
 
-Use `ActivitySummary` and `ActivityText` from Base.
+Use `ActivitySummary` and `ActivityText` from Stolon.
 
 * The name is short and in sentence case, with no count, per [logging.md](logging.md#the-name). "Songs imported".
-* The overview is one sentence with no closing period, as Base writes it.
+* The overview is one sentence with no closing period, as Stolon writes it.
 * Use the same verb the UI uses for the action.
 
 ### Messages From C#
@@ -190,20 +190,20 @@ The API returns text that the page shows as is, so it follows the same rules.
 
 ### Tokens
 
-Use Base tokens. They follow the dashboard's theme, light themes included. Never write a hex value for something these cover.
+Use Stolon tokens. They follow the dashboard's theme, light themes included. Never write a hex value for something these cover.
 
 | Token | Use |
 | :--- | :--- |
-| `--base-accent` | Links, focus rings, primary buttons, progress |
-| `--base-accent-hover` | Hover on accent elements |
-| `--base-fg` | Washes on elements that fade their own text |
-| `--base-surface` | Panel and dialog backgrounds |
-| `--base-border` | Every border and divider |
-| `--base-gap-wide` | Space between components, such as one field row and the next |
-| `--base-gap-narrow` | Space inside a component, such as between a label and its field |
-| `--base-mono` | Code, ids, paths, and raw errors |
-| `--base-success`, `--base-warning`, `--base-error` | Solid status colors |
-| `--base-<color>-bg`, `--base-<color>-fg` | Tinted badge and card backgrounds and text, for green, red, orange, purple, blue, and gray |
+| `--stolon-accent` | Links, focus rings, primary buttons, progress |
+| `--stolon-accent-hover` | Hover on accent elements |
+| `--stolon-fg` | Washes on elements that fade their own text |
+| `--stolon-surface` | Panel and dialog backgrounds |
+| `--stolon-border` | Every border and divider |
+| `--stolon-gap-wide` | Space between components, such as one field row and the next |
+| `--stolon-gap-narrow` | Space inside a component, such as between a label and its field |
+| `--stolon-mono` | Code, ids, paths, and raw errors |
+| `--stolon-success`, `--stolon-warning`, `--stolon-error` | Solid status colors |
+| `--stolon-<color>-bg`, `--stolon-<color>-fg` | Tinted badge and card backgrounds and text, for green, red, orange, purple, blue, and gray |
 
 ### Meaning
 
@@ -218,7 +218,7 @@ A color means the same thing on every page and in every plugin.
 | Blue | Informational | Imported |
 | Gray | Off or not applicable | Songs only |
 
-* Map a status to a Base badge state through `STATUS_STATES` in `youtubeaudio_shared.js`, which Base colors through `BADGE_STATES`. Never keep a color map in the plugin.
+* Map a status to a Stolon badge state through `STATUS_STATES` in `youtubeaudio_shared.js`, which Stolon colors through `BADGE_STATES`. Never keep a color map in the plugin.
 * Disabled is gray when it means off. Red is only for failure.
 * Use "orange" for the warning color in class names, never "amber", "yellow", or "warning".
 * Never use color alone. A badge always has a word, and a dot always has a `title`.
@@ -243,23 +243,23 @@ Every config page uses Jellyfin's page shell.
             </div>
         </div>
     </div>
-    <link rel="stylesheet" href="configurationpage?name=youtubeaudio_jpkribs_shared.css">
+    <link rel="stylesheet" href="configurationpage?name=youtubeaudio_stolon.css">
 </div>
 ```
 
 * List `data-require` in the order `emby-input,emby-button,emby-select,emby-checkbox`, dropping any the page does not use.
-* Use no inline `style` attributes. Add a `yta-` class to the page's `<style>` block, or to Base when it is reusable.
+* Use no inline `style` attributes. Add a `yta-` class to the page's `<style>` block, or to Stolon when it is reusable.
 
 ### User Pages
 
-`/YouTube/Download` and `/YouTube/Queue` are content fragments the controller renders through Base's status template with `StatusPage.Render`. The template loads no Material Icons and no Base script.
+`/YouTube/Download` and `/YouTube/Queue` are content fragments the controller renders through Stolon's status template with `StatusPage.Render`. The template loads no Material Icons and no Stolon script.
 
-* Use only the template's classes, `base-status-card`, `base-fields`, `base-field-pair`, `base-hint`, `base-submit`, `base-btn`, `base-btn-secondary`, `base-btn-stack`, `base-status-error`, `base-note`, `base-spinner`, and `base-logo`, and `hidden` to switch states.
+* Use only the template's classes, `stolon-status-page-card`, `stolon-fields`, `stolon-field-pair`, `stolon-hint`, `stolon-submit`, `stolon-btn`, `stolon-btn-secondary`, `stolon-btn-stack`, `stolon-status-error`, `stolon-note`, `stolon-spinner`, and `stolon-logo`, and `stolon-hidden` to switch states.
 * Never use an icon ligature or glyph. The template has no icon font, so the icon's name shows as text.
-* Show a result in the line under the form. An error takes `base-status-error`, which is red and hides itself when empty, and any other result takes `base-note`.
-* A second action, such as **View the queue**, is a `base-btn base-btn-secondary` link under the primary one.
-* The public queue imports Base's shared CSS and script itself, for its Record List, Pill Group, and status badges. It uses only components that draw no icons.
-* The user download page imports Base's script only for `loadTranslations`, and none of Base's CSS.
+* Show a result in the line under the form. An error takes `stolon-status-error`, which is red and hides itself when empty, and any other result takes `stolon-note`.
+* A second action, such as **View the queue**, is a `stolon-btn stolon-btn-secondary` link under the primary one.
+* The public queue imports Stolon's shared CSS and script itself, for its Record List, Pill Group, and status badges. It uses only components that draw no icons.
+* The user download page imports Stolon's script only for `loadTranslations`, and none of Stolon's CSS.
 * Hide the template's loading heading and spinner when the page leaves its loading state.
 
 ### Tabs
@@ -273,52 +273,52 @@ Every config page uses Jellyfin's page shell.
 
 | Need | Component |
 | :--- | :--- |
-| A page with several independent groups of settings | `base-collapsible-section`, one per group |
-| A group that is always open | `base-collapsible-section fixed`, whose header is a `div` with no icon, so it matches the collapsible sections around it |
-| A heading inside a section | `base-subsection-title` |
-| An ordered setup | `base-collapsible-section numbered`, which Base numbers in order |
-| Settings that only matter when a checkbox is on | `base-indent` under the checkbox, shown with `shared.bindReveal` |
+| A page with several independent groups of settings | `stolon-collapsible-section`, one per group |
+| A group that is always open | `stolon-collapsible-section fixed`, whose header is a `div` with no icon, so it matches the collapsible sections around it |
+| A heading inside a section | `stolon-subsection-title` |
+| An ordered setup | `stolon-collapsible-section numbered`, which Stolon numbers in order |
+| Settings that only matter when a checkbox is on | `stolon-indent` under the checkbox, shown with `shared.bindReveal` |
 
-* A collapsible header is a `button.base-collapsible-header` holding `base-collapsible-title` and `base-collapsible-icon`. Base replaces the icon with `expand_more`.
+* A collapsible header is a `button.stolon-collapsible-header` holding `stolon-collapsible-title` and `stolon-collapsible-icon`. Stolon replaces the icon with `expand_more`.
 * Start collapsibles closed, except the first one on a page someone opens to act on.
-* Give every top level group on one page the same header. A chart or a summary takes the `fixed` section, never a bare `base-subsection-title`.
+* Give every top level group on one page the same header. A chart or a summary takes the `fixed` section, never a bare `stolon-subsection-title`.
 * Hide a whole section while its feature is off or it has nothing to show. Never show an empty section.
 * Put anything that depends on a picker under that picker, and redraw it when the pick changes.
 
 ### Saving
 
-Every save is Base's `createSaveBar` with `fill: true`, and its button reads **Save**. Pick one model per page and keep it.
+Every save is Stolon's `createSaveBar` with `fill: true`, and its button reads **Save**. Pick one model per page and keep it.
 
 | Model | Use it when | Save |
 | :--- | :--- | :--- |
 | One Save per page | Settings depend on each other | One Save Bar at the bottom of the page |
 | One Save per section | Sections are independent and long | One Save Bar at the bottom of each section's content |
-| Editor dialog | Each record is edited on its own | **Done** in `openEditorDialog` |
+| Editor sidecar | Each record is edited on its own | **Save** in `openEditorSidecar` |
 
 * The Save Bar is the last element of what it saves. Nothing sits beside it or below it in that section, and no divider line sits above it.
-* Other actions that belong with the save, such as Update yt-dlp, go in one `base-button-row` directly above the Save Bar, each `raised base-button secondary fill`, or `destructive fill` for one that deletes or resets data. Base spaces that row. Its buttons have no margin of their own, so their edges line up with the Save Bar's, the row sits one `--base-gap-narrow` above the Save Bar, and its buttons use the same font weight as Save. A plugin adds no margin, gap, or weight of its own. The Save Bar's element goes directly after the row, never inside a wrapper, since Base spaces them as siblings.
-* Never hand place a Save button, use a `small` Save, or keep a status span beside one. The Save Bar shows the unsaved, saving, saved, and failed lines.
+* Other actions that belong with the save, such as Update yt-dlp, go in one `stolon-button-row` directly above the Save Bar, each `raised stolon-button stolon-secondary stolon-fill`, or `stolon-destructive stolon-fill` for one that deletes or resets data. Stolon spaces that row. Its buttons have no margin of their own, so their edges line up with the Save Bar's, the row sits one `--stolon-gap-narrow` above the Save Bar, and its buttons use the same font weight as Save. A plugin adds no margin, gap, or weight of its own. The Save Bar's element goes directly after the row, never inside a wrapper, since Stolon spaces them as siblings.
+* Never hand place a Save button, use a `stolon-small` Save, or keep a status span beside one. The Save Bar shows the unsaved, saving, saved, and failed lines.
 * Call the bar's `setDirty(true)` when a field in what it saves changes, and clear it after the page loads.
 * `onSave` returns the save promise, so the bar shows saved or failed. Use `shared.saveConfigWith` for get, change, and save. The Settings tab saves one section at a time this way.
 * Guard leaving the page with `page.guardUnsaved`.
 
 ## Components
 
-Every component below is in Base. Use it as Base ships it. When it does not fit, change Base.
+Every component below is in Stolon. Use it as Stolon ships it. When it does not fit, change Stolon.
 
 ### Find the Component
 
-Before writing markup for a list, a row editor, a chart, or a picker, look for it in Base.
+Before writing markup for a list, a row editor, a chart, or a picker, look for it in Stolon.
 
 ```bash
-grep -o "export function create[A-Za-z]*" ~/.nuget/packages/jpkribs.jellyfin.base/<version>/assets/jpkribs_shared.d.ts
+grep -o "export function create[A-Za-z]*" ~/.nuget/packages/siphonophore.stolon/<version>/assets/stolon.d.ts
 ```
 
 * The typings in that file document every option of every component. Read the component's block before using it.
 * Items to search, filter by status, select, and act on are a `createFilteredList`. Rows of fields with Add and Remove are a `createRepeater`. A list of checkboxes is a `createCheckboxList`. A short list the user ranks is a `createOrderedList`. A file to upload is a `createFilePicker`.
 * A hand built version of any of these is a defect, even when it looks the same.
-* When a Base component lacks one thing the page needs, use the component and report the gap to Base. Never fall back to building it by hand.
-* Never put a stand-in where Base has the option, and never keep a Base gap silently. Name the missing option in [Hand Built Pieces](#hand-built-pieces) and ask the Base owner for it.
+* When a Stolon component lacks one thing the page needs, use the component and report the gap to Stolon. Never fall back to building it by hand.
+* Never put a stand-in where Stolon has the option, and never keep a Stolon gap silently. Name the missing option in [Hand Built Pieces](#hand-built-pieces) and ask the Stolon owner for it.
 * A component used wrong is worse than none. Check the result on a real server, not just in the code.
 
 ### Fields
@@ -328,9 +328,9 @@ grep -o "export function create[A-Za-z]*" ~/.nuget/packages/jpkribs.jellyfin.bas
 | Text, number, or URL | `inputContainer` with `<label for>`, `<input is="emby-input">`, and a `fieldDescription` |
 | Choice from a short list | `selectContainer` with `label.selectLabel` and `<select is="emby-select">` |
 | On or off | `checkboxContainer checkboxContainer-withDescription` with `emby-checkbox` and `fieldDescription checkboxFieldDescription` |
-| A mode that needs a sentence per option | `createChoiceGroup` with `base-choice` cards |
-| Several on or off options in a row | `base-toggle-group` with `base-toggle` pills |
-| Many checkboxes | `base-check-grid` |
+| A mode that needs a sentence per option | `createChoiceGroup` with `stolon-choice` cards |
+| Several on or off options in a row | `stolon-toggle-group` with `stolon-toggle` pills |
+| Many checkboxes | `stolon-check-grid` |
 | Many items from a long or searchable list | `createCheckboxList`, with `renderRow` giving each row a `label`, a `sublabel`, and an `image` loader |
 | A short list the user ranks | `createOrderedList` |
 | A file to upload | `createFilePicker` |
@@ -345,14 +345,14 @@ grep -o "export function create[A-Za-z]*" ~/.nuget/packages/jpkribs.jellyfin.bas
 | Typeahead with removable chips | `createChipSelect`, with `single: true` for one choice |
 | One user | `createUserSelector` |
 | Several users | `createUserMultiSelector` |
-| Several fields side by side | `base-field-row` with `base-field` |
+| Several fields side by side | `stolon-field-row` with `stolon-field` |
 | A secret | `bindSecretField`, `readSecretField`, and `clearSecretField` |
 | A template with `{name}` tokens | `placeholderHint` and `bindPlaceholders` |
-| Code or JSON, read only | `base-code-block` |
+| Code or JSON, read only | `stolon-code-block` |
 
-* Use `emby-select`, never `base-selector-dropdown`, for a field. `base-selector-dropdown` is only for the record picker.
+* Use `emby-select`, never `stolon-selector-dropdown`, for a field. `stolon-selector-dropdown` is only for the record picker.
 * Every input has a `<label for>`.
-* Mount a Base component that holds its own inputs, such as a File Picker, Checkbox List, or Filtered List, in a `selectContainer` with its `<label>` and `fieldDescription`, never in an `inputContainer`. Base widens every text and file input in an `inputContainer` to the full width, and exempts only checkboxes and radios.
+* Mount a Stolon component that holds its own inputs, such as a File Picker, Checkbox List, or Filtered List, in a `selectContainer` with its `<label>` and `fieldDescription`, never in an `inputContainer`. Stolon widens every text and file input in an `inputContainer` to the full width, and exempts only checkboxes and radios.
 * Never hand roll a slider, a color picker, a copy field, or an image picker.
 * A lookup field must look up. Type part of a real name and see the list fill before calling it done.
 * Every row is visibly separate from the next, and every control says what it does beside it. A lone toggle word at the far edge of a row is not a label.
@@ -361,19 +361,20 @@ grep -o "export function create[A-Za-z]*" ~/.nuget/packages/jpkribs.jellyfin.bas
 
 | Need | Class |
 | :--- | :--- |
-| Primary action | `raised base-button primary` |
-| Destructive action | `raised base-button destructive` |
-| Secondary action | `raised base-button secondary` |
-| Compact action in a section, never in a save's action row | add `small` |
+| Primary action | `raised stolon-button stolon-primary` |
+| Destructive action | `raised stolon-button stolon-destructive` |
+| Secondary action | `raised stolon-button stolon-secondary` |
+| Compact action in a section, never in a save's action row | add `stolon-small` |
 | Save | `createSaveBar` with `fill: true`, never a hand placed button |
-| Action that belongs with a save | `raised base-button secondary fill` in the `base-button-row` above the Save Bar |
-| Icon and label in a toolbar | `raised base-button` holding a `material-icons` span and a label |
-| Icon only in a row | `base-row-btn`, with `.dirty` for unsaved and `.success` after saving |
+| Action that belongs with a save | `raised stolon-button stolon-secondary stolon-fill` in the `stolon-button-row` above the Save Bar |
+| Icon and label in a toolbar | `raised stolon-button` holding a `material-icons` span and a label |
+| Icon only in a row | `stolon-row-btn`, with `.stolon-dirty` for unsaved and `.stolon-success` after saving |
 | Reload a list | The Filtered List's `onReload`, with `reloadText` set to **Refresh**. Never a Refresh action beside the search |
 
 * Every button is `<button is="emby-button" type="button">`.
 * Icons are `<span class="material-icons" aria-hidden="true">name</span>`.
-* Close a dialog with `base-dialog-close` and `&times;`. Never "✕" or another glyph.
+* A sidecar's close button is a `stolon-row-btn stolon-dialog-close` holding the `close` icon, at the end of its header. Never "✕", `&times;`, or another glyph. A confirmation dialog has no close button.
+* Every collapsible section header leads with an icon tile, `<span class="stolon-collapsible-tile" aria-hidden="true"><span class="material-icons">icon</span></span>` before the title. No two sections on a page share an icon, and the **Reset** section's tile takes `stolon-red`.
 
 | Action | Icon |
 | :--- | :--- |
@@ -393,14 +394,14 @@ grep -o "export function create[A-Za-z]*" ~/.nuget/packages/jpkribs.jellyfin.bas
 
 | Need | Use |
 | :--- | :--- |
-| One record at a time from a list | `base-selector` with New, Rename, and Remove |
+| One record at a time from a list | `stolon-selector` with New, Rename, and Remove |
 | Records in priority order | `createSortableCardList` |
-| A plain list of records | `base-card-list` with `base-card-item-*` |
-| Edit one record in a dialog | `openEditorDialog` |
+| A plain list of records | `stolon-card-list` with `stolon-card-item-*` |
+| Edit one record in a sidecar | `openEditorSidecar` |
 | A large searchable list from a paged route | `createPaginatedTable` |
 | Items to search, filter, select, and act on | `createFilteredList`, with `kind: 'cards'` for status counts |
-| Edit table rows in place | `base-bulk-edit-bar` and `base-edit-row` |
-| Uploaded files | `base-asset-list` |
+| Edit table rows in place | `stolon-bulk-edit-bar` and `stolon-edit-row` |
+| Uploaded files | `stolon-asset-list` |
 | A thumbnail in a table row | A column `image(item)` loader with `imageShape`, one shape for each column |
 | A mark on a table row, such as picked | The table's `rowClass(item, index)` |
 
@@ -413,13 +414,13 @@ grep -o "export function create[A-Za-z]*" ~/.nuget/packages/jpkribs.jellyfin.bas
 | :--- | :--- |
 | The state of one item | `shared.statusBadge(text, state)` |
 | A label on an item | `shared.badge(color, label)` |
-| Counts at the top of a page | `shared.renderCards` with `base-cards`, and `compact` for many counts on a phone |
+| Counts at the top of a page | `shared.renderCards` with `stolon-cards`, and `stolon-compact` for many counts on a phone |
 | Counts that filter a list | The Filtered List's `kind: 'cards'` filter, as the queue's status cards |
-| Label and value pairs | `base-record-card` |
-| A notice in the page | `base-info`, `base-success`, `base-warn`, `base-error`, `base-neutral` |
-| Raw failure text | `base-error-message` |
+| Label and value pairs | `stolon-record-card` |
+| A notice in the page | `stolon-info`, `stolon-success`, `stolon-warn`, `stolon-error`, `stolon-neutral` |
+| Raw failure text | `stolon-error-message` |
 | The result of an action | `shared.setStatus` |
-| A row of reset actions | `base-reset-group` with `base-reset-row` |
+| A row of reset actions | `stolon-reset-group` with `stolon-reset-row` |
 
 * Never use `Dashboard.alert` for a result. It blocks the page. Use `setStatus`.
 * A notice holds one sentence. Use a callout for something the reader must know before acting, not for a result.
@@ -437,7 +438,7 @@ grep -o "export function create[A-Za-z]*" ~/.nuget/packages/jpkribs.jellyfin.bas
 
 * Pick the chart by the question it answers. A single used of total bar is a Usage Meter, never a Bar Chart.
 * Name each slice with a glossary term, such as **Downloaded**.
-* Take colors from Base's series colors. Set a color only when it carries a [meaning](#meaning).
+* Take colors from Stolon's series colors. Set a color only when it carries a [meaning](#meaning).
 * Give every chart a `label`, and an `emptyText` sentence for when it has nothing to draw.
 * Scope a chart to what the page shows.
 
@@ -449,75 +450,77 @@ grep -o "export function create[A-Za-z]*" ~/.nuget/packages/jpkribs.jellyfin.bas
 | A player for a song | `createAudioPlayer`, with `size: 'small'` in a list |
 | A cover to set or replace | `createImagePicker` through the Import tab's `createCoverPicker` |
 
-* Every player is Base's Audio Player. Never use a bare `<audio>` element or a hand built play button.
+* Every player is Stolon's Audio Player. Never use a bare `<audio>` element or a hand built play button.
 * A media card action that cannot run now stays in place with `disabled: true`, such as **Change link** while its song downloads.
 * An embedded cover can only be replaced, so its Image Picker takes `removable: false` and shows no Remove.
 
 ### Import Panel
 
-Each downloaded file on the Import tab is one `base-panel` drawn by `renderImportRow`.
+Each downloaded file on the Import tab is one `stolon-panel` drawn by `renderImportRow`.
 
 * The header holds the selection checkbox and the title at the start, then the size, the **In library** badge, **Generate cover**, and **Save tags** at the end. On a phone the end group takes a line of its own.
 * The body is a grid with the cover cell first, as wide as the cover, so **Set cover** sits under it. The cover cell takes back the Image Picker's bottom margin, so the cover is one gap from the fields.
 * The fields share three equal columns, with **Track** and **Year** in a narrow last column that keeps four digits. The rows are Title and Track, then Artist, Album artist, and Featured artists, then Album, Genre, and Year.
 * The Audio Player spans the full width under the cover and the fields.
 * At 768 px the cover moves above the fields. At 600 px each field takes its own line.
-* Size the columns in `rem` and `fr` from `--base-gap-wide`, never in pixels or `em`.
+* Size the columns in `rem` and `fr` from `--stolon-gap-wide`, never in pixels or `em`.
 
 ### Progress
 
 * A task started from a button shows progress in that button with `shared.pollTaskProgress`.
-* Progress inside a row uses `base-progress` and `base-progress-bar`.
+* Progress inside a row uses `stolon-progress` and `stolon-progress-bar`.
 * Never block the page with `Dashboard.showLoadingMsg`.
 
-### Dialogs
+### Dialogs and Sidecars
+
+A dialog is for a confirmation. It has no close button. Everything else, inputs, an editor, and the details of a selected item, is a sidecar that slides in from the trailing edge.
 
 | Need | Use |
 | :--- | :--- |
 | A yes or no question | `confirmDialog` |
-| A few values | `promptDialog` |
-| A record editor | `openEditorDialog`, with `wide: true` for a large one |
-| A custom dialog | `openDialog` |
-| A dialog already in the page markup | `bindDialog` |
+| A few values | `promptSidecar` |
+| A record editor | `openEditorSidecar` |
+| Inputs or the details of a row | `openSidecar`, with `size: 'large'` for a wide one |
+| A sidecar already in the page markup | `bindSidecar` |
 
-* Build dialogs in JS with `openDialog` and its wrappers. Use `bindDialog` only when the markup is large and static.
-* A dialog title is in sentence case and names what the dialog does.
+* Build sidecars in JS with `promptSidecar` and `openSidecar`. Use `bindSidecar` only when the markup is large and static.
+* A dialog or sidecar title is in sentence case and names what it does.
 * Buttons read, from left to right, the destructive action, then **Cancel**, then the primary action.
 
 ## Layout
 
-* Use Base's breakpoints, 768 px for tablet and 600 px for phone. Use 700 px only where Base does, for dialogs.
+* Use Stolon's breakpoints, 768 px for tablet and 600 px for phone. Dialogs and sidecars size themselves.
 * Test every page at 375 px wide. Nothing scrolls sideways except a table.
 * Look at every changed page on a test server before calling it done. Reload the page after installing the build, since the dashboard caches scripts.
-* Spacing comes from `--base-gap-wide` and `--base-gap-narrow`. Never add margins between fields.
+* Spacing comes from `--stolon-gap-wide` and `--stolon-gap-narrow`. Never add margins between fields.
 * Never set a width in pixels on a field. Let it fill its container.
 * A list that can grow past one screen uses `height: 'fill'`, so it ends at the window bottom and scrolls inside.
-* Watch for class collisions with Jellyfin's own CSS, such as its global `.card` rule, which adds paint containment. A Base component that draws fixed popups never sits inside an element with `contain`, `transform`, or `filter`, since its dropdowns move off screen.
+* Watch for class collisions with Jellyfin's own CSS, such as its global `.card` rule, which adds paint containment. A Stolon component that draws fixed popups never sits inside an element with `contain`, `transform`, or `filter`, since its dropdowns move off screen.
 
 ## Accessibility
 
 * Every input has a label, and every icon only button has a `title` and an `aria-label`.
 * Every icon span has `aria-hidden="true"`.
-* Rows that open on click also open with Enter and Space. Base's table and card list do this already.
+* Rows that open on click also open with Enter and Space. Stolon's table and card list do this already.
 * Never rely on color alone.
 
 ## CSS in This Plugin
 
-* Plugin classes use the `yta-` prefix in kebab case. `base-` is reserved for Base.
+* Plugin classes use the `yta-` prefix in kebab case. `stolon-` is reserved for Stolon.
 * Each page keeps its own classes in one `<style>` block at its end, with the three line comment from [code.md](code.md#css) above each.
-* Keep plugin CSS for layout that only this plugin has. A component another plugin could use goes to Base.
-* Never override a `base-` class. Change Base instead.
-* When Base has a defect that breaks a page, report it and add one marked stopgap rule under a comment that names the defect. Delete the rule in the commit that moves to the Base version with the fix.
+* Keep plugin CSS for layout that only this plugin has. A component another plugin could use goes to Stolon.
+* Never override a `stolon-` class. Change Stolon instead.
+* When Stolon has a defect that breaks a page, report it and add one marked stopgap rule under a comment that names the defect. Delete the rule in the commit that moves to the Stolon version with the fix.
 * Size a column in `rem` or `fr`. An `em` width changes with the font size of each row, so a smaller heading row falls out of line with its columns.
-* Never define a color token. Use Base's.
+* Never define a color token. Use Stolon's.
 
 ## Hand Built Pieces
 
-Every list, row, card, badge, picker, player, and button in this plugin is a Base component or Base markup. These small pieces work around an option Base lacks. Delete each in the commit that moves to the Base version with the option. Add nothing to this list.
+Every list, row, card, badge, picker, player, and button in this plugin is a Stolon component or Stolon markup. These small pieces work around an option Stolon lacks. Delete each in the commit that moves to the Stolon version with the option. Add nothing to this list.
 
-| Piece | Missing Base option |
+| Piece | Missing Stolon option |
 | :--- | :--- |
-| The user page suggests artist and album names through a plain `datalist` | The user download page loads no Base CSS, so `createComboBox` cannot draw there |
+| The user page suggests artist and album names through a plain `datalist` | The user download page loads no Stolon CSS, so `createComboBox` cannot draw there |
 
 ## Checklist
 
@@ -530,7 +533,7 @@ Run every new or changed string through this list.
 * [ ] Sentence case for every label, button, title, tab, badge, and sentence, with casing.json words kept as written.
 * [ ] No "please", "successfully", exclamation marks, ALL CAPS, "(s)", or contractions.
 * [ ] The word matches [Words to Use](#words-to-use).
-* [ ] Base's typings were searched before any markup was built by hand.
-* [ ] The component comes from Base, unchanged.
-* [ ] Colors come from Base tokens and mean what [Meaning](#meaning) says.
+* [ ] Stolon's typings were searched before any markup was built by hand.
+* [ ] The component comes from Stolon, unchanged.
+* [ ] Colors come from Stolon tokens and mean what [Meaning](#meaning) says.
 * [ ] The docs use the same label.

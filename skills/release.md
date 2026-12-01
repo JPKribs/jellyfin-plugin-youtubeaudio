@@ -20,7 +20,7 @@ A feature release is cut on `unstable`, then **Sync Branches** with `promote` mo
 
 ## Before the Release
 
-1. **Base.** When the release needs a Base change, release Base first with its **Release** workflow, then raise `JPKribs.Jellyfin.Base` in `Jellyfin.Plugin.YouTubeAudio/Jellyfin.Plugin.YouTubeAudio.csproj` and delete any local copy Base replaces. Wait until NuGet serves the version, and never release against a local package. Raise Base on a branch, and merge it once every check below has passed on it.
+1. **Stolon.** When the release needs a Stolon change, release Stolon first with its **Release** workflow, then raise `Siphonophore.Stolon` in `Jellyfin.Plugin.YouTubeAudio/Jellyfin.Plugin.YouTubeAudio.csproj` and delete any local copy Stolon replaces. Wait until GitHub Packages serves the version, and never release against a local package. Raise Stolon on a branch, and merge it once every check below has passed on it.
 2. **Database.** When the schema changed, raise `SchemaVersion` in `QueueDatabase`. Raise `MinReaderSchemaVersion` only when a migration changes or removes something older releases rely on.
 3. **Build.**
 
@@ -52,7 +52,7 @@ A feature release is cut on `unstable`, then **Sync Branches** with `promote` mo
 
 6. **Pages.** Install the zip on a test server and open each tab and both public pages.
 
-7. **Docs.** Every page describes this release. Retake any screenshot whose subject changed, and all of them when the Base version changed, with the [screenshot kit](documentation.md#screenshot-kit). Open each new PNG and look at it. Update [Versioning](../docs/Versioning.md) when the schema reader or the upgrade path changed.
+7. **Docs.** Every page describes this release. Retake any screenshot whose subject changed, and all of them when the Stolon version changed, with the [screenshot kit](documentation.md#screenshot-kit). Open each new PNG and look at it. Update [Versioning](../docs/Versioning.md) when the schema reader or the upgrade path changed.
 
     ```bash
     mkdocs build --strict
@@ -66,7 +66,7 @@ Edit `build.yaml`.
 
 1. Set `version` to the new version.
 2. Replace the whole `changelog` with this release's entries. Each release lists only its own changes, so drop every line that shipped in the last release and every line a later change in this release replaced. See [documentation.md](documentation.md#release-notes) for how to write them.
-3. Name the Base version in `developer` when it changed, such as "Uses JPKribs.Jellyfin.Base 12.4.2", with what it replaced locally.
+3. Name the Stolon version in `developer` when it changed, such as "Uses Siphonophore.Stolon 12.4.33", with what it replaced locally.
 4. Keep `description` and `overview` true for this release. `manifest.json` takes its own description, so update both together.
 
 Merge the release branch into `master` first, so every change for the release is on it. Then commit the version on its own, on `master`.
@@ -122,7 +122,7 @@ Follow these steps in order, and skip none.
 ## Checklist
 
 * [ ] The version follows `JJ.JJ.F.B`, and later parts are `0`.
-* [ ] Base is released and referenced, with local copies deleted.
+* [ ] Stolon is released and referenced, with local copies deleted.
 * [ ] The schema versions are raised when needed.
 * [ ] `dotnet build`, `dotnet test`, and the download tests pass on the released commit.
 * [ ] The end to end test passes against the release zip.

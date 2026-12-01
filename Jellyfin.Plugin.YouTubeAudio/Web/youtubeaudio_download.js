@@ -12,7 +12,7 @@ import {
     createFilteredList,
     confirmDialog,
     fillLinks,
-    promptDialog,
+    promptSidecar,
     statusText
 } from './configurationpage?name=youtubeaudio_shared.js';
 
@@ -131,7 +131,7 @@ export default function (view) {
     }
 
     // renderQueueRow
-    // Draws one queue item as a Base media card with its status, its notes, and a Change link action.
+    // Draws one queue item as a Stolon media card with its status, its notes, and a Change link action.
     //
     // Inputs
     // item [object]: The queue item.
@@ -170,7 +170,7 @@ export default function (view) {
     }
 
     // buildQueueList
-    // Builds the queue as a Base Filtered List with status cards, a search, selection, and bulk actions.
+    // Builds the queue as a Stolon Filtered List with status cards, a search, selection, and bulk actions.
     function buildQueueList() {
         var host = Shared.getEl('queueList');
         if (!host || _queueList) return;
@@ -208,7 +208,7 @@ export default function (view) {
     // Inputs
     // id [string]: The queue item.
     function changeLink(id) {
-        promptDialog([{
+        promptSidecar([{
             name: 'url',
             label: t.tr('LabelYouTubeUrl'),
             placeholder: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
@@ -326,7 +326,7 @@ export default function (view) {
     }
 
     // buildReplaceList
-    // Builds the library song search as a Base Filtered List that picks one song.
+    // Builds the library song search as a Stolon Filtered List that picks one song.
     function buildReplaceList() {
         var host = Shared.getEl('replaceResults');
         if (!host || _replaceList) return;
@@ -539,7 +539,7 @@ export default function (view) {
     }
 
     // renderTarget
-    // Draws one playlist being filled as a Base media card, with its progress and a Stop action.
+    // Draws one playlist being filled as a Stolon media card, with its progress and a Stop action.
     //
     // Inputs
     // target [object]: The PlaylistTargetDto.
@@ -560,7 +560,7 @@ export default function (view) {
     }
 
     // buildTargetList
-    // Builds the playlists being filled as a Base Filtered List, with Add library songs beside it.
+    // Builds the playlists being filled as a Stolon Filtered List, with Add library songs beside it.
     function buildTargetList() {
         var host = Shared.getEl('playlistTargets');
         if (!host || _targetList) return;

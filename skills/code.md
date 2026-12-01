@@ -2,28 +2,29 @@
 
 How to write, comment, and test code in this plugin. It covers C#, JavaScript, HTML, CSS, Python, shell, and YAML.
 
-## Base First
+## Stolon First
 
-[JPKribs.Jellyfin.Base](https://github.com/JPKribs/jellyfin-plugin-base) holds everything two plugins could share. Its README lists every component and helper. Read it before you write anything new.
+[Siphonophore.Stolon](https://github.com/siphonophore-org/stolon) holds everything two plugins could share. Its README lists every component and helper. Read it before you write anything new.
 
-### Use What Base Has
+### Use What Stolon Has
 
-* Use the Base type or component when one fits. Never write a local version, a wrapper that renames it, or a CSS override of a `base-` class.
-* When Base almost fits, change Base. Never patch around it locally.
-* Delete a local copy as soon as Base offers the same thing. Do it in the commit that moves to that Base version.
-* Never shadow a Base name. A local `FormatUtilities` beside Base's `FormatUtilities` is ambiguous.
-* Read Base from the package this plugin builds against. The C# source is in `~/.nuget/packages/jpkribs.jellyfin.base/<version>/src/`, and the JS typings are in `assets/jpkribs_shared.d.ts` beside it.
-* Treat the local Base checkout as read only. Base has its own owner and its own release, so report a gap and wait for the version that closes it.
-* When Base differs from the local code it replaces, keep the local behavior in a small step around the Base call, and cover it with a test.
-* Base comes first, but a component used wrong is worse than none. Look at the result on a real server, not just in the code.
-* Moving UI onto a Base component is UI work, even on a sensitive page. Only stored data, routes, auth, and secret handling are [stop and ask](../starthere.md#stop-and-ask).
+* Use the Stolon type or component when one fits. Never write a local version, a wrapper that renames it, or a CSS override of a `stolon-` class.
+* When Stolon almost fits, change Stolon. Never patch around it locally.
+* Delete a local copy as soon as Stolon offers the same thing. Do it in the commit that moves to that Stolon version.
+* Never shadow a Stolon name. A local `FormatUtilities` beside Stolon's `FormatUtilities` is ambiguous.
+* Stolon comes from the organization's GitHub Packages feed, named in `nuget.config`. A restore needs `GITHUB_TOKEN` set to a token with the `read:packages` scope and `GITHUB_ACTOR` to its user, unless NuGet already cached that Stolon version.
+* Read Stolon from the package this plugin builds against. The C# source is in `~/.nuget/packages/siphonophore.stolon/<version>/src/`, and the JS typings are in `assets/stolon.d.ts` beside it.
+* Treat the local Stolon checkout as read only. Stolon has its own owner and its own release, so report a gap and wait for the version that closes it.
+* When Stolon differs from the local code it replaces, keep the local behavior in a small step around the Stolon call, and cover it with a test.
+* Stolon comes first, but a component used wrong is worse than none. Look at the result on a real server, not just in the code.
+* Moving UI onto a Stolon component is UI work, even on a sensitive page. Only stored data, routes, auth, and secret handling are [stop and ask](../starthere.md#stop-and-ask).
 
-| Need | Use from Base |
+| Need | Use from Stolon |
 | :--- | :--- |
 | Plugin class and config lock | `PluginBase<TPlugin, TConfiguration>` |
 | Scheduled task | `PluginScheduledTask` |
-| Outbound HTTP | `BaseHttp` and `HttpResult` |
-| HTTP handlers | `BaseRetryHandler` with `BaseRetryOptions`, and `RedirectRefusingHandler` |
+| Outbound HTTP | `StolonHttp` and `HttpResult` |
+| HTTP handlers | `StolonRetryHandler` with `StolonRetryOptions`, and `RedirectRefusingHandler` |
 | Addresses another server or a user supplied | `SsrfGuard`, with `requireHttpsForPublic: true` |
 | Retry and backoff | `RetryPolicy`, `BackoffPolicy`, `CircuitBreaker` |
 | Parallel work | `ConcurrentTaskRunner` |
@@ -44,22 +45,22 @@ How to write, comment, and test code in this plugin. It covers C#, JavaScript, H
 | Tables | `createPaginatedTable` |
 | Lists and row editors | `createFilteredList`, `createList`, `createCheckboxList`, `createOrderedList`, `createRepeater` |
 | Charts | `createPieChart`, `createUsageMeter`, `createBarChart` |
-| Dialogs | `openDialog`, `confirmDialog`, `promptDialog`, `openEditorDialog`, `bindDialog` |
+| Dialogs and sidecars | `confirmDialog` and `openDialog` for a confirmation, `promptSidecar`, `openSidecar`, `openEditorSidecar`, and `bindSidecar` for inputs and editors |
 | Files the user chooses | `createFilePicker` |
-| Public pages | `PublicPage` and `StatusPage`, with the `base-status-card` template |
+| Public pages | `PublicPage` and `StatusPage`, with the `stolon-status-card` template |
 
-### Move Code Into Base
+### Move Code Into Stolon
 
-Code belongs in Base when another plugin could use it unchanged. A helper with no YouTube Audio types in its signature is a candidate.
+Code belongs in Stolon when another plugin could use it unchanged. A helper with no YouTube Audio types in its signature is a candidate.
 
-1. Add it to `../Shared/jellyfin-plugin-base/src/`, one file per component, following Base's [code guide](https://github.com/JPKribs/jellyfin-plugin-base/blob/main/skills/code.md).
-2. Add tests in `JPKribs.Jellyfin.Base.Tests/`, and JS tests in `JPKribs.Jellyfin.Base.Tests/js/`.
-3. Document it in Base's docs site inventory.
+1. Add it to `../Siphonophore/stolon/src/`, one file per component, following Stolon's [code guide](https://github.com/siphonophore-org/stolon/blob/main/skills/code.md).
+2. Add tests in `Siphonophore.Stolon.Tests/`, and JS tests in `Siphonophore.Stolon.Tests/js/`.
+3. Document it in Stolon's docs site inventory.
 4. Pack it locally with `scripts/pack.sh` and build this plugin against it with `-p:RestoreAdditionalProjectSources=<base>/nupkg`.
-5. Commit and push to Base, then run Base's **Release** workflow.
-6. Raise the `JPKribs.Jellyfin.Base` version in this plugin's csproj, delete the local copy, and add a `developer` changelog line naming the Base version.
+5. Commit and push to Stolon, then run Stolon's **Release** workflow.
+6. Raise the `Siphonophore.Stolon` version in this plugin's csproj, delete the local copy, and add a `developer` changelog line naming the Stolon version.
 
-Never commit this plugin against an unreleased Base package.
+Never commit this plugin against an unreleased Stolon package.
 
 ## Layout
 
@@ -73,7 +74,7 @@ Folder names are PascalCase inside the plugin project and lowercase at the repos
 | `Configuration/` | `PluginConfiguration.cs` only. No web files. | `.Configuration` |
 | `Web/` | Every file served to a browser, the config pages and the public pages. Each is embedded and keeps its `youtubeaudio_<page>` name. | n/a |
 | `Assets/` | `Logo.png`. | n/a |
-| `Localization/` | The plugin's own strings, `en-us.json`, which Base builds in. See [translations.md](translations.md). | n/a |
+| `Localization/` | The plugin's own strings, `en-us.json`, which Stolon builds in. See [translations.md](translations.md). | n/a |
 | `Models/` | Requests, responses, queue items, playlists, and settings enums, grouped in subfolders. | `.Models` |
 | `Services/` | Downloads, the queue database, the library, the tools, and the `Catalog/` and `Playlists/` domains. | `.Services` |
 | `Utilities/` | Extension methods, and `UserMessages` for messages a page shows. | `.Utilities` |
@@ -141,7 +142,7 @@ internal static bool IsOtherVersion(string? candidateTitle, string? sourceTitle)
 
 ```js
 // createPage
-// Wires a config page through Base's page lifecycle with the plugin's tabs.
+// Wires a config page through Stolon's page lifecycle with the plugin's tabs.
 //
 // Inputs
 // view [HTMLElement]: The page the dashboard passes to the module's default export.
@@ -155,15 +156,15 @@ export function createPage(view, opts) {
 * Comment every top level function, every function assigned to `shared`, and every exported function.
 * Do not comment the methods inside a returned handle. List them in the Output line instead.
 * Open each file with a header naming the file and saying what it holds in one sentence. Use no `// ====` banners.
-* Only `youtubeaudio_shared.js` imports Base, by the relative path `./configurationpage?name=youtubeaudio_jpkribs_shared.js`. It exports each Base builder a page uses, and every page imports from `youtubeaudio_shared.js`.
-* The public pages are standalone documents that `YouTubePublicController` serves inside Base's status page template. Both load Base's script from `web/configurationpage?name=youtubeaudio_jpkribs_shared.js` under the server's base path, for `loadTranslations`, and the public queue loads Base's CSS beside it.
+* Only `youtubeaudio_shared.js` imports Stolon, by the relative path `./configurationpage?name=youtubeaudio_stolon.js`. It exports each Stolon builder a page uses, and every page imports from `youtubeaudio_shared.js`.
+* The public pages are standalone documents that `YouTubePublicController` serves inside Stolon's status page template. Both load Stolon's script from `web/configurationpage?name=youtubeaudio_stolon.js` under the server's base path, for `loadTranslations`, and the public queue loads Stolon's CSS beside it.
 
 ### HTML
 
 ```html
 <!-- Music library -->
 <!-- The library and folder imports are filed into. -->
-<div class="base-collapsible-section">
+<div class="stolon-collapsible-section">
 ```
 
 * One comment line naming each section or dialog where it starts, and an optional second line saying what it is for.
@@ -179,8 +180,8 @@ export function createPage(view, opts) {
 ```
 
 * Three lines above each component, the name, what it looks like, and one example.
-* Prefix every class with `yta-` in kebab case. `base-` is reserved for Base.
-* Use Base tokens such as `--base-border` and `--base-fg` for colors. Never write a hex value for something Base already colors.
+* Prefix every class with `yta-` in kebab case. `stolon-` is reserved for Stolon.
+* Use Stolon tokens such as `--stolon-border` and `--stolon-fg` for colors. Never write a hex value for something Stolon already colors.
 
 ### Python, Shell, and YAML
 
@@ -205,8 +206,8 @@ export function createPage(view, opts) {
 
 ## JavaScript Conventions
 
-* Each config page is an ES module whose default export calls `createPage`, which wraps Base's `createConfigPage` and holds the tab list.
-* Keep one handle for each Base component a page draws. Call `destroy` before drawing it again, and `setValue` when only its numbers change.
+* Each config page is an ES module whose default export calls `createPage`, which wraps Stolon's `createConfigPage` and holds the tab list.
+* Keep one handle for each Stolon component a page draws. Call `destroy` before drawing it again, and `setValue` when only its numbers change.
 * Drop an answer that arrives after the page moved on. Remember the picked key before the request and compare it when the answer lands.
 * Use `const` and `let`, never `var`. Arrow functions are fine for callbacks.
 * Escape every value placed in HTML with `escapeHtml`.
@@ -223,7 +224,7 @@ export function createPage(view, opts) {
 * Use a tool only after `ToolDownloads` has checked it against the checksum its release publishes.
 * Never follow a redirect to another host when fetching a cover.
 * Build SQL with parameters only. Never put a value into SQL text.
-* Name files and folders with `DownloadService.SanitizePathComponent`, and keep new paths inside their folder with Base's `PathContainment`.
+* Name files and folders with `DownloadService.SanitizePathComponent`, and keep new paths inside their folder with Stolon's `PathContainment`.
 * Escape every value placed in HTML with `escapeHtml`.
 * Never put a secret or a user's data in a URL, except the `ApiKey` an audio or image element must carry because it cannot send headers.
 
@@ -233,7 +234,7 @@ Every source file has tests. See [testing.md](testing.md) for each layer, how to
 
 ## Checklist
 
-* [ ] Base's source and typings were searched, nothing here duplicates Base, and anything reusable went to Base first.
+* [ ] Stolon's source and typings were searched, nothing here duplicates Stolon, and anything reusable went to Stolon first.
 * [ ] Every class, method, function, and component has a header.
 * [ ] Inline comments appear only above branches, and say why.
 * [ ] Every changed source file has tests that pass, per [testing.md](testing.md).

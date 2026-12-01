@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Jellyfin.Plugin.YouTubeAudio.Configuration;
-using JPKribs.Jellyfin.Base;
+using Siphonophore.Stolon;
 using MediaBrowser.Common.Configuration;
 using MediaBrowser.Model.Plugins;
 using MediaBrowser.Model.Serialization;
@@ -87,7 +87,7 @@ public class Plugin : PluginBase<Plugin, PluginConfiguration>
             EmbeddedResourcePath = $"{ns}.Web.youtubeaudio_settings.js"
         };
 
-        // Plugin-specific shared JS layered on top of the base kit (all shared CSS lives in the base package).
+        // Plugin-specific shared JS layered on top of Stolon, which holds all shared CSS.
         yield return new PluginPageInfo
         {
             Name = "youtubeaudio_shared.js",

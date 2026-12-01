@@ -14,12 +14,13 @@
 
                     <!-- Music library -->
                     <!-- The library and folder imports are filed into. -->
-                    <div class="base-collapsible-section">
-                        <button type="button" class="base-collapsible-header collapsed" aria-expanded="false" data-target="libraryContent">
-                            <span class="base-collapsible-title" data-str="HeaderMusicLibrary">Music library</span>
-                            <span class="base-collapsible-icon">&#9660;</span>
+                    <div class="stolon-collapsible-section">
+                        <button type="button" class="stolon-collapsible-header stolon-collapsed" aria-expanded="false" data-target="libraryContent">
+                            <span class="stolon-collapsible-tile" aria-hidden="true"><span class="material-icons">library_music</span></span>
+                            <span class="stolon-collapsible-title" data-str="HeaderMusicLibrary">Music library</span>
+                            <span class="stolon-collapsible-icon"></span>
                         </button>
-                        <div id="libraryContent" class="base-collapsible-content collapsed">
+                        <div id="libraryContent" class="stolon-collapsible-content stolon-collapsed">
                             <div class="selectContainer">
                                 <label class="selectLabel" for="selMusicLibrary" data-str="LabelTargetLibrary">Target library</label>
                                 <select is="emby-select" id="selMusicLibrary" class="emby-select-withcolor">
@@ -37,12 +38,13 @@
 
                     <!-- Audio format -->
                     <!-- The file type songs download as. -->
-                    <div class="base-collapsible-section">
-                        <button type="button" class="base-collapsible-header collapsed" aria-expanded="false" data-target="formatContent">
-                            <span class="base-collapsible-title" data-str="HeaderAudioFormat">Audio format</span>
-                            <span class="base-collapsible-icon">&#9660;</span>
+                    <div class="stolon-collapsible-section">
+                        <button type="button" class="stolon-collapsible-header stolon-collapsed" aria-expanded="false" data-target="formatContent">
+                            <span class="stolon-collapsible-tile" aria-hidden="true"><span class="material-icons">graphic_eq</span></span>
+                            <span class="stolon-collapsible-title" data-str="HeaderAudioFormat">Audio format</span>
+                            <span class="stolon-collapsible-icon"></span>
                         </button>
-                        <div id="formatContent" class="base-collapsible-content collapsed">
+                        <div id="formatContent" class="stolon-collapsible-content stolon-collapsed">
                             <div class="selectContainer">
                                 <label class="selectLabel" for="selAudioFormat" data-str="LabelDownloadFormat">Download format</label>
                                 <select is="emby-select" id="selAudioFormat" class="emby-select-withcolor">
@@ -57,12 +59,13 @@
 
                     <!-- Import behavior -->
                     <!-- Duplicates, catalog lookups, and cover art. -->
-                    <div class="base-collapsible-section">
-                        <button type="button" class="base-collapsible-header collapsed" aria-expanded="false" data-target="importBehaviorContent">
-                            <span class="base-collapsible-title" data-str="HeaderImportBehavior">Import behavior</span>
-                            <span class="base-collapsible-icon">&#9660;</span>
+                    <div class="stolon-collapsible-section">
+                        <button type="button" class="stolon-collapsible-header stolon-collapsed" aria-expanded="false" data-target="importBehaviorContent">
+                            <span class="stolon-collapsible-tile" aria-hidden="true"><span class="material-icons">library_add</span></span>
+                            <span class="stolon-collapsible-title" data-str="HeaderImportBehavior">Import behavior</span>
+                            <span class="stolon-collapsible-icon"></span>
                         </button>
-                        <div id="importBehaviorContent" class="base-collapsible-content collapsed">
+                        <div id="importBehaviorContent" class="stolon-collapsible-content stolon-collapsed">
                             <div class="checkboxContainer checkboxContainer-withDescription">
                                 <label class="emby-checkbox-label">
                                     <input type="checkbox" is="emby-checkbox" id="chkReplaceDuplicates" checked />
@@ -89,12 +92,13 @@
 
                     <!-- Cache directory -->
                     <!-- Where downloads wait before they are imported. -->
-                    <div class="base-collapsible-section">
-                        <button type="button" class="base-collapsible-header collapsed" aria-expanded="false" data-target="cacheContent">
-                            <span class="base-collapsible-title" data-str="HeaderCacheDirectory">Cache directory</span>
-                            <span class="base-collapsible-icon">&#9660;</span>
+                    <div class="stolon-collapsible-section">
+                        <button type="button" class="stolon-collapsible-header stolon-collapsed" aria-expanded="false" data-target="cacheContent">
+                            <span class="stolon-collapsible-tile" aria-hidden="true"><span class="material-icons">folder</span></span>
+                            <span class="stolon-collapsible-title" data-str="HeaderCacheDirectory">Cache directory</span>
+                            <span class="stolon-collapsible-icon"></span>
                         </button>
-                        <div id="cacheContent" class="base-collapsible-content collapsed">
+                        <div id="cacheContent" class="stolon-collapsible-content stolon-collapsed">
                             <div class="inputContainer">
                                 <label for="txtCacheOverride" data-str="LabelCacheDirectoryOverride">Cache directory override</label>
                                 <input is="emby-input" type="text" id="txtCacheOverride" placeholder="Default" data-str-placeholder="Default" />
@@ -105,12 +109,13 @@
 
                     <!-- Album art -->
                     <!-- The text and colors of a generated cover. -->
-                    <div class="base-collapsible-section">
-                        <button type="button" class="base-collapsible-header collapsed" aria-expanded="false" data-target="albumArtContent">
-                            <span class="base-collapsible-title" data-str="HeaderAlbumArt">Album art</span>
-                            <span class="base-collapsible-icon">&#9660;</span>
+                    <div class="stolon-collapsible-section">
+                        <button type="button" class="stolon-collapsible-header stolon-collapsed" aria-expanded="false" data-target="albumArtContent">
+                            <span class="stolon-collapsible-tile" aria-hidden="true"><span class="material-icons">image</span></span>
+                            <span class="stolon-collapsible-title" data-str="HeaderAlbumArt">Album art</span>
+                            <span class="stolon-collapsible-icon"></span>
                         </button>
-                        <div id="albumArtContent" class="base-collapsible-content collapsed">
+                        <div id="albumArtContent" class="stolon-collapsible-content stolon-collapsed">
                             <div class="fieldDescription" data-str="AlbumArtIntro">The wand on the Import tab draws a cover for an album with no art. Select the text it shows, top to bottom.</div>
                             <div id="coverTextList"></div>
                             <div class="selectContainer">
@@ -127,12 +132,13 @@
 
                     <!-- Approved users -->
                     <!-- Users who may queue downloads from the user page. -->
-                    <div class="base-collapsible-section">
-                        <button type="button" class="base-collapsible-header collapsed" aria-expanded="false" data-target="approvedUsersContent">
-                            <span class="base-collapsible-title" data-str="HeaderApprovedUsers">Approved users</span>
-                            <span class="base-collapsible-icon">&#9660;</span>
+                    <div class="stolon-collapsible-section">
+                        <button type="button" class="stolon-collapsible-header stolon-collapsed" aria-expanded="false" data-target="approvedUsersContent">
+                            <span class="stolon-collapsible-tile" aria-hidden="true"><span class="material-icons">group</span></span>
+                            <span class="stolon-collapsible-title" data-str="HeaderApprovedUsers">Approved users</span>
+                            <span class="stolon-collapsible-icon"></span>
                         </button>
-                        <div id="approvedUsersContent" class="base-collapsible-content collapsed">
+                        <div id="approvedUsersContent" class="stolon-collapsible-content stolon-collapsed">
                             <div class="fieldDescription" data-str="ApprovedUsersIntro">These users can queue downloads on the user page. They cannot import into the library.</div>
                             <div id="approvedUsersList"></div>
                             <div class="inputContainer">
@@ -150,12 +156,13 @@
 
                     <!-- yt-dlp -->
                     <!-- The downloader the plugin keeps up to date, or the user's own. -->
-                    <div class="base-collapsible-section">
-                        <button type="button" class="base-collapsible-header collapsed" aria-expanded="false" data-target="ytdlpContent">
-                            <span class="base-collapsible-title">yt-dlp</span>
-                            <span class="base-collapsible-icon">&#9660;</span>
+                    <div class="stolon-collapsible-section">
+                        <button type="button" class="stolon-collapsible-header stolon-collapsed" aria-expanded="false" data-target="ytdlpContent">
+                            <span class="stolon-collapsible-tile" aria-hidden="true"><span class="material-icons">download</span></span>
+                            <span class="stolon-collapsible-title">yt-dlp</span>
+                            <span class="stolon-collapsible-icon"></span>
                         </button>
-                        <div id="ytdlpContent" class="base-collapsible-content collapsed">
+                        <div id="ytdlpContent" class="stolon-collapsible-content stolon-collapsed">
                             <div class="fieldDescription" id="ytdlpIntro">
                                 The plugin downloads <a href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noopener">yt-dlp</a> and the
                                 <a href="https://deno.com" target="_blank" rel="noopener">Deno</a> runtime it needs, checks each against its published checksum, and updates them every 12 hours.
@@ -166,8 +173,8 @@
                                 <div class="fieldDescription" data-str="YtDlpPathHelp">The absolute path of your own yt-dlp. Leave blank to use the plugin's copy.</div>
                             </div>
                             <div class="fieldDescription" data-str="UpdateYtDlpHelp">Update yt-dlp updates yt-dlp and Deno without waiting for the next check. It waits for running downloads, so cancel them on the Download tab to update now.</div>
-                            <div class="base-button-row">
-                                <button is="emby-button" type="button" id="btnUpdateYtDlp" class="raised base-button secondary fill">
+                            <div class="stolon-button-row">
+                                <button is="emby-button" type="button" id="btnUpdateYtDlp" class="raised stolon-button stolon-secondary stolon-fill">
                                     <span data-str="ButtonUpdateYtDlp">Update yt-dlp</span>
                                 </button>
                             </div>
@@ -176,34 +183,35 @@
 
                     <!-- Reset -->
                     <!-- Clears the queue or the whole download cache. -->
-                    <div class="base-collapsible-section">
-                        <button type="button" class="base-collapsible-header collapsed" aria-expanded="false" data-target="resetContent">
-                            <span class="base-collapsible-title" data-str="Reset">Reset</span>
-                            <span class="base-collapsible-icon">&#9660;</span>
+                    <div class="stolon-collapsible-section">
+                        <button type="button" class="stolon-collapsible-header stolon-collapsed" aria-expanded="false" data-target="resetContent">
+                            <span class="stolon-collapsible-tile stolon-red" aria-hidden="true"><span class="material-icons">restart_alt</span></span>
+                            <span class="stolon-collapsible-title" data-str="Reset">Reset</span>
+                            <span class="stolon-collapsible-icon"></span>
                         </button>
-                        <div id="resetContent" class="base-collapsible-content collapsed">
+                        <div id="resetContent" class="stolon-collapsible-content stolon-collapsed">
                             <div class="fieldDescription" data-str="ResetIntro">Both stop running downloads first and cannot be undone.</div>
-                            <div class="base-reset-group">
-                                <div class="base-reset-row">
-                                    <div class="base-reset-info">
+                            <div class="stolon-reset-group">
+                                <div class="stolon-reset-row">
+                                    <div class="stolon-reset-info">
                                         <div data-str="HeaderResetQueue">Reset queue</div>
                                         <div class="fieldDescription" data-str="ResetQueueHelp">Clears the download queue and deletes the cached files of every item not yet imported.</div>
                                     </div>
-                                    <button is="emby-button" type="button" id="btnResetQueue" class="raised base-button destructive small">
+                                    <button is="emby-button" type="button" id="btnResetQueue" class="raised stolon-button stolon-destructive stolon-small">
                                         <span data-str="Reset">Reset</span>
                                     </button>
                                 </div>
-                                <div class="base-reset-row base-reset-row-nuclear">
-                                    <div class="base-reset-info">
+                                <div class="stolon-reset-row stolon-reset-row-nuclear">
+                                    <div class="stolon-reset-info">
                                         <div data-str="HeaderResetCache">Reset cache</div>
                                         <div class="fieldDescription" data-str="ResetCacheHelp">Deletes every file in the download cache and clears the download queue.</div>
                                     </div>
-                                    <button is="emby-button" type="button" id="btnResetCache" class="raised base-button destructive small">
+                                    <button is="emby-button" type="button" id="btnResetCache" class="raised stolon-button stolon-destructive stolon-small">
                                         <span data-str="ButtonResetAll">Reset all</span>
                                     </button>
                                 </div>
                             </div>
-                            <span id="resetStatus" class="base-status-text" role="status"></span>
+                            <span id="resetStatus" class="stolon-status-text" role="status"></span>
                         </div>
                     </div>
 
@@ -212,5 +220,5 @@
         </div>
     </div>
 
-    <link rel="stylesheet" href="configurationpage?name=youtubeaudio_jpkribs_shared.css">
+    <link rel="stylesheet" href="configurationpage?name=youtubeaudio_stolon.css">
 </div>

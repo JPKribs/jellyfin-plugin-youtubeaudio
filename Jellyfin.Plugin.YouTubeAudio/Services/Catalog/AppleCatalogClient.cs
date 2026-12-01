@@ -5,7 +5,7 @@ using System.Globalization;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
-using JPKribs.Jellyfin.Base;
+using Siphonophore.Stolon;
 using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.YouTubeAudio.Services.Catalog;

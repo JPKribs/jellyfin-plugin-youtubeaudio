@@ -6,7 +6,7 @@ using System.IO;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using Jellyfin.Plugin.YouTubeAudio.Models;
-using JPKribs.Jellyfin.Base;
+using Siphonophore.Stolon;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Logging;
 

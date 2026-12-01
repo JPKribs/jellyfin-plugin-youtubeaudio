@@ -1,22 +1,22 @@
-<!-- Content fragment injected into the base JPKribs.Jellyfin.Base status card. -->
+<!-- Content fragment injected into Stolon's status page card. -->
 
-<div id="signin" class="hidden">
+<div id="signin" class="stolon-hidden">
     <h1 data-str="HeaderSignInRequired">Sign in required</h1>
     <p data-str="MessageSignInToView">Sign in to your account to view this page.</p>
-    <a id="signinLink" class="base-btn" href="/" data-str="ButtonSignIn">Sign in</a>
+    <a id="signinLink" class="stolon-btn" href="/" data-str="ButtonSignIn">Sign in</a>
 </div>
 
-<div id="denied" class="hidden">
+<div id="denied" class="stolon-hidden">
     <h1 data-str="HeaderNotAuthorized">Not authorized</h1>
     <p data-str="MessageNoAccess">Your account does not have access to this page.</p>
-    <a id="deniedLink" class="base-btn" href="/" data-str="ButtonBackToJellyfin">Back to Jellyfin</a>
+    <a id="deniedLink" class="stolon-btn" href="/" data-str="ButtonBackToJellyfin">Back to Jellyfin</a>
 </div>
 
-<form id="form" class="hidden" autocomplete="off" novalidate>
+<form id="form" class="stolon-hidden" autocomplete="off" novalidate>
     <h1 data-str="HeaderRequestDownload">Request a download</h1>
     <p data-str="RequestDownloadIntro">Paste a YouTube link to a song or a playlist. Audio-only or lyric uploads work best.</p>
 
-    <div class="base-fields">
+    <div class="stolon-fields">
         <label for="url" data-str="LabelYouTubeLink">YouTube link</label>
         <input type="url" id="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ" />
 
@@ -28,21 +28,21 @@
         <input type="text" id="album" list="albumList" placeholder="Album" data-str-placeholder="Album" />
         <datalist id="albumList"></datalist>
 
-        <div class="base-field-pair">
+        <div class="stolon-field-pair">
             <div>
                 <label for="year" data-str="LabelYear">Year</label>
                 <input type="text" id="year" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="2018" />
             </div>
             <div>
-                <label for="title"><span data-str="LabelTitle">Title</span> <span class="base-hint" data-str="LabelOptional">(optional)</span></label>
+                <label for="title"><span data-str="LabelTitle">Title</span> <span class="stolon-hint" data-str="LabelOptional">(optional)</span></label>
                 <input type="text" id="title" placeholder="From the video if empty" data-str-placeholder="PlaceholderTitleFromVideo" />
             </div>
         </div>
     </div>
 
-    <button type="submit" id="submit" class="base-submit" data-str="ButtonSubmit">Submit</button>
-    <p id="msg" class="base-note" role="status" aria-live="polite"></p>
-    <a id="queueLink" class="base-btn base-btn-secondary" href="Queue" data-str="ButtonViewQueue">View the queue</a>
+    <button type="submit" id="submit" class="stolon-submit" data-str="ButtonSubmit">Submit</button>
+    <p id="msg" class="stolon-note" role="status" aria-live="polite"></p>
+    <a id="queueLink" class="stolon-btn stolon-btn-secondary" href="Queue" data-str="ButtonViewQueue">View the queue</a>
 </form>
 
 <script>
@@ -57,7 +57,7 @@
         var root = prefix + '/';
 
         var el = function (id) { return document.getElementById(id); };
-        // The plugin's strings in the viewer's language, or null while they load or when Base cannot load.
+        // The plugin's strings in the viewer's language, or null while they load or when Stolon cannot load.
         var t = null;
         // tr
         // Reads one string with its {0} filled, or the English given while the strings are missing.
@@ -65,20 +65,20 @@
             var text = t ? t.tr(key, english) : english;
             return value === undefined ? text : text.replace('{0}', value);
         }
-        function show(id) { el(id).classList.remove('hidden'); }
+        function show(id) { el(id).classList.remove('stolon-hidden'); }
         function val(id) { return (el(id).value || '').trim(); }
         // Shows a result under the form, in the card's red error line when it is an error. An empty message clears it.
         function status(message, isError) {
-            el('msg').className = isError ? 'base-status-error' : 'base-note';
+            el('msg').className = isError ? 'stolon-status-error' : 'stolon-note';
             el('msg').textContent = message || '';
         }
 
-        // Hide the base card's loading heading and spinner when leaving the loading state.
+        // Hide the status page card's loading heading and spinner when leaving the loading state.
         function leaveLoading() {
-            var h = document.querySelector('.base-status-card > h1');
-            var s = document.querySelector('.base-status-card > .base-spinner');
-            if (h) h.classList.add('hidden');
-            if (s) s.classList.add('hidden');
+            var h = document.querySelector('.stolon-status-page-card > h1');
+            var s = document.querySelector('.stolon-status-page-card > .stolon-spinner');
+            if (h) h.classList.add('stolon-hidden');
+            if (s) s.classList.add('stolon-hidden');
         }
 
         ['signinLink', 'deniedLink'].forEach(function (id) { var a = el(id); if (a) a.href = root; });
@@ -116,7 +116,7 @@
         var authHeader = 'MediaBrowser Token="' + token + '"';
 
         // The strings load once, in the viewer's display language, before any state shows.
-        var strings = import(prefix + '/web/configurationpage?name=youtubeaudio_jpkribs_shared.js')
+        var strings = import(prefix + '/web/configurationpage?name=youtubeaudio_stolon.js')
             .then(function (kit) { return kit.loadTranslations(prefix + '/YouTubeAudio/Translations', { userId: server ? server.UserId : '' }); })
             .then(function (loaded) { t = loaded; t.apply(document); })
             .catch(function () { return null; });

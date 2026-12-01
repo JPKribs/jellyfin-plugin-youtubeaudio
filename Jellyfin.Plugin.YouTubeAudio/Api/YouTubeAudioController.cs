@@ -8,7 +8,7 @@ using Jellyfin.Plugin.YouTubeAudio.Models;
 using Jellyfin.Plugin.YouTubeAudio.Services;
 using Jellyfin.Plugin.YouTubeAudio.Services.Playlists;
 using Jellyfin.Plugin.YouTubeAudio.Utilities;
-using JPKribs.Jellyfin.Base;
+using Siphonophore.Stolon;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -674,7 +674,7 @@ public class YouTubeAudioController : ControllerBase
     {
         try
         {
-            var message = await _downloadService.UpdateYtDlpAsync(BaseTranslations.RequestLanguage(Request), HttpContext.RequestAborted).ConfigureAwait(false);
+            var message = await _downloadService.UpdateYtDlpAsync(StolonTranslations.RequestLanguage(Request), HttpContext.RequestAborted).ConfigureAwait(false);
             return Ok(new { Success = true, Message = message });
         }
         catch (InvalidOperationException ex)
@@ -747,5 +747,5 @@ public class YouTubeAudioController : ControllerBase
     [AllowAnonymous]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status304NotModified)]
-    public IActionResult Translations([FromQuery] string? language) => BaseTranslations.Serve(language, Request, Response);
+    public IActionResult Translations([FromQuery] string? language) => StolonTranslations.Serve(language, Request, Response);
 }

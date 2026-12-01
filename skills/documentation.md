@@ -154,7 +154,7 @@ Give every admonition a short title.
 
 * Link pages relatively with their `.md` name, such as `[Settings](Settings.md#approved-users)`.
 * End a Getting started page with one "Next" line, such as `Next: [Import](Import.md).`
-* Link to Base's README for a shared component instead of describing it again.
+* Link to Stolon's README for a shared component instead of describing it again.
 
 ## README
 
@@ -194,7 +194,7 @@ The kit in `tools/screenshots/` captures every screenshot in `docs/screenshots/`
 
 | File | Does |
 | :--- | :--- |
-| `server.py` | Serves the [harness](testing.md#harness), the tab HTML and JS from the repository, Base's assets from the NuGet package the csproj names, and jellyfin-web from the installed Jellyfin app. It renders `/YouTube/Download` and `/YouTube/Queue` through Base's status template the way the controller's `StatusPage.Render` does, and answers their API calls with generic songs |
+| `server.py` | Serves the [harness](testing.md#harness), the tab HTML and JS from the repository, Stolon's assets from the NuGet package the csproj names, and jellyfin-web from the installed Jellyfin app. It renders `/YouTube/Download` and `/YouTube/Queue` through Stolon's status template the way the controller's `StatusPage.Render` does, and answers their API calls with generic songs |
 | `harness.html`, `upgrade.js`, `stub.js` | Load a tab under Jellyfin's real stylesheets, upgrade its `emby-*` elements, and answer its API calls with a generic queue, downloaded files, playlist imports, users, and covers |
 | `shoot.mjs` | Captures **Download**, **Import**, **Settings**, **Queue**, and **User-Download** into `docs/screenshots/` |
 
@@ -222,7 +222,7 @@ PLAYWRIGHT_CORE=/path/to/node_modules/playwright-core/index.mjs node shoot.mjs
 
 ### When to Retake
 
-Retake a screenshot in the same commit as any change that alters what it shows, including a label, a tab, a layout, or a status card's color. A new Base version changes how every component looks, so retake every screenshot when it is raised. A screenshot that shows a tab or label the plugin does not have is a bug.
+Retake a screenshot in the same commit as any change that alters what it shows, including a label, a tab, a layout, or a status card's color. A new Stolon version changes how every component looks, so retake every screenshot when it is raised. A screenshot that shows a tab or label the plugin does not have is a bug.
 
 ## The Test Server
 
@@ -282,7 +282,7 @@ changelog:
 * Write full sentences with no closing period.
 * Write one entry per change a user would notice. Fold internal steps into the change they serve.
 * Name UI labels exactly as the page shows them, without bold or backticks.
-* Name the Base version in `developer`, with what it replaced locally.
+* Name the Stolon version in `developer`, with what it replaced locally.
 * Give a new or changed route or query parameter a `developer` line.
 
 ## Commit Messages

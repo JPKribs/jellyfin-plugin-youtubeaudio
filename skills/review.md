@@ -25,13 +25,13 @@ The check to run on your own changes before you call them done. People and AI as
 * [ ] Nothing is left half done, such as a setting with no UI or a route with no caller.
 * [ ] Nothing on the [stop and ask](../starthere.md#stop-and-ask) list changed without approval.
 
-## Base
+## Stolon
 
-* [ ] Base's typings and source were searched for each new list, row editor, chart, picker, and helper.
-* [ ] Nothing duplicates a Base component, helper, or style.
-* [ ] No `base-` class is overridden, apart from a marked stopgap for a reported Base defect.
-* [ ] Every local copy the current Base version replaces is deleted, with its tests and styles.
-* [ ] Anything another plugin could use went to Base, per [code.md](code.md#move-code-into-base).
+* [ ] Stolon's typings and source were searched for each new list, row editor, chart, picker, and helper.
+* [ ] Nothing duplicates a Stolon component, helper, or style.
+* [ ] No `stolon-` class is overridden, apart from a marked stopgap for a reported Stolon defect.
+* [ ] Every local copy the current Stolon version replaces is deleted, with its tests and styles.
+* [ ] Anything another plugin could use went to Stolon, per [code.md](code.md#move-code-into-stolon).
 
 ## Words
 
@@ -42,7 +42,7 @@ The check to run on your own changes before you call them done. People and AI as
 ## UI
 
 * [ ] Each component is the one [style.md](style.md#components) names for the need.
-* [ ] Colors come from Base tokens and keep their [meaning](style.md#meaning).
+* [ ] Colors come from Stolon tokens and keep their [meaning](style.md#meaning).
 * [ ] The page works at 375 px wide.
 * [ ] Every changed page was clicked through in the [harness](testing.md#harness) at 1280 and 375 px, then opened on a test server after a hard reload. A harness run alone does not make it done.
 * [ ] Every lookup was typed into and filled its list, and every collapsible and dialog was opened.
@@ -69,7 +69,7 @@ The check to run on your own changes before you call them done. People and AI as
 
 * [ ] Every page the change affects describes the current release only.
 * [ ] Labels in the docs match the page exactly.
-* [ ] Screenshots of anything that changed are retaken with the [screenshot kit](documentation.md#screenshot-kit), and all of them when the Base version changed. Each new PNG was opened and looked at.
+* [ ] Screenshots of anything that changed are retaken with the [screenshot kit](documentation.md#screenshot-kit), and all of them when the Stolon version changed. Each new PNG was opened and looked at.
 * [ ] `build.yaml` has a changelog entry for any change a user would notice.
 * [ ] `mkdocs build --strict` passes.
 

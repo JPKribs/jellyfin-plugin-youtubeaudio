@@ -15,14 +15,14 @@
             "groupSlug": "all"
         },
         {
-            "description": "Bring each Base release on its own, as soon as it is out",
-            "matchPackageNames": ["JPKribs.Jellyfin.Base"],
-            "groupName": "JPKribs.Jellyfin.Base",
+            "description": "Bring each Stolon release on its own, as soon as it is out",
+            "matchPackageNames": ["Siphonophore.Stolon"],
+            "groupName": "Siphonophore.Stolon",
             "groupSlug": "base"
         },
         {
-            "description": "Base releases are <jellyfin>.<X>, such as 12.4.0. The dated releases before them sort higher, so they are never offered",
-            "matchPackageNames": ["JPKribs.Jellyfin.Base"],
+            "description": "Stolon releases are <jellyfin>.<X>, such as 12.4.0. The dated releases before them sort higher, so they are never offered",
+            "matchPackageNames": ["Siphonophore.Stolon"],
             "allowedVersions": "<1000"
         },
         {

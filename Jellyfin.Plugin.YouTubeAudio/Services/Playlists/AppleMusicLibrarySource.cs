@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Linq;
 using Jellyfin.Plugin.YouTubeAudio.Models;
 using Jellyfin.Plugin.YouTubeAudio.Utilities;
-using JPKribs.Jellyfin.Base;
+using Siphonophore.Stolon;
 
 namespace Jellyfin.Plugin.YouTubeAudio.Services.Playlists;
 

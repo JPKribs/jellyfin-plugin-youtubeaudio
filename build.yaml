@@ -1,7 +1,7 @@
 ---
 name: "YouTube Audio"
 guid: "7323ea64-a200-4265-ab8f-e7ae27d06c38"
-version: "12.4.6.1"
+version: "12.4.7.0"
 targetAbi: "12.4.0.0"
 framework: "net10.0"
 overview: "Download YouTube audio into your music library."
@@ -16,6 +16,8 @@ artifacts:
 - "TagLibSharp.dll"
 changelog:
   changed:
-  - The server log stays quieter, with each download, match, import, and cover written at Debug
+  - Every page takes Stolon's look, with an icon tile on each Settings section header
+  - Change link asks for the new link in a sidecar at the side of the page
   developer:
-  - skills/logging.md sets how activity entries and server log lines are written
+  - Uses Siphonophore.Stolon 12.4.33 in place of JPKribs.Jellyfin.Base, restored from GitHub Packages through nuget.config
+  - The Build, Test, and CodeQL workflows run their own jobs, which pass the token the Stolon restore needs

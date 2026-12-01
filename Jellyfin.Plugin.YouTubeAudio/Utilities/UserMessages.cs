@@ -1,6 +1,6 @@
 using System;
 using System.IO;
-using JPKribs.Jellyfin.Base;
+using Siphonophore.Stolon;
 using Microsoft.AspNetCore.Http;
 
 namespace Jellyfin.Plugin.YouTubeAudio.Utilities;
@@ -21,7 +21,7 @@ internal static class UserMessages
     /// <param name="args">The values for the string's placeholders.</param>
     /// <returns>The exception.</returns>
     internal static ArgumentException Argument(string key, params object?[] args)
-        => Mark(new ArgumentException(BaseTranslations.Format(key, null, args)), key, args);
+        => Mark(new ArgumentException(StolonTranslations.Format(key, null, args)), key, args);
 
     /// <summary>
     /// Builds an <see cref="ArgumentException"/> for input a person can fix, caused by another exception.
@@ -30,7 +30,7 @@ internal static class UserMessages
     /// <param name="inner">The exception that caused it.</param>
     /// <returns>The exception.</returns>
     internal static ArgumentException Argument(string key, Exception inner)
-        => Mark(new ArgumentException(BaseTranslations.Get(key), inner), key, []);
+        => Mark(new ArgumentException(StolonTranslations.Get(key), inner), key, []);
 
     /// <summary>
     /// Builds a <see cref="FileNotFoundException"/> for a song or file that is gone.
@@ -38,7 +38,7 @@ internal static class UserMessages
     /// <param name="key">The translation key, from <c>TranslationKeys</c>.</param>
     /// <returns>The exception.</returns>
     internal static FileNotFoundException NotFound(string key)
-        => Mark(new FileNotFoundException(BaseTranslations.Get(key)), key, []);
+        => Mark(new FileNotFoundException(StolonTranslations.Get(key)), key, []);
 
     /// <summary>
     /// Builds an <see cref="InvalidOperationException"/> for an action the plugin's state refuses.
@@ -47,7 +47,7 @@ internal static class UserMessages
     /// <param name="args">The values for the string's placeholders.</param>
     /// <returns>The exception.</returns>
     internal static InvalidOperationException Conflict(string key, params object?[] args)
-        => Mark(new InvalidOperationException(BaseTranslations.Format(key, null, args)), key, args);
+        => Mark(new InvalidOperationException(StolonTranslations.Format(key, null, args)), key, args);
 
     /// <summary>
     /// Builds an <see cref="InvalidOperationException"/> for an action the plugin's state refuses, caused by another exception.
@@ -57,7 +57,7 @@ internal static class UserMessages
     /// <param name="args">The values for the string's placeholders.</param>
     /// <returns>The exception.</returns>
     internal static InvalidOperationException Conflict(string key, Exception inner, params object?[] args)
-        => Mark(new InvalidOperationException(BaseTranslations.Format(key, null, args), inner), key, args);
+        => Mark(new InvalidOperationException(StolonTranslations.Format(key, null, args), inner), key, args);
 
     /// <summary>
     /// Gets the text a page shows for an exception, in the viewer's language when it carries a translation key.
@@ -69,7 +69,7 @@ internal static class UserMessages
     {
         ArgumentNullException.ThrowIfNull(exception);
         return exception.Data[KeyName] is string key
-            ? BaseTranslations.Format(key, language, exception.Data[ArgsName] as object?[] ?? [])
+            ? StolonTranslations.Format(key, language, exception.Data[ArgsName] as object?[] ?? [])
             : exception.Message;
     }
 
@@ -77,17 +77,17 @@ internal static class UserMessages
     /// Builds the error body a page shows for an exception, in the viewer's language when it carries a translation key.
     /// </summary>
     /// <param name="exception">The exception.</param>
-    /// <param name="request">The request, read for the page's language with <see cref="BaseTranslations.RequestLanguage"/>.</param>
+    /// <param name="request">The request, read for the page's language with <see cref="StolonTranslations.RequestLanguage"/>.</param>
     /// <returns>An object with an Error message.</returns>
-    internal static object ErrorBody(Exception exception, HttpRequest request) => new { Error = Text(exception, BaseTranslations.RequestLanguage(request)) };
+    internal static object ErrorBody(Exception exception, HttpRequest request) => new { Error = Text(exception, StolonTranslations.RequestLanguage(request)) };
 
     /// <summary>
     /// Builds the error body a page shows for one translated message, in the viewer's language.
     /// </summary>
     /// <param name="key">The translation key, from <c>TranslationKeys</c>.</param>
-    /// <param name="request">The request, read for the page's language with <see cref="BaseTranslations.RequestLanguage"/>.</param>
+    /// <param name="request">The request, read for the page's language with <see cref="StolonTranslations.RequestLanguage"/>.</param>
     /// <returns>An object with an Error message.</returns>
-    internal static object MessageBody(string key, HttpRequest request) => new { Error = BaseTranslations.Get(key, BaseTranslations.RequestLanguage(request)) };
+    internal static object MessageBody(string key, HttpRequest request) => new { Error = StolonTranslations.Get(key, StolonTranslations.RequestLanguage(request)) };
 
     /// <summary>
     /// Marks an exception of any type with a translation key, so a page shows it in the viewer's language.

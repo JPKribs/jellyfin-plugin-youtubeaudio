@@ -12,44 +12,44 @@
                     </div>
                     <div class="fieldDescription" data-str="ImportIntro">Tags downloaded songs and imports them into the Jellyfin music library.</div>
 
-                    <span id="importStatus" class="base-status-text" role="status"></span>
+                    <span id="importStatus" class="stolon-status-text" role="status"></span>
 
                     <!-- Bulk updates -->
                     <!-- Copies the filled fields into every selected file. -->
-                    <div class="base-bulk-edit-bar" id="bulkEditBar">
-                        <div class="base-bulk-edit-title" data-str="HeaderBulkUpdates">Bulk updates</div>
-                        <div class="base-edit-line">
-                            <div class="base-field" id="bulkArtistCell">
+                    <div class="stolon-bulk-edit-bar" id="bulkEditBar">
+                        <div class="stolon-bulk-edit-title" data-str="HeaderBulkUpdates">Bulk updates</div>
+                        <div class="stolon-edit-line">
+                            <div class="stolon-field" id="bulkArtistCell">
                                 <label data-str="Artist">Artist</label>
                             </div>
-                            <div class="base-field">
+                            <div class="stolon-field">
                                 <label for="bulkAlbumArtist" data-str="AlbumArtist">Album artist</label>
-                                <input type="text" class="base-edit-input" id="bulkAlbumArtist" placeholder="Artist" data-str-placeholder="Artist" />
+                                <input type="text" class="stolon-edit-input" id="bulkAlbumArtist" placeholder="Artist" data-str-placeholder="Artist" />
                             </div>
-                            <div class="base-field">
+                            <div class="stolon-field">
                                 <label for="bulkFeat" data-str="LabelFeaturedArtists">Featured artists</label>
-                                <input type="text" class="base-edit-input" id="bulkFeat" placeholder="Artist B; Artist C" data-str-placeholder="PlaceholderArtists" />
+                                <input type="text" class="stolon-edit-input" id="bulkFeat" placeholder="Artist B; Artist C" data-str-placeholder="PlaceholderArtists" />
                             </div>
                         </div>
-                        <div class="base-edit-line">
-                            <div class="base-field yta-grow-3" id="bulkAlbumCell">
+                        <div class="stolon-edit-line">
+                            <div class="stolon-field yta-grow-3" id="bulkAlbumCell">
                                 <label data-str="Album">Album</label>
                             </div>
-                            <div class="base-field yta-grow-1">
+                            <div class="stolon-field yta-grow-1">
                                 <label for="bulkYear" data-str="LabelYear">Year</label>
-                                <input type="number" class="base-edit-input" id="bulkYear" placeholder="2024" />
+                                <input type="number" class="stolon-edit-input" id="bulkYear" placeholder="2024" />
                             </div>
-                            <div class="base-field yta-grow-3">
+                            <div class="stolon-field yta-grow-3">
                                 <label for="bulkGenre" data-str="Genre">Genre</label>
-                                <input type="text" class="base-edit-input" id="bulkGenre" placeholder="Classical; Baroque" data-str-placeholder="PlaceholderGenres" />
+                                <input type="text" class="stolon-edit-input" id="bulkGenre" placeholder="Classical; Baroque" data-str-placeholder="PlaceholderGenres" />
                             </div>
                         </div>
                         <div id="bulkCoverCell"></div>
-                        <div class="base-edit-line">
-                            <button is="emby-button" type="button" id="btnApplyBulk" class="raised base-button primary small" disabled>
+                        <div class="stolon-edit-line">
+                            <button is="emby-button" type="button" id="btnApplyBulk" class="raised stolon-button stolon-primary stolon-small" disabled>
                                 <span data-str="ButtonApplyToSelected">Apply to selected</span>
                             </button>
-                            <button is="emby-button" type="button" id="btnBulkCover" class="raised base-button secondary small" disabled>
+                            <button is="emby-button" type="button" id="btnBulkCover" class="raised stolon-button stolon-secondary stolon-small" disabled>
                                 <span data-str="ButtonSetCoverOnSelected">Set cover on selected</span>
                             </button>
                         </div>
@@ -64,37 +64,37 @@
         </div>
     </div>
 
-    <link rel="stylesheet" href="configurationpage?name=youtubeaudio_jpkribs_shared.css">
+    <link rel="stylesheet" href="configurationpage?name=youtubeaudio_stolon.css">
     <style>
         /* yta-grow */
         /* Shares a Bulk updates line's width between its fields in a fixed ratio. A number field keeps room for four digits beside its arrows. */
-        /* Example: <div class="base-field yta-grow-3"></div> */
+        /* Example: <div class="stolon-field yta-grow-3"></div> */
         #YouTubeAudioImportPage .yta-grow-1 { flex: 1 1 0; min-width: 6.5rem; }
         #YouTubeAudioImportPage .yta-grow-3 { flex: 3 1 0; }
 
         /* yta-import-list */
         /* The downloaded files, spaced from the bulk editor above them. */
         /* Example: <div class="yta-import-list"></div> */
-        #YouTubeAudioImportPage .yta-import-list { margin-top: var(--base-gap-wide); }
+        #YouTubeAudioImportPage .yta-import-list { margin-top: var(--stolon-gap-wide); }
 
         /* yta-import-head */
         /* A file panel's header, with the checkbox and name at the start and the size, badge, and buttons at the end, which move to a line of their own on a phone. */
-        /* Example: <div class="base-panel-header yta-import-head"><span class="yta-import-name"></span><div class="yta-import-tools"></div></div> */
-        #YouTubeAudioImportPage .yta-import-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--base-gap-narrow); }
+        /* Example: <div class="stolon-panel-header yta-import-head"><span class="yta-import-name"></span><div class="yta-import-tools"></div></div> */
+        #YouTubeAudioImportPage .yta-import-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--stolon-gap-narrow); }
         #YouTubeAudioImportPage .yta-import-name { flex: 1 1 12rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        #YouTubeAudioImportPage .yta-import-tools { display: flex; align-items: center; gap: var(--base-gap-narrow); margin-left: auto; font-weight: normal; }
+        #YouTubeAudioImportPage .yta-import-tools { display: flex; align-items: center; gap: var(--stolon-gap-narrow); margin-left: auto; font-weight: normal; }
 
         /* yta-import-body */
         /* A file panel's cover beside its tag fields, with its player across the full width under both. The cover cell is as wide as the cover, so Set cover sits under it, and it takes back the Image Picker's bottom margin, so the cover is one gap from the fields under it. The fields share columns, three equal ones with Track and Year in a narrow last column that keeps four digits. On a tablet the cover moves on top, and on a phone each field takes its own line. */
-        /* Example: <div class="base-panel-body yta-import-body"><div class="yta-cover-cell"></div><div class="yta-import-fields"></div><div class="yta-player-cell"></div></div> */
-        #YouTubeAudioImportPage .yta-import-body { display: grid; grid-template-columns: min-content minmax(0, 1fr); gap: var(--base-gap-wide); align-items: start; }
-        #YouTubeAudioImportPage .yta-cover-cell { width: min-content; margin-bottom: calc(-1 * var(--base-gap-wide)); }
+        /* Example: <div class="stolon-panel-body yta-import-body"><div class="yta-cover-cell"></div><div class="yta-import-fields"></div><div class="yta-player-cell"></div></div> */
+        #YouTubeAudioImportPage .yta-import-body { display: grid; grid-template-columns: min-content minmax(0, 1fr); gap: var(--stolon-gap-wide); align-items: start; }
+        #YouTubeAudioImportPage .yta-cover-cell { width: min-content; margin-bottom: calc(-1 * var(--stolon-gap-wide)); }
         #YouTubeAudioImportPage .yta-player-cell { grid-column: 1 / -1; min-width: 0; }
         #YouTubeAudioImportPage .yta-import-fields {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, calc((100% - 2 * var(--base-gap-wide)) / 3 - var(--base-gap-wide) - 6.5rem)) 6.5rem;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, calc((100% - 2 * var(--stolon-gap-wide)) / 3 - var(--stolon-gap-wide) - 6.5rem)) 6.5rem;
             grid-template-areas: "title title title track" "artist album-artist feat feat" "album genre genre year";
-            gap: var(--base-gap-wide);
+            gap: var(--stolon-gap-wide);
         }
         #YouTubeAudioImportPage .yta-import-title { grid-area: title; }
         #YouTubeAudioImportPage .yta-import-track { grid-area: track; }

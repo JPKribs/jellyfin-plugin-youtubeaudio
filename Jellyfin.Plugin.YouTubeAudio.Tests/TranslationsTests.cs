@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Jellyfin.Plugin.YouTubeAudio.Utilities;
-using JPKribs.Jellyfin.Base;
+using Siphonophore.Stolon;
 using Microsoft.AspNetCore.Http;
 using Xunit;
 
@@ -60,10 +60,10 @@ public sealed class TranslationsTests
     [Fact]
     public void EnglishIsBuiltInWithTheDeclaredJellyfinStrings()
     {
-        var english = BaseTranslations.For("en-us");
+        var english = StolonTranslations.For("en-us");
         Assert.Equal("Queue", english[TranslationKeys.Queue]);
         Assert.Equal("Download", english[TranslationKeys.Download]);
-        Assert.Equal("Löschen", BaseTranslations.Get(TranslationKeys.Delete, "de"));
+        Assert.Equal("Löschen", StolonTranslations.Get(TranslationKeys.Delete, "de"));
     }
 
     [Fact]
@@ -86,7 +86,7 @@ public sealed class TranslationsTests
     {
         var context = new DefaultHttpContext();
         context.Request.Headers.AcceptLanguage = "en-US";
-        context.Request.Headers[BaseTranslations.LanguageHeader] = "de";
+        context.Request.Headers[StolonTranslations.LanguageHeader] = "de";
 
         var body = UserMessages.MessageBody(TranslationKeys.Delete, context.Request);
 

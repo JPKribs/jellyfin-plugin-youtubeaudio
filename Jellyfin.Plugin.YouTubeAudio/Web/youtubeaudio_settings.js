@@ -66,7 +66,7 @@ export default function (view) {
     }
 
     // ensureCoverText
-    // Builds the cover text list once, as a Base Ordered List whose rows each hold a checkbox.
+    // Builds the cover text list once, as a Stolon Ordered List whose rows each hold a checkbox.
     //
     // Output
     // [object]: The list handle, or null when its container is missing.

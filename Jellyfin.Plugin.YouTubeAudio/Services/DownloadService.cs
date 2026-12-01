@@ -16,7 +16,7 @@ using Jellyfin.Plugin.YouTubeAudio.Models;
 using Jellyfin.Plugin.YouTubeAudio.Services.Catalog;
 using Jellyfin.Plugin.YouTubeAudio.Services.Playlists;
 using Jellyfin.Plugin.YouTubeAudio.Utilities;
-using JPKribs.Jellyfin.Base;
+using Siphonophore.Stolon;
 using MediaBrowser.Controller.MediaEncoding;
 using Microsoft.Extensions.Logging;
 using YoutubeDLSharp;
@@ -172,7 +172,7 @@ public sealed partial class DownloadService : IDisposable
                     if (maxPlaylistItems > 0 && fetchResult.Data.Entries.Length > maxPlaylistItems)
                     {
                         throw UserMessages.Mark(
-                            new PlaylistTooLargeException(BaseTranslations.Format(TranslationKeys.ErrorPlaylistTooLarge, null, maxPlaylistItems)),
+                            new PlaylistTooLargeException(StolonTranslations.Format(TranslationKeys.ErrorPlaylistTooLarge, null, maxPlaylistItems)),
                             TranslationKeys.ErrorPlaylistTooLarge,
                             maxPlaylistItems);
                     }
@@ -910,16 +910,16 @@ public sealed partial class DownloadService : IDisposable
                 StatusCode = (int)item.Status,
                 Status = item.Status switch
                 {
-                    QueueStatus.Queued => BaseTranslations.Get(TranslationKeys.StatusWaitingToDownload, language),
-                    QueueStatus.Downloading => BaseTranslations.Get(TranslationKeys.StatusDownloading, language),
-                    QueueStatus.Downloaded => BaseTranslations.Get(TranslationKeys.StatusDownloadedNotAdded, language),
-                    QueueStatus.Error => BaseTranslations.Get(TranslationKeys.StatusNotDownloaded, language),
+                    QueueStatus.Queued => StolonTranslations.Get(TranslationKeys.StatusWaitingToDownload, language),
+                    QueueStatus.Downloading => StolonTranslations.Get(TranslationKeys.StatusDownloading, language),
+                    QueueStatus.Downloaded => StolonTranslations.Get(TranslationKeys.StatusDownloadedNotAdded, language),
+                    QueueStatus.Error => StolonTranslations.Get(TranslationKeys.StatusNotDownloaded, language),
                     _ => item.Status.ToString()
                 },
                 Source = item.Source switch
                 {
                     null => "YouTube",
-                    ReplacementSource => BaseTranslations.Get(TranslationKeys.LabelReplacement, language),
+                    ReplacementSource => StolonTranslations.Get(TranslationKeys.LabelReplacement, language),
                     _ => sourceNames.GetValueOrDefault(item.Source) ?? item.Source
                 },
                 CreatedAt = item.CreatedAt
@@ -2404,14 +2404,14 @@ public sealed partial class DownloadService : IDisposable
 
             _logger.LogInformation("Updating Deno from {Current} to {Latest}", current ?? "an unknown version", latest);
             await ToolDownloads.DownloadDenoAsync(_httpClient, managed, target, latest, cancellationToken).ConfigureAwait(false);
-            return BaseTranslations.Format(TranslationKeys.MessageDenoUpdated, language, latest);
+            return StolonTranslations.Format(TranslationKeys.MessageDenoUpdated, language, latest);
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
             // Any failure, including a binary that cannot start (wrong libc, noexec mount),
             // must never fail the downloads that triggered the check.
             _logger.LogWarning(ex, "Could not update Deno; keeping the current copy");
-            return BaseTranslations.Format(TranslationKeys.MessageDenoNotUpdated, language, ex.Message);
+            return StolonTranslations.Format(TranslationKeys.MessageDenoNotUpdated, language, ex.Message);
         }
     }
 
@@ -2726,7 +2726,7 @@ public sealed partial class DownloadService : IDisposable
 
                 _logger.LogInformation("Running self-update for configured yt-dlp at {Path}", configPath);
                 var output = await RunProcessAsync(configPath, _selfUpdateArgs, TimeSpan.FromMinutes(2)).ConfigureAwait(false);
-                message = string.IsNullOrWhiteSpace(output) ? BaseTranslations.Get(TranslationKeys.MessageYtDlpSelfUpdated, language) : output;
+                message = string.IsNullOrWhiteSpace(output) ? StolonTranslations.Get(TranslationKeys.MessageYtDlpSelfUpdated, language) : output;
             }
             else
             {
@@ -2745,15 +2745,15 @@ public sealed partial class DownloadService : IDisposable
 
                 var binaryPath = Path.Combine(pluginDir, GetStandaloneBinaryName());
                 var version = await RunProcessAsync(binaryPath, _versionArgs, TimeSpan.FromSeconds(30)).ConfigureAwait(false);
-                message = BaseTranslations.Format(TranslationKeys.MessageYtDlpDownloaded, language, version);
+                message = StolonTranslations.Format(TranslationKeys.MessageYtDlpDownloaded, language, version);
             }
 
             var denoUpdate = await UpdateManagedDenoAsync(language, cancellationToken).ConfigureAwait(false);
             var deno = await EnsureDenoAsync(cancellationToken).ConfigureAwait(false);
             LastToolUpdateCheckUtc = DateTime.UtcNow;
             message += " " + (deno != null
-                ? BaseTranslations.Format(TranslationKeys.MessageUsingDeno, language, deno) + (denoUpdate == null ? string.Empty : " " + denoUpdate)
-                : BaseTranslations.Get(TranslationKeys.MessageDenoMissing, language));
+                ? StolonTranslations.Format(TranslationKeys.MessageUsingDeno, language, deno) + (denoUpdate == null ? string.Empty : " " + denoUpdate)
+                : StolonTranslations.Get(TranslationKeys.MessageDenoMissing, language));
             return message;
         }
         finally
