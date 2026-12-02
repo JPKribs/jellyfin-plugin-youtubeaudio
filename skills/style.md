@@ -527,6 +527,7 @@ Every list, row, card, badge, picker, player, and button in this plugin is a Sto
 | :--- | :--- |
 | The user page suggests artist and album names through a plain `datalist` | The user download page loads no Stolon CSS, so `createComboBox` cannot draw there |
 * A Status Card that opens a tool is a button, whose title and detail grow as wide as their text. The Dashboard's page holds both to the card's width, so a long line ends in an ellipsis. Stolon lacks this on the card itself.
+* The Dashboard's five Status Cards use the grid's `even` layout. The plain layout joins rows to avoid a lone card, which puts three cards in a row that fits two and squeezes each under 200 px. Stolon lacks a plain layout that keeps the minimum width.
 * A selected row of a plain Filtered List takes the list's wash and leading bar around whatever it draws. **Import** draws a panel per file, so `yta-import-row` puts the accent on the panel's outline and header instead. Stolon lacks a selected look for a panel row.
 
 ## Checklist

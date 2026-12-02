@@ -199,7 +199,8 @@ export default function (view) {
 
     var page = createPage(view, {
         bind: function () {
-            grid = createStatusCardGrid({ cards: [] });
+            // Even rows keep every card at least 200 px wide. Five cards on the plain layout squeeze three into a row that fits two.
+            grid = createStatusCardGrid({ cards: [], even: true });
             Shared.getEl('dashboardCards').appendChild(grid.element);
         },
         load: render
