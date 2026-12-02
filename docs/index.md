@@ -14,7 +14,7 @@ The plugin is one page in the Jellyfin dashboard menu, **YouTube Audio**. Its si
 
 | Tool | What it does |
 | :--- | :--- |
-| [Dashboard](Dashboard.md) | Shows how the queue, the downloaded files, and the setup stand |
+| [Dashboard](Dashboard.md) | Shows how the queue, the downloaded files, and the music library stand |
 | [Download](Download.md) | Queues songs and downloads them |
 | [Import](Import.md) | Tags downloaded files and files them into the library |
 | [Settings](Settings.md) | Sets where songs go and how they are downloaded |

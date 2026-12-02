@@ -48,7 +48,7 @@ public class YouTubeAudioController : ControllerBase
         _logger = logger;
     }
 
-    // ===== Download Tab Endpoints =====
+    // ===== Download Tool Endpoints =====
 
     /// <summary>
     /// Queues a YouTube URL for download.
@@ -311,7 +311,7 @@ public class YouTubeAudioController : ControllerBase
         }
     }
 
-    // ===== Import Tab Endpoints =====
+    // ===== Import Tool Endpoints =====
 
     /// <summary>
     /// Gets all downloaded items ready for import with metadata.

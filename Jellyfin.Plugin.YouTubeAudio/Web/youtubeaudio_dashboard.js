@@ -13,7 +13,7 @@ import { createPage, createStatusCardGrid, openTool } from './configurationpage?
 // Output
 // [object]: The status card's options.
 function failedCard(t, card) {
-    return Object.assign(card, { value: '—', status: t.tr('HeaderError'), statusColor: 'red', segments: [] });
+    return Object.assign(card, { value: '-', status: t.tr('HeaderError'), statusColor: 'red', segments: [] });
 }
 
 // queueCard
@@ -34,13 +34,13 @@ export function queueCard(t, items) {
     var failed = count(4);
     card.value = waiting + running + failed;
     card.bars = [
-        { label: t.tr('StatusQueued'), value: waiting, color: 'gray' },
-        { label: t.tr('StatusDownloading'), value: running, color: 'blue' },
+        { label: t.tr('StatusQueued'), value: waiting, color: 'orange' },
+        { label: t.tr('StatusDownloading'), value: running, color: 'purple' },
         { label: t.tr('StatusDownloaded'), value: count(2), color: 'green' },
         { label: t.tr('HeaderError'), value: failed, color: 'red' }
     ];
     if (failed) return Object.assign(card, { status: t.tr('HeaderError'), statusColor: 'red' });
-    if (running) return Object.assign(card, { status: t.tr('StatusDownloading'), statusColor: 'blue' });
+    if (running) return Object.assign(card, { status: t.tr('StatusDownloading'), statusColor: 'purple' });
     if (waiting) return Object.assign(card, { status: t.tr('StatusQueued'), statusColor: 'orange' });
     return Object.assign(card, { status: t.tr('StatusIdle'), statusColor: 'gray' });
 }
@@ -83,7 +83,7 @@ export function importCard(t, downloads) {
 export function libraryCard(t, config, counts) {
     var card = { icon: 'library_music', title: t.tr('HeaderMusicLibrary'), tool: 'settings' };
     if (!config) return failedCard(t, card);
-    if (!config.MusicLibraryId) return Object.assign(card, { value: 0, status: t.tr('StatusNotSet'), statusColor: 'red', segments: [] });
+    if (!config.MusicLibraryId) return Object.assign(card, { value: 0, status: t.tr('StatusNotSet'), statusColor: 'orange', segments: [] });
     if (!counts) return failedCard(t, card);
     return Object.assign(card, {
         value: counts.Songs,
@@ -118,7 +118,7 @@ export function usersCard(t, config, users) {
     var admins = users.filter(isAdmin).length;
     return Object.assign(card, {
         value: picked.length,
-        status: picked.length ? t.tr('StatusOn') : t.tr('StatusOff'),
+        status: picked.length ? t.tr('StatusOn') : t.tr('Off'),
         statusColor: picked.length ? 'green' : 'gray',
         legend: true,
         segments: [

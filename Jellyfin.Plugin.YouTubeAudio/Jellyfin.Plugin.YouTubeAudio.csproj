@@ -30,7 +30,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Jellyfin strings the pages and messages use, built in by Base in every Jellyfin language -->
+    <!-- Jellyfin strings the pages and messages use, built in by Stolon in every Jellyfin language -->
     <JellyfinString Include="Album" />
     <JellyfinString Include="Albums" />
     <JellyfinString Include="AlbumArtist" Case="sentence" />
@@ -54,6 +54,7 @@
     <JellyfinString Include="Preview" />
     <JellyfinString Include="Refresh" />
     <JellyfinString Include="Reset" />
+    <JellyfinString Include="Off" />
     <JellyfinString Include="Settings" />
     <JellyfinString Include="Songs" />
     <JellyfinString Include="Track" />
@@ -64,6 +65,7 @@
   <ItemGroup>
     <!-- An album cover, not the subtitle aspect mode Jellyfin calls Cover -->
     <JellyfinTextMatch Include="LabelCover" />
+    <JellyfinTextMatch Include="StatusIdle" />
   </ItemGroup>
 
   <ItemGroup>

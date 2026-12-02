@@ -803,7 +803,7 @@ public sealed partial class DownloadService : IDisposable
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
-                // Cancelled from the Download tab: items that had not started stay queued.
+                // Cancelled from the Download tool: items that had not started stay queued.
                 foreach (var id in targetIds)
                 {
                     if (db.GetItemById(id) is { Status: QueueStatus.Downloading })
@@ -1537,7 +1537,7 @@ public sealed partial class DownloadService : IDisposable
     /// </summary>
     internal static void ApplySourceTrackTags(TagLib.Tag tag, PlaylistTrack track)
     {
-        // Primary artist first, then featured: how the Import tab reads performers back.
+        // Primary artist first, then featured: how the Import tool reads performers back.
         if (track.FeaturedArtists is { Count: > 0 } && !string.IsNullOrWhiteSpace(track.Artist))
         {
             tag.Performers = new[] { track.Artist }.Concat(track.FeaturedArtists).ToArray();

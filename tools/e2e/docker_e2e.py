@@ -516,8 +516,8 @@ def main():
     item, d = download_link()
     check("downloading it again shows 'Already in your library'", d.get("InLibrary") is True, json.dumps({k: d.get(k) for k in ("MetadataTitle", "Artist", "InLibrary")}, ensure_ascii=False))
 
-    # Cover art upload on the Import tab: only square pictures are embedded.
-    check("Import tab sees the embedded cover", d.get("HasCover") is True)
+    # Cover art upload on the Import tool: only square pictures are embedded.
+    check("Import tool sees the embedded cover", d.get("HasCover") is True)
     pics = {}
     for name, size in (("square", "640x640"), ("wide", "640x480")):
         out = os.path.join(WORK, f"cover-{name}.jpg")

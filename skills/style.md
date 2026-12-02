@@ -428,6 +428,7 @@ grep -o "export function create[A-Za-z]*" ~/.nuget/packages/siphonophore.stolon/
 * Never use `Dashboard.alert` for a result. It blocks the page. Use `setStatus`.
 * A notice holds one sentence. Use a callout for something the reader must know before acting, not for a result.
 * Every Dashboard card has a status pill and a chart, bars, a split bar with a legend, or dots, never an icon and a number alone. A card whose read failed shows a red **Error** pill and an empty chart, so it keeps the shape of the cards beside it.
+* The parts of one status card bar each take their own color when they are kinds and not states, as **Songs**, **Albums**, and **Artists** do on the Dashboard's Music library card.
 * Count cards in one row each take their own color, and no two neighbors match. The queue's status cards are orange **Queued**, purple **Downloading**, green **Downloaded**, and red **Error**.
 
 ### Charts
@@ -526,7 +527,8 @@ Every list, row, card, badge, picker, player, and button in this plugin is a Sto
 | Piece | Missing Stolon option |
 | :--- | :--- |
 | The user page suggests artist and album names through a plain `datalist` | The user download page loads no Stolon CSS, so `createComboBox` cannot draw there |
-* A selected row of a plain Filtered List takes the list's wash and leading bar around whatever it draws. **Import** draws a panel per file, so `yta-import-row` puts the accent on the panel's outline and header instead. Stolon lacks a selected look for a panel row.
+| **Import** puts the accent on a selected file's panel outline and header through `yta-import-row`, and turns off the list's own row wash and leading bar | A selected look for a panel row in a plain Filtered List |
+| The public queue page widens `stolon-status-page-card` to 760 px | A wide card option on the status page |
 
 ## Checklist
 

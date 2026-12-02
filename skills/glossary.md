@@ -15,6 +15,20 @@ The agreed name for every concept in this plugin. The UI, the docs, messages, an
 | Dashboard | The first tool, whose cards sum up the queue, the downloaded files, the music library, and the approved users | `youtubeaudio_dashboard` | Overview, home |
 | Troubleshooting | The tool that holds **Reset queue** and **Reset cache** | `youtubeaudio_troubleshooting` | Maintenance, advanced |
 
+## The Dashboard
+
+| Term | Meaning | In Code | Not |
+| :--- | :--- | :--- | :--- |
+| Pending | A downloaded file the library does not have yet, on the **Import** card | `LabelPending` | New, waiting |
+| Duplicate | On the **Import** card, a downloaded file whose song the library already has | `LabelDuplicate` | In library, exists |
+| Idle | The pill on a card with nothing to do | `StatusIdle` | Empty, none |
+| Ready | The pill on **Import** while files wait, and on **Music library** while a library is picked | `StatusReady` | OK, good |
+| Not set | The pill on **Music library** while no library is picked | `StatusNotSet` | Missing, error |
+| On, Off | The pill on **Approved users**, on while any user is approved | `StatusOn`, `Off` | Enabled, disabled |
+| Approved | A user who is not an administrator and may queue songs | `ApprovedUserIds` | Allowed |
+| Administrators | The users who may always queue songs | `IsAdministrator` | Admins |
+| Others | The users who may not queue songs | `LabelOthers` | Rest |
+
 ## Sources
 
 | Term | Meaning | In Code | Not |
@@ -72,7 +86,7 @@ The [public queue](../docs/PublicQueue.md) names each status for any signed in u
 | Cover | The picture embedded in a file | `HasCover`, `Downloads/{id}/Cover` | Artwork, thumbnail. **Album art** names the Settings section for generated covers |
 | Generate cover | The wand that draws a cover from the album's text and colors | | Auto cover, placeholder art |
 | Set cover | The button under a file's cover that picks a picture, reading **Replace** once the file has one | `createCoverPicker` | Upload art, change image |
-| In library | The badge on a downloaded file whose song the library already has | `InLibrary` | Duplicate, exists |
+| In library | The badge on a downloaded file whose song the library already has. The Dashboard's **Import** card counts these files as **Duplicate** | `InLibrary` | Exists |
 | Duplicate | A file whose name an import would reuse in the library | `ReplaceDuplicates` | Clash, conflict |
 | Catalog lookup | Fills a song's details from Apple's public catalog | `AppleCatalogClient`, `CatalogMatcher` | Metadata provider, scrape |
 

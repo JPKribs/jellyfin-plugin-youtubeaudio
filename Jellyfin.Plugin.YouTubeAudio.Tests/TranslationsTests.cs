@@ -77,7 +77,7 @@ public sealed class TranslationsTests
     }
 
     /// <summary>
-    /// An error body follows the language the page sends in Base's header, ahead of the browser's.
+    /// An error body follows the language the page sends in Stolon's header, ahead of the browser's.
     /// True: a page in German shows a server message in German.
     /// False: a server message would follow the browser and not the page.
     /// </summary>

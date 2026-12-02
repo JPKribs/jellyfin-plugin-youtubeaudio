@@ -290,7 +290,6 @@
   "StatusIdle": "Idle",
   "StatusImported": "Imported",
   "StatusNotDownloaded": "Could not be downloaded",
-  "StatusOff": "Off",
   "StatusOn": "On",
   "StatusNotSet": "Not set",
   "StatusQueued": "Queued",

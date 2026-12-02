@@ -101,6 +101,7 @@ validate_resources() {
         "$PROJECT_DIR/Web/youtubeaudio_troubleshooting.js"
         "$PROJECT_DIR/Web/youtubeaudio_shared.js"
         "$PROJECT_DIR/Web/youtubeaudio_download_public.html"
+        "$PROJECT_DIR/Web/youtubeaudio_queue_public.html"
     )
 
     for file in "${config_files[@]}"; do
