@@ -9,6 +9,14 @@
     "category": "Music",
     "versions": [
       {
+        "version": "12.4.7.0",
+        "changelog": "\n## Added\n- A Dashboard with a card for the queue, the downloaded files, the music library, and the approved users\n\n## Changed\n- The pages are tools in a sidebar, Dashboard, Download, Import, Settings, and Troubleshooting, in place of tabs\n- Reset queue and Reset cache are in Troubleshooting\n- Every page takes Stolon's look, with an icon tile on each Settings section header\n- A selected file in Import is outlined in the accent color\n- Change link asks for the new link in a sidecar at the side of the page\n\n## Developer\n- Uses Siphonophore.Stolon 12.4.33 in place of JPKribs.Jellyfin.Base, restored from GitHub Packages through nuget.config\n- The Build, Test, and CodeQL workflows run their own jobs, which pass the token the Stolon restore needs",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/JPKribs/jellyfin-plugin-youtubeaudio/releases/download/v12.4.7.0/jellyfin-plugin-youtubeaudio-12.4.7.0.zip",
+        "checksum": "201cb15bed154be11b80e78084906ab1",
+        "timestamp": "2026-12-02T03:36:16Z"
+      },
+      {
         "version": "12.4.6.1",
         "changelog": "\n## Changed\n- The server log stays quieter, with each download, match, import, and cover written at Debug\n\n## Developer\n- skills/logging.md sets how activity entries and server log lines are written",
         "targetAbi": "12.4.0.0",
