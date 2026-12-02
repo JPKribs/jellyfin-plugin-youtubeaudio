@@ -1,5 +1,5 @@
 // youtubeaudio_dashboard.js
-// Drives the Dashboard tool: one status card each for the queue, the files ready to import, the playlist imports, and the approved users. Each card charts what it counts and opens the tool it sums up. The page only reads.
+// Drives the Dashboard tool: one status card each for the queue, the files ready to import, the music library, and the approved users. Each card charts what it counts and opens the tool it sums up. The page only reads.
 
 import { createPage, createStatusCardGrid, openTool } from './configurationpage?name=youtubeaudio_shared.js';
 
@@ -46,7 +46,7 @@ export function queueCard(t, items) {
 }
 
 // importCard
-// Sums up the downloaded files: how many wait to be imported, as one bar split into new songs and ones the library already has.
+// Sums up the downloaded files: how many wait to be imported, as one bar split into pending songs and duplicates the library already has.
 //
 // Inputs
 // t [object]: The translations handle.
@@ -64,35 +64,36 @@ export function importCard(t, downloads) {
         statusColor: downloads.length ? 'green' : 'gray',
         legend: true,
         segments: [
-            { label: t.tr('LabelNew'), value: downloads.length - known, color: 'green' },
-            { label: t.tr('LabelInLibrary'), value: known, color: 'orange' }
+            { label: t.tr('LabelPending'), value: downloads.length - known, color: 'green' },
+            { label: t.tr('LabelDuplicate'), value: known, color: 'orange' }
         ]
     });
 }
 
-// playlistsCard
-// Sums up the playlist imports in progress: how many there are, as one bar split into the songs added and the ones still to come.
+// libraryCard
+// Sums up the music library the songs import into: how many songs it holds, as one bar split into songs, albums, and artists.
 //
 // Inputs
 // t [object]: The translations handle.
-// targets [object[]]: The playlists being filled, or null when they could not be read.
+// config [object]: The plugin's configuration, or null when it could not be read.
+// counts [object]: The library's Songs, Albums, and Artists, or null when they could not be read.
 //
 // Output
 // [object]: The status card's options.
-export function playlistsCard(t, targets) {
-    var card = { icon: 'queue_music', title: t.tr('HeaderPlaylists'), tool: 'download' };
-    if (!targets) return failedCard(t, card);
-    var total = 0;
-    var added = 0;
-    targets.forEach(function (target) { total += target.Total || 0; added += target.Added || 0; });
+export function libraryCard(t, config, counts) {
+    var card = { icon: 'library_music', title: t.tr('HeaderMusicLibrary'), tool: 'settings' };
+    if (!config) return failedCard(t, card);
+    if (!config.MusicLibraryId) return Object.assign(card, { value: 0, status: t.tr('StatusNotSet'), statusColor: 'red', segments: [] });
+    if (!counts) return failedCard(t, card);
     return Object.assign(card, {
-        value: targets.length,
-        status: targets.length ? t.tr('StatusFilling') : t.tr('StatusIdle'),
-        statusColor: targets.length ? 'blue' : 'gray',
+        value: counts.Songs,
+        status: t.tr('StatusReady'),
+        statusColor: 'green',
         legend: true,
         segments: [
-            { label: t.tr('LabelAdded'), value: added, color: 'blue' },
-            { label: t.tr('LabelPending'), value: Math.max(0, total - added), color: 'gray' }
+            { label: t.tr('Songs'), value: counts.Songs, color: 'blue' },
+            { label: t.tr('Albums'), value: counts.Albums, color: 'purple' },
+            { label: t.tr('Artists'), value: counts.Artists, color: 'teal' }
         ]
     });
 }
@@ -140,15 +141,36 @@ export default function (view) {
         return promise.then(function (value) { return value; }, function () { return null; });
     }
 
+    // total
+    // Counts the items a Jellyfin list holds, without reading any of them.
+    function total(path, query) {
+        return ApiClient.getJSON(ApiClient.getUrl(path, Object.assign({ Limit: 0, Recursive: true }, query))).then(function (result) {
+            return result.TotalRecordCount || 0;
+        });
+    }
+
+    // libraryCounts
+    // Counts the songs, albums, and artists in the music library the songs import into.
+    function libraryCounts(config) {
+        if (!config || !config.MusicLibraryId) return Promise.resolve(null);
+        var id = config.MusicLibraryId;
+        return Promise.all([
+            total('Items', { ParentId: id, IncludeItemTypes: 'Audio' }),
+            total('Items', { ParentId: id, IncludeItemTypes: 'MusicAlbum' }),
+            total('Artists', { ParentId: id })
+        ]).then(function (counts) { return { Songs: counts[0], Albums: counts[1], Artists: counts[2] }; });
+    }
+
     // render
     // Reads everything the cards show and draws them.
     function render() {
         var t = Shared.t;
+        var config = quiet(Shared.getConfig());
         return Promise.all([
             quiet(Shared.apiRequest('Queue', 'GET')),
             quiet(Shared.apiRequest('Downloads', 'GET')),
-            quiet(Shared.apiRequest('Playlists', 'GET')),
-            quiet(Shared.getConfig()),
+            config,
+            quiet(config.then(libraryCounts)),
             quiet(ApiClient.getUsers())
         ]).then(function (results) {
             var queue = results[0] && (results[0].Items || []);
@@ -156,8 +178,8 @@ export default function (view) {
             var cards = [
                 queueCard(t, queue),
                 importCard(t, downloads),
-                playlistsCard(t, results[2]),
-                usersCard(t, results[3], results[4])
+                libraryCard(t, results[2], results[3]),
+                usersCard(t, results[2], results[4])
             ].map(function (card) {
                 var key = card.tool;
                 card.onClick = function () { openTool(view, key); };

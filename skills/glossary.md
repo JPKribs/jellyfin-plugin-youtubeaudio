@@ -12,7 +12,7 @@ The agreed name for every concept in this plugin. The UI, the docs, messages, an
 | Term | Meaning | In Code | Not |
 | :--- | :--- | :--- | :--- |
 | Tool | One entry in the YouTube Audio page's sidebar, with its own page. **Dashboard**, **Download**, **Import**, **Settings**, and **Troubleshooting** | `getTools` | Tab, page, section |
-| Dashboard | The first tool, whose cards sum up the queue, the downloaded files, the playlist imports, and the approved users | `youtubeaudio_dashboard` | Overview, home |
+| Dashboard | The first tool, whose cards sum up the queue, the downloaded files, the music library, and the approved users | `youtubeaudio_dashboard` | Overview, home |
 | Troubleshooting | The tool that holds **Reset queue** and **Reset cache** | `youtubeaudio_troubleshooting` | Maintenance, advanced |
 
 ## Sources

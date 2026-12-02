@@ -32,9 +32,11 @@
   <ItemGroup>
     <!-- Jellyfin strings the pages and messages use, built in by Base in every Jellyfin language -->
     <JellyfinString Include="Album" />
+    <JellyfinString Include="Albums" />
     <JellyfinString Include="AlbumArtist" Case="sentence" />
     <JellyfinString Include="All" />
     <JellyfinString Include="Artist" />
+    <JellyfinString Include="Artists" />
     <JellyfinString Include="ButtonSignIn" Case="sentence" />
     <JellyfinString Include="ButtonStop" />
     <JellyfinString Include="ButtonSubmit" />
@@ -53,6 +55,7 @@
     <JellyfinString Include="Refresh" />
     <JellyfinString Include="Reset" />
     <JellyfinString Include="Settings" />
+    <JellyfinString Include="Songs" />
     <JellyfinString Include="Track" />
     <JellyfinString Include="TabDashboard" />
     <JellyfinString Include="TrackCount" />

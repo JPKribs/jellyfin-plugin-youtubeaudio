@@ -1,6 +1,6 @@
 # Dashboard
 
-See how the queue, the downloaded files, and the playlist imports stand.
+See how the queue, the downloaded files, and the music library stand.
 
 ![Dashboard](screenshots/Dashboard.png)
 
@@ -11,8 +11,8 @@ See how the queue, the downloaded files, and the playlist imports stand.
 | Card | Number | Chart | Status |
 | :--- | :--- | :--- | :--- |
 | **Queue** | Songs queued, downloading, or failed | One bar each for **Queued**, **Downloading**, **Downloaded**, and **Error** | **Error**, **Downloading**, **Queued**, or **Idle** |
-| **Import** | Downloaded files ready to tag and import | One bar split into **New** and **In library** | **Ready** or **Idle** |
-| **Playlists** | Playlist imports being filled | One bar split into **Added** and **Pending** songs | **Filling** or **Idle** |
+| **Import** | Downloaded files ready to tag and import | One bar split into **Pending** and **Duplicate**, the files the library already has | **Ready** or **Idle** |
+| **Music library** | Songs in the library the plugin imports into | One bar split into **Songs**, **Albums**, and **Artists** | **Ready** or **Not set** |
 | **Approved users** | Approved users | One bar split into **Approved**, **Administrators**, and **Others** | **On** or **Off** |
 
 The **Queue** card shows **Error** while any song has failed. A card that could not be read shows **Error** with a dash for its number, and the other cards still draw.
@@ -25,7 +25,7 @@ Select a card to open the tool behind it.
 | :--- | :--- |
 | **Queue** | [Download](Download.md) |
 | **Import** | [Import](Import.md) |
-| **Playlists** | [Download](Download.md) |
+| **Music library** | [Settings](Settings.md#music-library) |
 | **Approved users** | [Settings](Settings.md#approved-users) |
 
 Next: [Troubleshooting](Troubleshooting.md).

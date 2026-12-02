@@ -16,7 +16,7 @@ artifacts:
 - "TagLibSharp.dll"
 changelog:
   added:
-  - A Dashboard with a card for the queue, the downloaded files, the playlist imports, and the approved users
+  - A Dashboard with a card for the queue, the downloaded files, the music library, and the approved users
   changed:
   - The pages are tools in a sidebar, Dashboard, Download, Import, Settings, and Troubleshooting, in place of tabs
   - Reset queue and Reset cache are in Troubleshooting

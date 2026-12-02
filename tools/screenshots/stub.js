@@ -57,7 +57,10 @@ window.ApiClient = {
     updatePluginConfiguration: function (id, cfg) { window.__posts.push({ url: 'config', body: clone(cfg) }); window.__config = clone(cfg); return ok({}); },
     getUsers: function () { return ok(USERS); },
     getUserImageUrl: function () { return ''; },
-    getJSON: function () { return ok([]); },
+    getJSON: function (url) {
+        var count = /\/Artists/.test(url) ? 86 : /MusicAlbum/.test(url) ? 214 : /IncludeItemTypes=Audio/.test(url) ? 2480 : null;
+        return ok(count === null ? [] : { Items: [], TotalRecordCount: count });
+    },
     getScheduledTasks: function () { return ok([]); },
     sendMessage: function () {}, sendWebSocketMessage: function () {},
     ajax: function (o) { return window.ApiClient.fetch(o); },

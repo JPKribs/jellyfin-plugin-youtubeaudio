@@ -263,7 +263,7 @@ Every tool's page uses Jellyfin's page shell. The tool app takes the page's view
 ### Sidebar
 
 * YouTube Audio is one menu page, `youtubeaudio`, built by `createApp` with Stolon's tool app. Each sidebar entry is a tool, with its own registered page and script, wired with `createPage`, and swapped in place. A tool sets no Jellyfin tabs.
-* The Dashboard is the first entry. Its cards sum up the queue, the downloaded files, the playlist imports, and the approved users. A card has a pill, a number, and a chart, and no `detail` line. Each card opens its tool with `openTool`.
+* The Dashboard is the first entry. Its cards sum up the queue, the downloaded files, the music library, and the approved users. A card has a pill, a number, and a chart, and no `detail` line. Each card opens its tool with `openTool`.
 * Entry names are one word, each with a Material icon. No two entries share an icon.
 * Keep the list in one place, `getTools` in `youtubeaudio_shared.js`, never copied into each page.
 * Order entries from what is used most to what is set once, with the Dashboard first and Troubleshooting last. YouTube Audio is **Dashboard**, **Download**, **Import**, **Settings**, **Troubleshooting**.
