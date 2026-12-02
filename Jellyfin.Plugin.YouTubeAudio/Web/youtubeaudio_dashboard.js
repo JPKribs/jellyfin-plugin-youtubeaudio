@@ -1,5 +1,5 @@
 // youtubeaudio_dashboard.js
-// Drives the Dashboard tool: one status card each for the queue, the files ready to import, the playlist imports, the music library, and the approved users. Each card charts what it counts and opens the tool it sums up. The page only reads.
+// Drives the Dashboard tool: one status card each for the queue, the files ready to import, the playlist imports, and the approved users. Each card charts what it counts and opens the tool it sums up. The page only reads.
 
 import { createPage, createStatusCardGrid, openTool } from './configurationpage?name=youtubeaudio_shared.js';
 
@@ -13,7 +13,7 @@ import { createPage, createStatusCardGrid, openTool } from './configurationpage?
 // Output
 // [object]: The status card's options.
 function failedCard(t, card) {
-    return Object.assign(card, { value: '—', status: t.tr('HeaderError'), statusColor: 'red', detail: t.tr('DashboardLoadFailed'), segments: [] });
+    return Object.assign(card, { value: '—', status: t.tr('HeaderError'), statusColor: 'red', segments: [] });
 }
 
 // queueCard
@@ -39,10 +39,10 @@ export function queueCard(t, items) {
         { label: t.tr('StatusDownloaded'), value: count(2), color: 'green' },
         { label: t.tr('HeaderError'), value: failed, color: 'red' }
     ];
-    if (failed) return Object.assign(card, { status: t.tr('HeaderError'), statusColor: 'red', detail: t.format('DashboardFailedCount', failed) });
-    if (running) return Object.assign(card, { status: t.tr('StatusDownloading'), statusColor: 'blue', detail: t.format('DashboardWaitingCount', waiting) });
-    if (waiting) return Object.assign(card, { status: t.tr('StatusQueued'), statusColor: 'orange', detail: t.format('DashboardWaitingCount', waiting) });
-    return Object.assign(card, { status: t.tr('StatusIdle'), statusColor: 'gray', detail: t.tr('DashboardQueueEmpty') });
+    if (failed) return Object.assign(card, { status: t.tr('HeaderError'), statusColor: 'red' });
+    if (running) return Object.assign(card, { status: t.tr('StatusDownloading'), statusColor: 'blue' });
+    if (waiting) return Object.assign(card, { status: t.tr('StatusQueued'), statusColor: 'orange' });
+    return Object.assign(card, { status: t.tr('StatusIdle'), statusColor: 'gray' });
 }
 
 // importCard
@@ -62,7 +62,6 @@ export function importCard(t, downloads) {
         value: downloads.length,
         status: downloads.length ? t.tr('StatusReady') : t.tr('StatusIdle'),
         statusColor: downloads.length ? 'green' : 'gray',
-        detail: downloads.length ? t.tr('DashboardImportReady') : t.tr('DashboardImportEmpty'),
         legend: true,
         segments: [
             { label: t.tr('LabelNew'), value: downloads.length - known, color: 'green' },
@@ -90,38 +89,12 @@ export function playlistsCard(t, targets) {
         value: targets.length,
         status: targets.length ? t.tr('StatusFilling') : t.tr('StatusIdle'),
         statusColor: targets.length ? 'blue' : 'gray',
-        detail: targets.length ? targets.map(function (target) { return target.Name; }).join(', ') : t.tr('DashboardNoPlaylists'),
         legend: true,
         segments: [
             { label: t.tr('LabelAdded'), value: added, color: 'blue' },
             { label: t.tr('LabelPending'), value: Math.max(0, total - added), color: 'gray' }
         ]
     });
-}
-
-// libraryCard
-// Sums up the music library setup, with a dot for the library and one for its path.
-//
-// Inputs
-// t [object]: The translations handle.
-// config [object]: The plugin's configuration, or null when it could not be read.
-// libraries [object[]]: The server's music libraries, or null when they could not be read.
-//
-// Output
-// [object]: The status card's options.
-export function libraryCard(t, config, libraries) {
-    var card = { icon: 'library_music', title: t.tr('HeaderMusicLibrary'), tool: 'settings' };
-    if (!config) return failedCard(t, card);
-    var library = (libraries || []).filter(function (lib) { return lib.Id === config.MusicLibraryId; })[0];
-    var hasLibrary = !!config.MusicLibraryId;
-    var hasPath = !!config.MusicLibraryPath;
-    card.dots = [
-        { color: hasLibrary ? 'green' : 'red', label: t.tr('LabelTargetLibrary') },
-        { color: hasPath ? 'green' : 'red', label: t.tr('LabelLibraryPath') }
-    ];
-    card.value = (config.AudioFormat || 'Opus').toUpperCase();
-    if (!hasLibrary || !hasPath) return Object.assign(card, { status: t.tr('StatusNotSet'), statusColor: 'red', detail: t.tr('DashboardLibraryMissing') });
-    return Object.assign(card, { status: t.tr('StatusReady'), statusColor: 'green', detail: (library ? library.Name + ', ' : '') + config.MusicLibraryPath });
 }
 
 // usersCard
@@ -146,7 +119,6 @@ export function usersCard(t, config, users) {
         value: picked.length,
         status: picked.length ? t.tr('StatusOn') : t.tr('StatusOff'),
         statusColor: picked.length ? 'green' : 'gray',
-        detail: picked.length ? picked.map(function (user) { return user.Name; }).join(', ') : t.tr('DashboardNoApprovedUsers'),
         legend: true,
         segments: [
             { label: t.tr('LabelApproved'), value: picked.length, color: 'green' },
@@ -177,7 +149,6 @@ export default function (view) {
             quiet(Shared.apiRequest('Downloads', 'GET')),
             quiet(Shared.apiRequest('Playlists', 'GET')),
             quiet(Shared.getConfig()),
-            quiet(Shared.apiRequest('Libraries', 'GET')),
             quiet(ApiClient.getUsers())
         ]).then(function (results) {
             var queue = results[0] && (results[0].Items || []);
@@ -186,8 +157,7 @@ export default function (view) {
                 queueCard(t, queue),
                 importCard(t, downloads),
                 playlistsCard(t, results[2]),
-                libraryCard(t, results[3], results[4]),
-                usersCard(t, results[3], results[5])
+                usersCard(t, results[3], results[4])
             ].map(function (card) {
                 var key = card.tool;
                 card.onClick = function () { openTool(view, key); };
@@ -199,8 +169,7 @@ export default function (view) {
 
     var page = createPage(view, {
         bind: function () {
-            // Even rows keep every card at least 200 px wide. Five cards on the plain layout squeeze three into a row that fits two.
-            grid = createStatusCardGrid({ cards: [], even: true });
+            grid = createStatusCardGrid({ cards: [] });
             Shared.getEl('dashboardCards').appendChild(grid.element);
         },
         load: render

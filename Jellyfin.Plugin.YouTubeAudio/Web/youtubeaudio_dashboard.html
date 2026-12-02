@@ -1,22 +1,16 @@
 <!-- youtubeaudio_dashboard.html -->
-<!-- The Dashboard tool, one card each for the queue, the files ready to import, the playlist imports, the music library, and the approved users. A card opens its tool. -->
+<!-- The Dashboard tool, one card each for the queue, the files ready to import, the playlist imports, and the approved users. A card opens its tool. -->
 
 <div id="YouTubeAudioDashboardPage" data-role="page" class="page type-interior pluginConfigurationPage"
      data-controller="__plugin/youtubeaudio_dashboard.js">
     <div data-role="content">
         <div class="content-primary">
             <div class="verticalSection verticalSection-extrabottompadding stolon-stack">
-                <div class="fieldDescription" data-str="DashboardIntro">Shows how the queue, the downloaded files, and the setup stand. Select a card to open it.</div>
+                <div class="fieldDescription" data-str="DashboardIntro">Shows how the queue, the downloaded files, and the playlist imports stand. Select a card to open it.</div>
                 <div id="dashboardCards"></div>
             </div>
         </div>
     </div>
 
     <link rel="stylesheet" href="configurationpage?name=youtubeaudio_stolon.css">
-    <style>
-        /* Keeps a card's title and detail inside the card, so a long line ends in an ellipsis. A card that opens a tool is a button, whose lines otherwise grow as wide as their text. */
-        /* Example: <button class="stolon-status-card stolon-clickable"><span class="stolon-status-card-detail">A long list of names</span></button> */
-        #YouTubeAudioDashboardPage .stolon-status-card-title,
-        #YouTubeAudioDashboardPage .stolon-status-card-detail { max-width: 100%; }
-    </style>
 </div>

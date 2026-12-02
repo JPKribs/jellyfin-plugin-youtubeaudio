@@ -263,7 +263,7 @@ Every tool's page uses Jellyfin's page shell. The tool app takes the page's view
 ### Sidebar
 
 * YouTube Audio is one menu page, `youtubeaudio`, built by `createApp` with Stolon's tool app. Each sidebar entry is a tool, with its own registered page and script, wired with `createPage`, and swapped in place. A tool sets no Jellyfin tabs.
-* The Dashboard is the first entry. Its cards sum up the queue, the downloaded files, the playlist imports, the music library, and the approved users. Each card opens its tool with `openTool`.
+* The Dashboard is the first entry. Its cards sum up the queue, the downloaded files, the playlist imports, and the approved users. A card has a pill, a number, and a chart, and no `detail` line. Each card opens its tool with `openTool`.
 * Entry names are one word, each with a Material icon. No two entries share an icon.
 * Keep the list in one place, `getTools` in `youtubeaudio_shared.js`, never copied into each page.
 * Order entries from what is used most to what is set once, with the Dashboard first and Troubleshooting last. YouTube Audio is **Dashboard**, **Download**, **Import**, **Settings**, **Troubleshooting**.
@@ -526,8 +526,6 @@ Every list, row, card, badge, picker, player, and button in this plugin is a Sto
 | Piece | Missing Stolon option |
 | :--- | :--- |
 | The user page suggests artist and album names through a plain `datalist` | The user download page loads no Stolon CSS, so `createComboBox` cannot draw there |
-* A Status Card that opens a tool is a button, whose title and detail grow as wide as their text. The Dashboard's page holds both to the card's width, so a long line ends in an ellipsis. Stolon lacks this on the card itself.
-* The Dashboard's five Status Cards use the grid's `even` layout. The plain layout joins rows to avoid a lone card, which puts three cards in a row that fits two and squeezes each under 200 px. Stolon lacks a plain layout that keeps the minimum width.
 * A selected row of a plain Filtered List takes the list's wash and leading bar around whatever it draws. **Import** draws a panel per file, so `yta-import-row` puts the accent on the panel's outline and header instead. Stolon lacks a selected look for a panel row.
 
 ## Checklist
