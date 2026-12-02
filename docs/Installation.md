@@ -2,7 +2,7 @@
 
 ## Add the plugin repository
 
-1. Open Jellyfin and go to **Dashboard → Plugins → Repositories**.
+1. Open Jellyfin and go to **Dashboard > Plugins > Repositories**.
 2. Click **Add Repository**.
 3. Enter this repository URL and click **Save**:
 
@@ -22,6 +22,6 @@ Restart your Jellyfin server completely and wait for it to start up.
 
 ## Check it works
 
-Go to **Dashboard → Plugins → YouTube Audio** and confirm the configuration page loads.
+Go to **Dashboard > Plugins > YouTube Audio** and confirm the configuration page loads.
 
 Next: [Settings](Settings.md).
