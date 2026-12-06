@@ -2,9 +2,12 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.YouTubeAudio.Models;
 using Jellyfin.Plugin.YouTubeAudio.Services;
+using Jellyfin.Plugin.YouTubeAudio.Services.Catalog;
+using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Entities.Audio;
 using NSubstitute;
 using Xunit;
@@ -424,6 +427,63 @@ public sealed class QueueProcessingTests : IDisposable
     [InlineData("", null)]
     public void GetCacheStem_OnlyAcceptsPluginMadeNames(string name, string? expected)
         => Assert.Equal(expected, DownloadService.GetCacheStem(name));
+
+    // MARK: Library reads
+
+    /// <summary>
+    /// A run of downloads reads the library's artist spellings once, however many songs Apple matches.
+    /// True: a run of many links costs one read of the library.
+    /// False: every matched download would load every song in the library again.
+    /// </summary>
+    [SkippableFact]
+    public async Task CatalogMatches_ReadTheLibraryArtistsOncePerRun()
+    {
+        Skip.If(OperatingSystem.IsWindows(), "Uses a shell script as yt-dlp.");
+        var song = Path.Combine(_scripts, "song.opus");
+        ServiceFixture.WriteSong(song, "Song", "Artist", "Album", 1);
+        using var fx = new ServiceFixture(c =>
+        {
+            c.YtDlpPath = FakeYtDlp("cp '" + song + "' \"$(printf '%s' \"$out\" | sed 's/%(ext)s/opus/')\"");
+            c.LookUpCatalogMetadata = true;
+        });
+        fx.Service.LastToolUpdateCheckUtc = DateTime.UtcNow;
+        var search = await AppleCatalogClient.BuildSearchUrlAsync("Artist Song", "song", 15, CancellationToken.None);
+        fx.Catalog.Remember(search, "{\"results\":[{\"kind\":\"song\",\"trackName\":\"Song\",\"artistName\":\"Artist\",\"collectionName\":\"Album\"}]}");
+        var first = (await fx.Service.QueueUrlAsync("https://www.youtube.com/watch?v=abc"))[0];
+        var second = (await fx.Service.QueueUrlAsync("https://youtu.be/def"))[0];
+
+        await fx.Service.ProcessQueueAsync(CancellationToken.None, [first.Id, second.Id]);
+
+        Assert.Equal(QueueStatus.Downloaded, fx.Db.GetItemById(first.Id)!.Status);
+        Assert.Equal(QueueStatus.Downloaded, fx.Db.GetItemById(second.Id)!.Status);
+        fx.LibraryManager.Received(1).GetItemList(Arg.Any<InternalItemsQuery>());
+    }
+
+    // MARK: Short commands
+
+    /// <summary>
+    /// A short command, such as the ffmpeg cover crop, is killed as soon as its token is cancelled.
+    /// True: a cancel or a server shutdown never waits out the command's time limit.
+    /// False: a hung ffmpeg would hold the download run until its time limit passed.
+    /// </summary>
+    [SkippableFact]
+    public async Task RunProcess_Cancelled_KillsTheCommandAndThrows()
+    {
+        Skip.If(OperatingSystem.IsWindows(), "Uses a shell script as the command.");
+        var pidFile = Path.Combine(_scripts, "pid");
+        var command = FakeYtDlp("echo $$ > '" + pidFile + "'\nexec sleep 60");
+        using var cts = new CancellationTokenSource();
+        var run = DownloadService.RunProcessAsync(command, [], TimeSpan.FromSeconds(60), cts.Token);
+        await WaitUntil(() => File.Exists(pidFile) && new FileInfo(pidFile).Length > 0);
+        var pid = int.Parse(File.ReadAllText(pidFile).Trim(), System.Globalization.CultureInfo.InvariantCulture);
+        var watch = Stopwatch.StartNew();
+
+        await cts.CancelAsync();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => run);
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(10), watch.Elapsed.ToString());
+        await WaitUntil(() => !IsRunning(pid));
+    }
 
     // MARK: Helpers
 

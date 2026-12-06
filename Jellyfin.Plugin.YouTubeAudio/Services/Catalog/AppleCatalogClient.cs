@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Net.Http;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Siphonophore.Stolon;
@@ -20,6 +21,9 @@ public sealed class AppleCatalogClient : IDisposable
 {
     /// <summary>Most search answers kept in memory. Each is tens of kilobytes of JSON.</summary>
     internal const int MaxCachedSearches = 1000;
+
+    /// <summary>Largest answer read from Apple, YouTube's thumbnails, or a playlist source's covers, in bytes.</summary>
+    internal const int MaxResponseBytes = 10 * 1024 * 1024;
 
     private const string SearchUrl = "https://itunes.apple.com/search";
 
@@ -79,7 +83,7 @@ public sealed class AppleCatalogClient : IDisposable
 
         try
         {
-            return await _httpClient.GetByteArrayAsync(uri, cancellationToken).ConfigureAwait(false);
+            return await GetBytesAsync(_httpClient, uri, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
         {
@@ -90,6 +94,37 @@ public sealed class AppleCatalogClient : IDisposable
 
     /// <inheritdoc />
     public void Dispose() => _gate.Dispose();
+
+    /// <summary>
+    /// Downloads a response body of at most <see cref="MaxResponseBytes"/>, within the client's timeout.
+    /// </summary>
+    /// <param name="client">The client to send the request with.</param>
+    /// <param name="uri">The address to read.</param>
+    /// <param name="cancellationToken">Stops the download.</param>
+    /// <returns>The body.</returns>
+    /// <exception cref="HttpRequestException">The request failed or timed out, or the body is larger than the limit.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
+    internal static async Task<byte[]> GetBytesAsync(HttpClient client, Uri uri, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(client);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(client.Timeout);
+        try
+        {
+            using var response = await client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, timeout.Token).ConfigureAwait(false);
+            response.EnsureSuccessStatusCode();
+            var body = await response.Content.ReadAsStreamAsync(timeout.Token).ConfigureAwait(false);
+            await using (body.ConfigureAwait(false))
+            {
+                return await StreamLimits.ReadCappedAsync(body, MaxResponseBytes, timeout.Token).ConfigureAwait(false)
+                    ?? throw new HttpRequestException($"The answer from {uri.Host} is larger than {MaxResponseBytes} bytes.");
+            }
+        }
+        catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new HttpRequestException($"The request to {uri.Host} timed out.", ex);
+        }
+    }
 
     /// <summary>Gets the number of search answers held in the cache.</summary>
     internal int CachedSearchCount => _cache.Count;
@@ -108,7 +143,15 @@ public sealed class AppleCatalogClient : IDisposable
         _cache[url] = json;
     }
 
-    private async Task<string?> SearchAsync(string term, string entity, int limit, CancellationToken cancellationToken)
+    /// <summary>
+    /// Builds the search address for a term, which is also its key in the cache.
+    /// </summary>
+    /// <param name="term">The words to search for.</param>
+    /// <param name="entity">What to search, such as song or musicArtist.</param>
+    /// <param name="limit">The most results to ask for.</param>
+    /// <param name="cancellationToken">Stops the encoding.</param>
+    /// <returns>The search address.</returns>
+    internal static async Task<string> BuildSearchUrlAsync(string term, string entity, int limit, CancellationToken cancellationToken)
     {
         var query = new Dictionary<string, string>
         {
@@ -119,7 +162,12 @@ public sealed class AppleCatalogClient : IDisposable
             ["country"] = "US"
         };
         using var content = new FormUrlEncodedContent(query);
-        var url = SearchUrl + "?" + await content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+        return SearchUrl + "?" + await content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<string?> SearchAsync(string term, string entity, int limit, CancellationToken cancellationToken)
+    {
+        var url = await BuildSearchUrlAsync(term, entity, limit, cancellationToken).ConfigureAwait(false);
         if (_cache.TryGetValue(url, out var cached))
         {
             return cached;
@@ -142,7 +190,7 @@ public sealed class AppleCatalogClient : IDisposable
             string? json = null;
             try
             {
-                json = await _httpClient.GetStringAsync(new Uri(url), cancellationToken).ConfigureAwait(false);
+                json = Encoding.UTF8.GetString(await GetBytesAsync(_httpClient, new Uri(url), cancellationToken).ConfigureAwait(false));
                 Remember(url, json);
             }
             catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)

@@ -46,6 +46,8 @@ public sealed class PlaylistSyncService : IHostedService, IDisposable
     private readonly ILogger<PlaylistSyncService> _logger;
     [SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "Disposed in Dispose() method")]
     private readonly SemaphoreSlim _syncLock = new(1, 1);
+    [SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "Disposed in Dispose() method")]
+    private readonly CancellationTokenSource _stopping = new();
     private readonly Timer _timer;
     private volatile bool _hasPending = true;
 
@@ -78,11 +80,11 @@ public sealed class PlaylistSyncService : IHostedService, IDisposable
     }
 
     /// <inheritdoc />
-    public Task StopAsync(CancellationToken cancellationToken)
+    public async Task StopAsync(CancellationToken cancellationToken)
     {
         _libraryManager.ItemAdded -= OnItemAdded;
         _timer.Change(Timeout.Infinite, Timeout.Infinite);
-        return Task.CompletedTask;
+        await _stopping.CancelAsync().ConfigureAwait(false);
     }
 
     /// <summary>
@@ -205,6 +207,7 @@ public sealed class PlaylistSyncService : IHostedService, IDisposable
     {
         _timer.Dispose();
         _syncLock.Dispose();
+        _stopping.Dispose();
     }
 
     /// <summary>
@@ -429,15 +432,23 @@ public sealed class PlaylistSyncService : IHostedService, IDisposable
         }
     }
 
-    private async Task RunScheduledSyncAsync()
+    /// <summary>
+    /// Runs the sync the timer scheduled, until the service stops. Never throws.
+    /// </summary>
+    /// <returns>A task that completes when the sync ends.</returns>
+    internal async Task RunScheduledSyncAsync()
     {
         try
         {
-            var added = await SyncAsync(CancellationToken.None).ConfigureAwait(false);
+            var added = await SyncAsync(_stopping.Token).ConfigureAwait(false);
             if (added > 0)
             {
                 _logger.LogInformation("Playlist sync added {Count} songs", added);
             }
+        }
+        catch (OperationCanceledException) when (_stopping.IsCancellationRequested)
+        {
+            _logger.LogDebug("Playlist sync stopped with the server");
         }
         catch (Exception ex)
         {

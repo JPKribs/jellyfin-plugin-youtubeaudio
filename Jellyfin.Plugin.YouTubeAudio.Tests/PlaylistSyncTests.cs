@@ -2,8 +2,18 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Jellyfin.Plugin.YouTubeAudio.Models;
+using Jellyfin.Plugin.YouTubeAudio.Services;
 using Jellyfin.Plugin.YouTubeAudio.Services.Playlists;
+using MediaBrowser.Common.Configuration;
+using MediaBrowser.Controller.Entities;
+using MediaBrowser.Controller.Library;
+using MediaBrowser.Controller.Playlists;
+using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.Logging.Abstractions;
+using NSubstitute;
 using Xunit;
 
 namespace Jellyfin.Plugin.YouTubeAudio.Tests;
@@ -115,6 +125,43 @@ public class PlaylistSyncTests
         var current = new List<(Guid Id, string? Key)> { (a, "a"), (b, "b") };
 
         Assert.Equal([a, b], PlaylistSyncService.PlanOrder(current, new Dictionary<string, int> { ["a"] = 0, ["b"] = 1 }));
+    }
+
+    // MARK: Stopping
+
+    /// <summary>
+    /// A sync the timer starts after the service stopped does nothing.
+    /// True: a server shutdown never races a playlist sync.
+    /// False: a sync could keep reading the library and writing playlists while the server stops.
+    /// </summary>
+    [Fact]
+    public async Task ScheduledSync_AfterStop_DoesNotReadTheLibrary()
+    {
+        var root = Path.Combine(Path.GetTempPath(), $"yta-sync-{Guid.NewGuid():N}");
+        var paths = Substitute.For<IApplicationPaths>();
+        paths.DataPath.Returns(root);
+        var libraryManager = Substitute.For<ILibraryManager>();
+        libraryManager.GetItemList(Arg.Any<InternalItemsQuery>()).Returns(new List<BaseItem>());
+        var library = new LibraryService(libraryManager, Substitute.For<ILibraryMonitor>(), NullLogger<LibraryService>.Instance);
+        using var provider = new QueueDatabaseProvider(NullLoggerFactory.Instance, paths);
+        var target = provider.Database.GetOrCreatePlaylistTarget(Guid.NewGuid().ToString("N"), "Mix", null);
+        provider.Database.AddPlaylistEntries(target.Id, [Entry(0, "Lang Lang", "Für Elise")]);
+        using var service = new PlaylistSyncService(libraryManager, Substitute.For<IPlaylistManager>(), Substitute.For<IUserManager>(), library, provider, NullLogger<PlaylistSyncService>.Instance);
+        await service.StartAsync(CancellationToken.None);
+        await service.StopAsync(CancellationToken.None);
+
+        try
+        {
+            await service.RunScheduledSyncAsync();
+
+            libraryManager.DidNotReceive().GetItemList(Arg.Any<InternalItemsQuery>());
+        }
+        finally
+        {
+            provider.Dispose();
+            SqliteConnection.ClearAllPools();
+            Directory.Delete(root, recursive: true);
+        }
     }
 
     // MARK: Abandoned songs

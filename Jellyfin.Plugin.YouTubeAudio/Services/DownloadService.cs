@@ -337,6 +337,7 @@ public sealed partial class DownloadService : IDisposable
             var cacheDir = _dbProvider.GetAudioCacheDirectory();
             var ytdl = CreateYoutubeDL();
             ytdl.OutputFolder = cacheDir;
+            var spellings = new Lazy<Dictionary<string, string>>(_libraryService.GetArtistSpellings);
 
             foreach (var candidate in queuedItems)
             {
@@ -424,7 +425,7 @@ public sealed partial class DownloadService : IDisposable
                         }
 
                         ApplyQueuedMetadata(item, cacheDir);
-                        await ApplyCatalogMetadataAsync(item, outputPath, cancellationToken).ConfigureAwait(false);
+                        await ApplyCatalogMetadataAsync(item, outputPath, spellings, cancellationToken).ConfigureAwait(false);
 
                         db.UpdateStatus(item.Id, QueueStatus.Downloaded);
                         _logger.LogDebug("Downloaded {Url} as {FileName}", FormatUtilities.SanitizeForLog(item.Url), item.FileName);
@@ -1084,7 +1085,7 @@ public sealed partial class DownloadService : IDisposable
             byte[] thumbnail;
             try
             {
-                thumbnail = await _httpClient.GetByteArrayAsync(new Uri($"https://i.ytimg.com/vi/{videoId}/maxresdefault.jpg"), cancellationToken).ConfigureAwait(false);
+                thumbnail = await AppleCatalogClient.GetBytesAsync(_httpClient, new Uri($"https://i.ytimg.com/vi/{videoId}/maxresdefault.jpg"), cancellationToken).ConfigureAwait(false);
             }
             catch (HttpRequestException)
             {
@@ -1125,7 +1126,7 @@ public sealed partial class DownloadService : IDisposable
         try
         {
             await File.WriteAllBytesAsync(input, image, cancellationToken).ConfigureAwait(false);
-            await RunProcessAsync(ffmpeg, ["-v", "error", "-y", "-i", input, "-vf", "crop='min(iw,ih)':'min(iw,ih)'", "-q:v", "2", output], TimeSpan.FromSeconds(30)).ConfigureAwait(false);
+            await RunProcessAsync(ffmpeg, ["-v", "error", "-y", "-i", input, "-vf", "crop='min(iw,ih)':'min(iw,ih)'", "-q:v", "2", output], TimeSpan.FromSeconds(30), cancellationToken).ConfigureAwait(false);
             if (!File.Exists(output))
             {
                 return null;
@@ -1193,7 +1194,7 @@ public sealed partial class DownloadService : IDisposable
 
         try
         {
-            var data = await _httpClient.GetByteArrayAsync(uri, cancellationToken).ConfigureAwait(false);
+            var data = await AppleCatalogClient.GetBytesAsync(_httpClient, uri, cancellationToken).ConfigureAwait(false);
             return ImageInfo.Read(data) is { } image && image.Width == image.Height ? data : null;
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
@@ -1363,7 +1364,11 @@ public sealed partial class DownloadService : IDisposable
     /// is kept. Playlist imports already carry the export's details, so they only get the
     /// cover. A failed or empty lookup leaves the file as it is.
     /// </summary>
-    private async Task ApplyCatalogMetadataAsync(QueueItem item, string filePath, CancellationToken cancellationToken)
+    /// <param name="item">The downloaded queue item.</param>
+    /// <param name="filePath">The downloaded file in the cache.</param>
+    /// <param name="spellings">The library's artist spellings, read at most once per download run since they list every song in the library.</param>
+    /// <param name="cancellationToken">Stops the lookup.</param>
+    private async Task ApplyCatalogMetadataAsync(QueueItem item, string filePath, Lazy<Dictionary<string, string>> spellings, CancellationToken cancellationToken)
     {
         var lookUp = Config.LookUpCatalogMetadata;
         if ((!lookUp && !Config.EmbedCoverArt) || !File.Exists(filePath))
@@ -1423,14 +1428,11 @@ public sealed partial class DownloadService : IDisposable
                 if (string.IsNullOrWhiteSpace(item.Artist))
                 {
                     var (_, titleFeatured) = TrackMetadataCleaner.ExtractFeatured(song.TrackName);
-
-                    // One library read for both credits: it lists every song in the library.
-                    var spellings = _libraryService.GetArtistSpellings();
-                    var performers = await ResolveCreditAsync(song.ArtistName, spellings, cancellationToken).ConfigureAwait(false);
+                    var performers = await ResolveCreditAsync(song.ArtistName, spellings.Value, cancellationToken).ConfigureAwait(false);
                     tag.Performers = performers.Concat(titleFeatured)
                         .DistinctBy(TrackMetadataCleaner.Normalize, StringComparer.Ordinal)
                         .ToArray();
-                    tag.AlbumArtists = new[] { await ResolveAlbumArtistAsync(song.AlbumArtist, spellings, cancellationToken).ConfigureAwait(false) };
+                    tag.AlbumArtists = new[] { await ResolveAlbumArtistAsync(song.AlbumArtist, spellings.Value, cancellationToken).ConfigureAwait(false) };
                 }
 
                 if (string.IsNullOrWhiteSpace(item.Album))
@@ -2360,7 +2362,7 @@ public sealed partial class DownloadService : IDisposable
 
         try
         {
-            var current = (await RunProcessAsync(managed, _versionArgs, TimeSpan.FromSeconds(30)).ConfigureAwait(false)).Trim();
+            var current = (await RunProcessAsync(managed, _versionArgs, TimeSpan.FromSeconds(30), CancellationToken.None).ConfigureAwait(false)).Trim();
             var latest = await ToolDownloads.GetLatestTagAsync(_noRedirectClient, ToolDownloads.YtDlpReleases, cancellationToken).ConfigureAwait(false);
             if (latest == null || string.Equals(latest, current, StringComparison.Ordinal))
             {
@@ -2395,7 +2397,7 @@ public sealed partial class DownloadService : IDisposable
 
         try
         {
-            var current = ParseDenoVersion(await RunProcessAsync(managed, _versionArgs, TimeSpan.FromSeconds(30)).ConfigureAwait(false));
+            var current = ParseDenoVersion(await RunProcessAsync(managed, _versionArgs, TimeSpan.FromSeconds(30), CancellationToken.None).ConfigureAwait(false));
             var latest = await ToolDownloads.GetLatestTagAsync(_noRedirectClient, ToolDownloads.DenoReleases, cancellationToken).ConfigureAwait(false);
             if (latest == null || string.Equals(latest, current, StringComparison.Ordinal))
             {
@@ -2725,7 +2727,7 @@ public sealed partial class DownloadService : IDisposable
                 }
 
                 _logger.LogInformation("Running self-update for configured yt-dlp at {Path}", configPath);
-                var output = await RunProcessAsync(configPath, _selfUpdateArgs, TimeSpan.FromMinutes(2)).ConfigureAwait(false);
+                var output = await RunProcessAsync(configPath, _selfUpdateArgs, TimeSpan.FromMinutes(2), CancellationToken.None).ConfigureAwait(false);
                 message = string.IsNullOrWhiteSpace(output) ? StolonTranslations.Get(TranslationKeys.MessageYtDlpSelfUpdated, language) : output;
             }
             else
@@ -2744,7 +2746,7 @@ public sealed partial class DownloadService : IDisposable
                 }
 
                 var binaryPath = Path.Combine(pluginDir, GetStandaloneBinaryName());
-                var version = await RunProcessAsync(binaryPath, _versionArgs, TimeSpan.FromSeconds(30)).ConfigureAwait(false);
+                var version = await RunProcessAsync(binaryPath, _versionArgs, TimeSpan.FromSeconds(30), CancellationToken.None).ConfigureAwait(false);
                 message = StolonTranslations.Format(TranslationKeys.MessageYtDlpDownloaded, language, version);
             }
 
@@ -2764,10 +2766,17 @@ public sealed partial class DownloadService : IDisposable
 
     /// <summary>
     /// Runs a process and returns its combined output flattened to one line, killing it after the
-    /// timeout. Used only for short commands: yt-dlp -U, yt-dlp and Deno --version, and the
-    /// ffmpeg cover crop.
+    /// timeout or when <paramref name="cancellationToken"/> is cancelled. Used only for short
+    /// commands: yt-dlp -U, yt-dlp and Deno --version, and the ffmpeg cover crop.
     /// </summary>
-    private static async Task<string> RunProcessAsync(string fileName, IReadOnlyList<string> args, TimeSpan timeout)
+    /// <param name="fileName">The program to run.</param>
+    /// <param name="args">Its arguments, passed one by one.</param>
+    /// <param name="timeout">How long it may run before it is killed.</param>
+    /// <param name="cancellationToken">Kills it early. A self-update passes none, so it is never cut off midway.</param>
+    /// <returns>The output, flattened to one line and shortened.</returns>
+    /// <exception cref="InvalidOperationException">The program could not start or timed out.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
+    internal static async Task<string> RunProcessAsync(string fileName, IReadOnlyList<string> args, TimeSpan timeout, CancellationToken cancellationToken)
     {
         using var process = new Process
         {
@@ -2796,10 +2805,11 @@ public sealed partial class DownloadService : IDisposable
             throw new InvalidOperationException($"{Path.GetFileName(fileName)} could not be started: {ex.Message}", ex);
         }
 
-        var stdOutTask = process.StandardOutput.ReadToEndAsync();
-        var stdErrTask = process.StandardError.ReadToEndAsync();
+        var stdOutTask = process.StandardOutput.ReadToEndAsync(CancellationToken.None);
+        var stdErrTask = process.StandardError.ReadToEndAsync(CancellationToken.None);
 
-        using var cts = new CancellationTokenSource(timeout);
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        cts.CancelAfter(timeout);
         try
         {
             await process.WaitForExitAsync(cts.Token).ConfigureAwait(false);
@@ -2815,6 +2825,7 @@ public sealed partial class DownloadService : IDisposable
                 // process already exited
             }
 
+            cancellationToken.ThrowIfCancellationRequested();
             throw new InvalidOperationException($"{Path.GetFileName(fileName)} timed out after {timeout.TotalSeconds:0} seconds.");
         }
 

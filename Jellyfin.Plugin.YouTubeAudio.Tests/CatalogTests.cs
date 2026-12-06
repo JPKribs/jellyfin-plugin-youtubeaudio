@@ -1,6 +1,10 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
 using Jellyfin.Plugin.YouTubeAudio.Models;
 using Jellyfin.Plugin.YouTubeAudio.Services;
 using Jellyfin.Plugin.YouTubeAudio.Services.Catalog;
@@ -138,6 +142,67 @@ public class CatalogTests
         }
 
         Assert.InRange(client.CachedSearchCount, 1, AppleCatalogClient.MaxCachedSearches);
+    }
+
+    // MARK: Downloads
+
+    /// <summary>
+    /// A cover or catalog answer within the limit is read whole.
+    /// True: covers and catalog answers still arrive as before.
+    /// False: every cover and catalog lookup would fail.
+    /// </summary>
+    [Fact]
+    public async Task GetBytes_ReadsAnAnswerWithinTheLimit()
+    {
+        using var client = new HttpClient(new StubHandler(_ => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent([1, 2, 3]) })));
+
+        var body = await AppleCatalogClient.GetBytesAsync(client, new Uri("https://i.scdn.co/image/a"), CancellationToken.None);
+
+        Assert.Equal([1, 2, 3], body);
+    }
+
+    /// <summary>
+    /// A cover or catalog answer over the limit is refused as a failed request.
+    /// True: a runaway answer costs at most the limit in memory, and the song downloads without that cover.
+    /// False: one huge answer could fill the server's memory.
+    /// </summary>
+    [Fact]
+    public async Task GetBytes_RefusesAnAnswerOverTheLimit()
+    {
+        using var client = new HttpClient(new StubHandler(_ => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StreamContent(new MemoryStream(new byte[AppleCatalogClient.MaxResponseBytes + 1]))
+        })));
+
+        await Assert.ThrowsAsync<HttpRequestException>(() => AppleCatalogClient.GetBytesAsync(client, new Uri("https://i.ytimg.com/vi/abc/maxresdefault.jpg"), CancellationToken.None));
+    }
+
+    /// <summary>
+    /// A server that never answers fails the request at the client's timeout, as a failed request.
+    /// True: a stalled cover or lookup is skipped and the download carries on.
+    /// False: a stalled answer would fail the whole download, or hang it.
+    /// </summary>
+    [Fact]
+    public async Task GetBytes_ServerThatNeverAnswers_FailsAtTheTimeout()
+    {
+        using var client = new HttpClient(new StubHandler(async token =>
+        {
+            await Task.Delay(Timeout.Infinite, token);
+            return new HttpResponseMessage(HttpStatusCode.OK);
+        }))
+        {
+            Timeout = TimeSpan.FromMilliseconds(200)
+        };
+
+        await Assert.ThrowsAsync<HttpRequestException>(() => AppleCatalogClient.GetBytesAsync(client, new Uri("https://itunes.apple.com/search"), CancellationToken.None));
+    }
+
+    /// <summary>
+    /// Answers every request with the given function.
+    /// </summary>
+    private sealed class StubHandler(Func<CancellationToken, Task<HttpResponseMessage>> answer) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) => answer(cancellationToken);
     }
 
     // MARK: Images
