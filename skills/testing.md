@@ -46,7 +46,7 @@ The test project is one folder. Name each file after the area it covers.
 
 ## C# Tests
 
-Tests use xUnit with plain `Assert`, and `Xunit.SkippableFact` for the opt in tests. There is no mocking library.
+Tests use xUnit with plain `Assert`, `Xunit.SkippableFact` for the opt in tests, and `NSubstitute` for a Jellyfin interface a test does not exercise.
 
 ```csharp
 /// <summary>
