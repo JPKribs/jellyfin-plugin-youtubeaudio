@@ -34,6 +34,8 @@ Choose the format songs download as under **Download format**.
 * **Look up song details on Apple Music.** Each download is looked up in Apple's public music catalog (no account needed) to fill in its title, album, album artist, release year, track and disc numbers and genre. Only a confident match is used: the artist must match and the length must agree. Anything you entered when queueing the song is kept, and playlist imports keep their export's details.
 * **Embed cover art.** The album cover from Apple's catalog (as a 1200 × 1200 square) is added to each downloaded file, so Jellyfin shows it.
 
+A catalog lookup or a cover larger than 10 MB is skipped, and the song downloads without it.
+
 ## Cache directory
 
 By default, downloaded files are cached in the Jellyfin data directory. Override this if you need a specific staging location.
