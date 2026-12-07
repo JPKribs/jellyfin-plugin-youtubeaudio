@@ -164,6 +164,101 @@ public class PlaylistSyncTests
         }
     }
 
+    /// <summary>
+    /// Stopping the service waits for a sync that is still reading the library, then the sync ends.
+    /// True: the server disposes the playlists and the service only after the sync lets go of them.
+    /// False: a sync could write playlists while the server disposes them, and log an error at every shutdown.
+    /// </summary>
+    [Fact]
+    public async Task Stop_WhileSyncRuns_WaitsForTheSyncToEnd()
+    {
+        var root = Path.Combine(Path.GetTempPath(), $"yta-sync-{Guid.NewGuid():N}");
+        var paths = Substitute.For<IApplicationPaths>();
+        paths.DataPath.Returns(root);
+        using var reading = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var libraryManager = Substitute.For<ILibraryManager>();
+        libraryManager.GetItemList(Arg.Any<InternalItemsQuery>()).Returns(_ =>
+        {
+            reading.Set();
+            release.Wait();
+            return new List<BaseItem>();
+        });
+        var library = new LibraryService(libraryManager, Substitute.For<ILibraryMonitor>(), NullLogger<LibraryService>.Instance);
+        using var provider = new QueueDatabaseProvider(NullLoggerFactory.Instance, paths);
+        var target = provider.Database.GetOrCreatePlaylistTarget(Guid.NewGuid().ToString("N"), "Mix", null);
+        provider.Database.AddPlaylistEntries(target.Id, [Entry(0, "Lang Lang", "Für Elise")]);
+        using var service = new PlaylistSyncService(libraryManager, Substitute.For<IPlaylistManager>(), Substitute.For<IUserManager>(), library, provider, NullLogger<PlaylistSyncService>.Instance);
+
+        try
+        {
+            var sync = Task.Run(service.RunScheduledSyncAsync);
+            Assert.True(reading.Wait(TimeSpan.FromSeconds(10)));
+
+            var stop = service.StopAsync(CancellationToken.None);
+
+            Assert.False(stop.IsCompleted);
+            release.Set();
+            await stop.WaitAsync(TimeSpan.FromSeconds(10));
+            await sync.WaitAsync(TimeSpan.FromSeconds(10));
+        }
+        finally
+        {
+            release.Set();
+            provider.Dispose();
+            SqliteConnection.ClearAllPools();
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>
+    /// Stopping the service gives up waiting for a running sync when the server stops waiting.
+    /// True: a slow sync never holds the server's shutdown past its own limit.
+    /// False: a stuck library read would hang the server's shutdown.
+    /// </summary>
+    [Fact]
+    public async Task Stop_ServerStopsWaiting_ReturnsWhileSyncRuns()
+    {
+        var root = Path.Combine(Path.GetTempPath(), $"yta-sync-{Guid.NewGuid():N}");
+        var paths = Substitute.For<IApplicationPaths>();
+        paths.DataPath.Returns(root);
+        using var reading = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var libraryManager = Substitute.For<ILibraryManager>();
+        libraryManager.GetItemList(Arg.Any<InternalItemsQuery>()).Returns(_ =>
+        {
+            reading.Set();
+            release.Wait();
+            return new List<BaseItem>();
+        });
+        var library = new LibraryService(libraryManager, Substitute.For<ILibraryMonitor>(), NullLogger<LibraryService>.Instance);
+        using var provider = new QueueDatabaseProvider(NullLoggerFactory.Instance, paths);
+        var target = provider.Database.GetOrCreatePlaylistTarget(Guid.NewGuid().ToString("N"), "Mix", null);
+        provider.Database.AddPlaylistEntries(target.Id, [Entry(0, "Lang Lang", "Für Elise")]);
+        using var service = new PlaylistSyncService(libraryManager, Substitute.For<IPlaylistManager>(), Substitute.For<IUserManager>(), library, provider, NullLogger<PlaylistSyncService>.Instance);
+        var sync = Task.Run(service.RunScheduledSyncAsync);
+
+        try
+        {
+            Assert.True(reading.Wait(TimeSpan.FromSeconds(10)));
+            using var serverWait = new CancellationTokenSource();
+            var stop = service.StopAsync(serverWait.Token);
+
+            await serverWait.CancelAsync();
+
+            await stop.WaitAsync(TimeSpan.FromSeconds(10));
+            Assert.False(sync.IsCompleted);
+        }
+        finally
+        {
+            release.Set();
+            await sync.WaitAsync(TimeSpan.FromSeconds(10));
+            provider.Dispose();
+            SqliteConnection.ClearAllPools();
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     // MARK: Abandoned songs
 
     [Fact]

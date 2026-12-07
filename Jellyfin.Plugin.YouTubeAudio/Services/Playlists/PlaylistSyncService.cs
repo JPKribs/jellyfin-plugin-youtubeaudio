@@ -79,12 +79,27 @@ public sealed class PlaylistSyncService : IHostedService, IDisposable
         return Task.CompletedTask;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// Stops scheduling syncs, cancels the running one, and waits for it to let go of the
+    /// playlists, so the server never disposes what a sync still uses.
+    /// </summary>
+    /// <param name="cancellationToken">Ends the wait when the server stops waiting.</param>
+    /// <returns>A task that completes when no sync is running.</returns>
     public async Task StopAsync(CancellationToken cancellationToken)
     {
         _libraryManager.ItemAdded -= OnItemAdded;
         _timer.Change(Timeout.Infinite, Timeout.Infinite);
         await _stopping.CancelAsync().ConfigureAwait(false);
+
+        try
+        {
+            await _syncLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+            _syncLock.Release();
+        }
+        catch (OperationCanceledException)
+        {
+            // The server stopped waiting, and the sync ends at its next check.
+        }
     }
 
     /// <summary>
