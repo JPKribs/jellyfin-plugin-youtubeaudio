@@ -1,7 +1,7 @@
 ---
 name: "YouTube Audio"
 guid: "7323ea64-a200-4265-ab8f-e7ae27d06c38"
-version: "12.4.7.0"
+version: "12.4.7.1"
 targetAbi: "12.4.0.0"
 framework: "net10.0"
 overview: "Download YouTube audio into your music library."
@@ -15,14 +15,11 @@ artifacts:
 - "YoutubeDLSharp.dll"
 - "TagLibSharp.dll"
 changelog:
-  added:
-  - A Dashboard with a card for the queue, the downloaded files, the music library, and the approved users
-  changed:
-  - The pages are tools in a sidebar, Dashboard, Download, Import, Settings, and Troubleshooting, in place of tabs
-  - Reset queue and Reset cache are in Troubleshooting
-  - Every page takes Stolon's look, with an icon tile on each Settings section header
-  - A selected file in Import is outlined in the accent color
-  - Change link asks for the new link in a sidecar at the side of the page
+  fixed:
+  - A catalog lookup, a cover, or a YouTube thumbnail was read into memory at any size. Each is capped at 10 MB, and a larger one is skipped so the song downloads without it
+  - A server shutdown waited out a running cover crop and could race a playlist import that was adding songs. Both stop with the server, and the import carries on at the next start
+  - A run of downloads matched on Apple Music read the whole library once per song. It reads it once per run
   developer:
-  - Uses Siphonophore.Stolon 12.4.34 in place of JPKribs.Jellyfin.Base, restored from GitHub Packages through nuget.config
-  - The Build, Test, and CodeQL workflows run their own jobs, which pass the token the Stolon restore needs
+  - Uses Siphonophore.Stolon 12.4.34, whose StreamLimits.ReadCappedAsync caps every response body
+  - Raises github/codeql-action to v4.39.5 and xunit.runner.visualstudio to 4.0.2
+  - skills/code.md has the Inside Jellyfin rules, and skills/testing.md names NSubstitute for Jellyfin interfaces
