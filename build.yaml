@@ -1,7 +1,7 @@
 ---
 name: "YouTube Audio"
 guid: "7323ea64-a200-4265-ab8f-e7ae27d06c38"
-version: "12.4.7.1"
+version: "12.4.7.2"
 targetAbi: "12.4.0.0"
 framework: "net10.0"
 overview: "Download YouTube audio into your music library."
@@ -15,11 +15,5 @@ artifacts:
 - "YoutubeDLSharp.dll"
 - "TagLibSharp.dll"
 changelog:
-  fixed:
-  - A catalog lookup, a cover, or a YouTube thumbnail was read into memory at any size. Each is capped at 10 MB, and a larger one is skipped so the song downloads without it
-  - A server shutdown waited out a running cover crop and could race a playlist import that was adding songs. Both stop with the server, and the import carries on at the next start
-  - A run of downloads matched on Apple Music read the whole library once per song. It reads it once per run
   developer:
-  - Uses Siphonophore.Stolon 12.4.34, whose StreamLimits.ReadCappedAsync caps every response body
-  - Raises github/codeql-action to v4.39.5 and xunit.runner.visualstudio to 4.0.2
-  - skills/code.md has the Inside Jellyfin rules, and skills/testing.md names NSubstitute for Jellyfin interfaces
+  - Uses Siphonophore.Stolon 12.4.37
