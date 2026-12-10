@@ -1,7 +1,7 @@
 ---
 name: "YouTube Audio"
 guid: "7323ea64-a200-4265-ab8f-e7ae27d06c38"
-version: "12.4.7.2"
+version: "12.4.7.3"
 targetAbi: "12.4.0.0"
 framework: "net10.0"
 overview: "Download YouTube audio into your music library."
@@ -15,5 +15,9 @@ artifacts:
 - "YoutubeDLSharp.dll"
 - "TagLibSharp.dll"
 changelog:
+  fixed:
+  - Choosing a picture with Set cover, Replace, or Select image in Import did nothing in Chromium based browsers. The chosen picture opens in the picker
+  - Clicking Playlist export in Download to choose a file did nothing in Chromium based browsers. The chosen file is ready to queue
   developer:
-  - Uses Siphonophore.Stolon 12.4.37
+  - Uses Siphonophore.Stolon 12.4.38
+  - Raises Microsoft.NET.Test.Sdk to 18.13.0 and the CodeQL actions to 4.39.6
