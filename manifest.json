@@ -9,6 +9,14 @@
     "category": "Music",
     "versions": [
       {
+        "version": "12.4.7.3",
+        "changelog": "\n## Fixed\n- Choosing a picture with Set cover, Replace, or Select image in Import did nothing in Chromium based browsers. The chosen picture opens in the picker\n- Clicking Playlist export in Download to choose a file did nothing in Chromium based browsers. The chosen file is ready to queue\n\n## Developer\n- Uses Siphonophore.Stolon 12.4.38\n- Raises Microsoft.NET.Test.Sdk to 18.13.0 and the CodeQL actions to 4.39.6",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/JPKribs/jellyfin-plugin-youtubeaudio/releases/download/v12.4.7.3/jellyfin-plugin-youtubeaudio-12.4.7.3.zip",
+        "checksum": "0ed9ff9ef36b5e879daf6127d8d58ef3",
+        "timestamp": "2026-12-10T03:19:33Z"
+      },
+      {
         "version": "12.4.7.2",
         "changelog": "\n## Developer\n- Uses Siphonophore.Stolon 12.4.37",
         "targetAbi": "12.4.0.0",
