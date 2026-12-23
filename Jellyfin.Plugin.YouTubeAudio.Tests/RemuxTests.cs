@@ -99,6 +99,21 @@ public sealed class RemuxTests : IDisposable
         Assert.False(File.Exists(file + ".remux.m4a"));
     }
 
+    /// <summary>
+    /// A missing ffmpeg is a failed remux, not an error that ends the download.
+    /// True: the original stays as it was.
+    /// False: a server without ffmpeg would fail every download.
+    /// </summary>
+    [Fact]
+    public async Task MissingFfmpeg_KeepsTheOriginal()
+    {
+        var file = Audio("song.m4a", "original");
+
+        Assert.False(await DownloadService.RemuxAsync(Path.Combine(_dir, "no-ffmpeg"), file, TimeSpan.FromSeconds(20), NullLogger.Instance, CancellationToken.None));
+
+        Assert.Equal("original", await File.ReadAllTextAsync(file));
+    }
+
     [SkippableFact]
     public async Task RealFfmpeg_RemuxesAnOpusFile()
     {

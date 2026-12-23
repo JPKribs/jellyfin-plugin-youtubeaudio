@@ -1100,7 +1100,7 @@ public sealed partial class DownloadService : IDisposable
 
             return await CropToSquareJpegAsync(thumbnail, cancellationToken).ConfigureAwait(false);
         }
-        catch (Exception ex) when (ex is IOException or InvalidOperationException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
+        catch (Exception ex) when (ex is IOException or InvalidOperationException || ex.IsUnreachable(cancellationToken))
         {
             _logger.LogWarning(ex, "Could not make a cover from the YouTube thumbnail of {Id}", videoId);
             return null;
@@ -1197,7 +1197,7 @@ public sealed partial class DownloadService : IDisposable
             var data = await AppleCatalogClient.GetBytesAsync(_httpClient, uri, cancellationToken).ConfigureAwait(false);
             return ImageInfo.Read(data) is { } image && image.Width == image.Height ? data : null;
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
+        catch (Exception ex) when (ex.IsUnreachable(cancellationToken))
         {
             _logger.LogWarning(ex, "Could not download the cover {Url}", FormatUtilities.SanitizeForLog(url));
             return null;
@@ -3109,59 +3109,29 @@ public sealed partial class DownloadService : IDisposable
         var tempPath = filePath + ".remux" + Path.GetExtension(filePath);
         try
         {
-            using var process = new Process
+            var start = new ProcessStartInfo(ffmpegPath, ["-nostdin", "-nostats", "-loglevel", "error", "-y", "-i", filePath, "-c", "copy", tempPath]);
+            var run = await ProcessRunner.RunAsync(start, new ProcessRunOptions { Timeout = timeout, SeparateError = true }, cancellationToken).ConfigureAwait(false);
+            if (run.StartError != null)
             {
-                StartInfo = new ProcessStartInfo
-                {
-                    FileName = ffmpegPath,
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = true,
-                    UseShellExecute = false,
-                    CreateNoWindow = true
-                }
-            };
-
-            foreach (var arg in new[] { "-nostdin", "-nostats", "-loglevel", "error", "-y", "-i", filePath, "-c", "copy", tempPath })
-            {
-                process.StartInfo.ArgumentList.Add(arg);
+                logger.LogWarning("ffmpeg could not be started to remux {File}: {Error}", Path.GetFileName(filePath), run.StartError);
+                return false;
             }
 
-            process.Start();
-            var stdOutTask = process.StandardOutput.ReadToEndAsync(CancellationToken.None);
-            var stdErrTask = process.StandardError.ReadToEndAsync(CancellationToken.None);
-
-            using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeoutCts.CancelAfter(timeout);
-            try
+            if (run.TimedOut)
             {
-                await process.WaitForExitAsync(timeoutCts.Token).ConfigureAwait(false);
-            }
-            catch (OperationCanceledException)
-            {
-                try
-                {
-                    process.Kill(entireProcessTree: true);
-                }
-                catch (InvalidOperationException)
-                {
-                    // process already exited
-                }
-
-                cancellationToken.ThrowIfCancellationRequested();
                 logger.LogWarning("ffmpeg remux timed out for {File}, killed the process", Path.GetFileName(filePath));
                 return false;
             }
 
-            await stdOutTask.ConfigureAwait(false);
-            var errors = (await stdErrTask.ConfigureAwait(false)).Trim();
-            if (process.ExitCode == 0 && File.Exists(tempPath))
+            if (run.Ok && File.Exists(tempPath))
             {
                 File.Move(tempPath, filePath, overwrite: true);
                 logger.LogDebug("Remuxed audio container: {File}", Path.GetFileName(filePath));
                 return true;
             }
 
-            logger.LogWarning("ffmpeg remux of {File} failed with exit code {Code}: {Errors}", Path.GetFileName(filePath), process.ExitCode, FormatUtilities.SanitizeForLog(errors.Length > 500 ? errors[..500] : errors));
+            var errors = run.Error.Trim();
+            logger.LogWarning("ffmpeg remux of {File} failed with exit code {Code}: {Errors}", Path.GetFileName(filePath), run.ExitCode, FormatUtilities.SanitizeForLog(errors.Length > 500 ? errors[..500] : errors));
             return false;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Net.Http;
@@ -14,7 +13,7 @@ namespace Jellyfin.Plugin.YouTubeAudio.Services.Catalog;
 /// <summary>
 /// Looks songs and artists up in Apple's public music catalog (the iTunes Search API, which
 /// needs no account or key). Requests are spaced out to stay inside Apple's rate limit, and
-/// answers are cached, up to <see cref="MaxCachedSearches"/> of them. Failures are logged and
+/// answers are cached for a day, up to <see cref="MaxCachedSearches"/> of them. Failures are logged and
 /// treated as "no match", so a lookup never stops a download.
 /// </summary>
 public sealed class AppleCatalogClient : IDisposable
@@ -30,11 +29,13 @@ public sealed class AppleCatalogClient : IDisposable
     // Apple allows roughly 20 searches a minute.
     private static readonly TimeSpan _minInterval = TimeSpan.FromSeconds(3);
 
+    private static readonly TimeSpan _cacheLifetime = TimeSpan.FromDays(1);
+
     private static readonly HttpClient _httpClient = new() { Timeout = TimeSpan.FromSeconds(20) };
 
     private readonly ILogger<AppleCatalogClient> _logger;
     private readonly SemaphoreSlim _gate = new(1, 1);
-    private readonly ConcurrentDictionary<string, string?> _cache = new(StringComparer.Ordinal);
+    private readonly ExpiringMap<string, string> _cache = new(MaxCachedSearches, _cacheLifetime, comparer: StringComparer.Ordinal);
     private DateTime _lastRequestUtc = DateTime.MinValue;
 
     /// <summary>
@@ -85,7 +86,7 @@ public sealed class AppleCatalogClient : IDisposable
         {
             return await GetBytesAsync(_httpClient, uri, cancellationToken).ConfigureAwait(false);
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
+        catch (Exception ex) when (ex.IsUnreachable(cancellationToken))
         {
             _logger.LogWarning(ex, "Could not download cover art");
             return null;
@@ -130,18 +131,9 @@ public sealed class AppleCatalogClient : IDisposable
     internal int CachedSearchCount => _cache.Count;
 
     /// <summary>
-    /// Caches a search answer. Repeat lookups happen within one batch of downloads, so a full
-    /// cache is simply emptied.
+    /// Caches a search answer. A full cache drops its oldest answer.
     /// </summary>
-    internal void Remember(string url, string json)
-    {
-        if (_cache.Count >= MaxCachedSearches)
-        {
-            _cache.Clear();
-        }
-
-        _cache[url] = json;
-    }
+    internal void Remember(string url, string json) => _cache.Set(url, json);
 
     /// <summary>
     /// Builds the search address for a term, which is also its key in the cache.
@@ -168,7 +160,7 @@ public sealed class AppleCatalogClient : IDisposable
     private async Task<string?> SearchAsync(string term, string entity, int limit, CancellationToken cancellationToken)
     {
         var url = await BuildSearchUrlAsync(term, entity, limit, cancellationToken).ConfigureAwait(false);
-        if (_cache.TryGetValue(url, out var cached))
+        if (_cache.TryGet(url, out var cached))
         {
             return cached;
         }
@@ -176,7 +168,7 @@ public sealed class AppleCatalogClient : IDisposable
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            if (_cache.TryGetValue(url, out cached))
+            if (_cache.TryGet(url, out cached))
             {
                 return cached;
             }
@@ -193,7 +185,7 @@ public sealed class AppleCatalogClient : IDisposable
                 json = Encoding.UTF8.GetString(await GetBytesAsync(_httpClient, new Uri(url), cancellationToken).ConfigureAwait(false));
                 Remember(url, json);
             }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
+            catch (Exception ex) when (ex.IsUnreachable(cancellationToken))
             {
                 // Not cached: a later lookup may succeed.
                 _logger.LogWarning(ex, "Apple catalog lookup failed for {Term}", FormatUtilities.SanitizeForLog(term));

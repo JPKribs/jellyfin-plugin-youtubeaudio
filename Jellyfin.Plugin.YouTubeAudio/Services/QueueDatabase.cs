@@ -669,6 +669,12 @@ public sealed class QueueDatabase : IDisposable
                 _logger.LogWarning("Queue database at {DbPath} cannot be used by this version ({Action}), starting a new one", _dbPath, action);
                 CloseConnection();
                 DatabaseSchema.SetAside(_dbPath, action == SchemaAction.TooNew ? "newer" : "failed", 3, _logger);
+                if (File.Exists(_dbPath))
+                {
+                    // Opening it again would stamp this version onto tables it does not know.
+                    throw new IOException("The queue database could not be moved aside.");
+                }
+
                 OpenFreshDatabase();
             }
 

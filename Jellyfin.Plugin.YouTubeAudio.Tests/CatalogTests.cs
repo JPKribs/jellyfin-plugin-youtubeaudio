@@ -1,4 +1,5 @@
 using System;
+using System.Net.Sockets;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -10,6 +11,7 @@ using Jellyfin.Plugin.YouTubeAudio.Services;
 using Jellyfin.Plugin.YouTubeAudio.Services.Catalog;
 using Jellyfin.Plugin.YouTubeAudio.Services.Playlists;
 using Microsoft.Extensions.Logging.Abstractions;
+using Siphonophore.Stolon;
 using Xunit;
 
 namespace Jellyfin.Plugin.YouTubeAudio.Tests;
@@ -129,6 +131,35 @@ public class CatalogTests
             "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/a/cover.jpg/1200x1200cc.jpg",
             CatalogMatcher.GetArtworkUrl("https://is1-ssl.mzstatic.com/image/thumb/Music/v4/a/cover.jpg/100x100bb.jpg", 1200));
 
+    // MARK: Dropped connections
+
+    /// <summary>
+    /// A connection that drops halfway through an answer counts as the server's failure.
+    /// True: the lookup is logged and treated as no match.
+    /// False: the error would end the tagging, and the song would lose every other detail found for it.
+    /// </summary>
+    [Fact]
+    public async Task GetBytes_ConnectionDropsHalfway_CountsAsUnreachable()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var server = Task.Run(async () =>
+        {
+            using var socket = await listener.AcceptTcpClientAsync();
+            var stream = socket.GetStream();
+            _ = await stream.ReadAsync(new byte[4096]);
+            await stream.WriteAsync("HTTP/1.1 200 OK\r\nContent-Length: 1000\r\n\r\npartial"u8.ToArray());
+        });
+        using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+        var address = new Uri($"http://127.0.0.1:{((IPEndPoint)listener.LocalEndpoint).Port}/");
+
+        var error = await Assert.ThrowsAnyAsync<Exception>(() => AppleCatalogClient.GetBytesAsync(client, address, CancellationToken.None));
+
+        await server;
+        Assert.IsNotType<HttpRequestException>(error);
+        Assert.True(error.IsUnreachable(CancellationToken.None), error.ToString());
+    }
+
     // MARK: Cache
 
     [Fact]
@@ -141,7 +172,7 @@ public class CatalogTests
             client.Remember($"https://itunes.apple.com/search?term={i}", "{}");
         }
 
-        Assert.InRange(client.CachedSearchCount, 1, AppleCatalogClient.MaxCachedSearches);
+        Assert.Equal(AppleCatalogClient.MaxCachedSearches, client.CachedSearchCount);
     }
 
     // MARK: Downloads
