@@ -1,7 +1,7 @@
 ---
 name: "YouTube Audio"
 guid: "7323ea64-a200-4265-ab8f-e7ae27d06c38"
-version: "12.4.7.3"
+version: "12.4.8.0"
 targetAbi: "12.4.0.0"
 framework: "net10.0"
 overview: "Download YouTube audio into your music library."
@@ -15,9 +15,10 @@ artifacts:
 - "YoutubeDLSharp.dll"
 - "TagLibSharp.dll"
 changelog:
+  changed:
+  - Apple Music answers are remembered for a day, and a full memory drops only its oldest answer instead of all of them
   fixed:
-  - Choosing a picture with Set cover, Replace, or Select image in Import did nothing in Chromium based browsers. The chosen picture opens in the picker
-  - Clicking Playlist export in Download to choose a file did nothing in Chromium based browsers. The chosen file is ready to queue
+  - A connection to Apple or a cover server that dropped partway left a song with none of the details found for it. Only that lookup is skipped, and the rest are saved
   developer:
-  - Uses Siphonophore.Stolon 12.4.38
-  - Raises Microsoft.NET.Test.Sdk to 18.13.0 and the CodeQL actions to 4.39.6
+  - Uses Siphonophore.Stolon 12.4.39. ProcessRunner replaces the local code that ran the ffmpeg remux, ExpiringMap replaces the Apple Music cache, and CancellationChecks tells a timeout from a cancellation
+  - Raises mkdocs-material to 9.8.3 and the CodeQL actions to 4.39.7
