@@ -1,7 +1,7 @@
 ---
 name: "YouTube"
 guid: "7323ea64-a200-4265-ab8f-e7ae27d06c38"
-version: "12.4.8.0"
+version: "12.4.9.0"
 targetAbi: "12.4.0.0"
 framework: "net10.0"
 overview: "Download YouTube audio and video into your libraries."
@@ -15,10 +15,21 @@ artifacts:
 - "YoutubeDLSharp.dll"
 - "TagLibSharp.dll"
 changelog:
+  added:
+  - Video downloads, which save YouTube videos and playlists to a home video library as MP4, MKV, or WebM. Turn on Enable video in Settings to use them
+  - Video folders, one per video, holding the video, an NFO file with its details, a 16:9 poster, and any subtitles
+  - Watch, which checks YouTube playlists on a schedule and downloads what was added to them as audio or video
+  - Import automatically, for songs and for videos, with a separate setting for what approved users download
+  - A user page at /youtube that installs on a phone or computer as an app
+  - Approved users for video, apart from the ones for audio
+  - Update yt-dlp, a scheduled task that runs only when it is given a schedule
   changed:
-  - Apple Music answers are remembered for a day, and a full memory drops only its oldest answer instead of all of them
-  fixed:
-  - A connection to Apple or a cover server that dropped partway left a song with none of the details found for it. Only that lookup is skipped, and the rest are saved
+  - The plugin is named YouTube and has a new logo
+  - Download and Queue are separate tools
+  - Settings has three groups, Audio, Video, and System, that open and close. Audio and Video each have a switch, and their settings show only while it is on
+  - A video whose name is already taken is left out of the queue, unless Replace duplicate videos is on
+  - The old user page address leads to /youtube
   developer:
-  - Uses Siphonophore.Stolon 12.4.39. ProcessRunner replaces the local code that ran the ffmpeg remux, ExpiringMap replaces the Apple Music cache, and CancellationChecks tells a timeout from a cancellation
-  - Raises mkdocs-material to 9.8.3 and the CodeQL actions to 4.39.7
+  - The queue database is schema 7. Older releases can still open it
+  - Adds the routes under YouTubeAudio/Videos and YouTubeAudio/Watches, and YouTube/Download/Access
+  - Submitting a download takes a Kind of Audio or Video, and answers with how many duplicates were left out
