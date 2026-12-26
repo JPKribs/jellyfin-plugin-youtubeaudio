@@ -21,7 +21,7 @@
 
 <div id="queue" class="stolon-hidden">
     <h1 data-str="HeaderDownloadQueue">Download queue</h1>
-    <p data-str="QueueIntro">Songs waiting to be added to the music library, and where each one stands.</p>
+    <p data-str="QueueIntro">Songs and videos waiting to be added to the libraries, and where each one stands.</p>
     <div id="filter" class="stolon-pill-group" role="group" aria-label="Status" data-str-label="LabelStatus"></div>
     <div id="list"></div>
     <p id="updated" class="stolon-note"></p>
@@ -158,7 +158,7 @@
                 return {
                     id: [i.CreatedAt, i.Source, i.Artist, i.Title, n].join('|'),
                     title: i.Title || t.tr('LabelTitleUnknown'),
-                    secondary: [i.Artist, i.Album, i.Source].filter(Boolean).join(' \u00b7 '),
+                    secondary: [t.tr(i.Kind === 'Video' ? 'Video' : 'Audio'), i.Artist, i.Album, i.Source].filter(Boolean).join(' \u00b7 '),
                     aside: badgeNode(i)
                 };
             }));

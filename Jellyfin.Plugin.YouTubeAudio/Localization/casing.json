@@ -15,5 +15,15 @@
   "JPEG",
   "PNG",
   "WebP",
-  "MB"
+  "MB",
+  "MP4",
+  "MKV",
+  "WebM",
+  "H.264",
+  "VP9",
+  "AV1",
+  "AAC",
+  "NFO",
+  "SponsorBlock",
+  "ID"
 ]

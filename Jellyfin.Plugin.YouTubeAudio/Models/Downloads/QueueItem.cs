@@ -14,6 +14,12 @@ public class QueueItem
     /// </summary>
     public string Url { get; set; } = string.Empty;
 
+    /// <summary>Gets or sets what the item downloads.</summary>
+    public MediaKind Kind { get; set; } = MediaKind.Audio;
+
+    /// <summary>Gets or sets the video's options and details, or null for audio.</summary>
+    public VideoInfo? Video { get; set; }
+
     /// <summary>Gets or sets the playlist source ID (e.g. "applemusic") for imported tracks, otherwise null.</summary>
     public string? Source { get; set; }
 

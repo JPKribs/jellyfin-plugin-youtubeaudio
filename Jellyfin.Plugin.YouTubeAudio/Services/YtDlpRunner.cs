@@ -38,9 +38,10 @@ internal static class YtDlpRunner
     /// <param name="arguments">The command line, as YoutubeDLSharp renders it.</param>
     /// <param name="logger">The logger.</param>
     /// <param name="cancellationToken">Stops the download.</param>
+    /// <param name="onOutput">Gets each line yt-dlp writes to stdout, or null to ignore them.</param>
     /// <returns>Whether yt-dlp succeeded, and its error output.</returns>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
-    internal static async Task<YtDlpRunResult> RunAsync(string executable, string arguments, ILogger logger, CancellationToken cancellationToken)
+    internal static async Task<YtDlpRunResult> RunAsync(string executable, string arguments, ILogger logger, CancellationToken cancellationToken, Action<string>? onOutput = null)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -70,7 +71,13 @@ internal static class YtDlpRunner
                 }
             }
         };
-        process.OutputDataReceived += (_, _) => { };
+        process.OutputDataReceived += (_, e) =>
+        {
+            if (e.Data != null)
+            {
+                onOutput?.Invoke(e.Data);
+            }
+        };
 
         process.Start();
         process.BeginOutputReadLine();

@@ -7,6 +7,7 @@ using Jellyfin.Plugin.YouTubeAudio.Configuration;
 using Jellyfin.Plugin.YouTubeAudio.Models;
 using Jellyfin.Plugin.YouTubeAudio.Services;
 using Jellyfin.Plugin.YouTubeAudio.Services.Catalog;
+using Jellyfin.Plugin.YouTubeAudio.Services.Videos;
 using MediaBrowser.Common.Configuration;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Library;
@@ -37,6 +38,8 @@ internal sealed class ServiceFixture : IDisposable
         Root = Path.Combine(Path.GetTempPath(), $"yta-svc-{Guid.NewGuid():N}");
         Library = Path.Combine(Root, "music");
         Directory.CreateDirectory(Library);
+        VideoLibrary = Path.Combine(Root, "videos");
+        Directory.CreateDirectory(VideoLibrary);
 
         var paths = Substitute.For<IApplicationPaths>();
         paths.DataPath.Returns(Path.Combine(Root, "data"));
@@ -44,7 +47,9 @@ internal sealed class ServiceFixture : IDisposable
         Plugin = new Plugin(paths, Substitute.For<IXmlSerializer>(), NullLogger<Plugin>.Instance);
         var config = new PluginConfiguration
         {
+            VideoEnabled = true,
             MusicLibraryPath = Library,
+            VideoLibraryPath = VideoLibrary,
             LookUpCatalogMetadata = false,
             EmbedCoverArt = false
         };
@@ -59,11 +64,14 @@ internal sealed class ServiceFixture : IDisposable
         Encoder.EncoderPath.Returns(string.Empty);
         Catalog = new AppleCatalogClient(NullLogger<AppleCatalogClient>.Instance);
         Service = new DownloadService(NullLogger<DownloadService>.Instance, Provider, Encoder, Catalog, library);
+        Videos = new VideoImportService(Service, Provider, NullLogger<VideoImportService>.Instance);
     }
 
     public string Root { get; }
 
     public string Library { get; }
+
+    public string VideoLibrary { get; }
 
     public Plugin Plugin { get; }
 
@@ -76,6 +84,8 @@ internal sealed class ServiceFixture : IDisposable
     public AppleCatalogClient Catalog { get; }
 
     public DownloadService Service { get; }
+
+    public VideoImportService Videos { get; }
 
     public QueueDatabase Db => Provider.Database;
 
@@ -103,6 +113,31 @@ internal sealed class ServiceFixture : IDisposable
         return item;
     }
 
+    /// <summary>
+    /// Puts a stand-in video, poster and subtitle in the cache as a downloaded queue item and returns the item.
+    /// </summary>
+    public QueueItem AddVideo(string title, string videoId, string? channel = "Piano Channel", string? playlist = null, string content = "video", string extension = ".mp4")
+    {
+        var stem = Guid.NewGuid().ToString("N");
+        var item = new QueueItem
+        {
+            Id = Guid.NewGuid().ToString("N"),
+            Kind = MediaKind.Video,
+            Url = "https://www.youtube.com/watch?v=" + videoId,
+            Title = title,
+            FileName = stem + extension,
+            Status = QueueStatus.Downloaded,
+            CreatedAt = "2026-10-19T00:00:00Z",
+            UpdatedAt = "2026-10-19T00:00:00Z",
+            Video = new VideoInfo { VideoId = videoId, Channel = channel, Playlist = playlist, Date = "2026-05-17", Description = "A concert & more" }
+        };
+        File.WriteAllText(Path.Combine(CacheDir, item.FileName), content);
+        File.WriteAllText(Path.Combine(CacheDir, stem + DownloadService.PosterExtension), "poster");
+        File.WriteAllText(Path.Combine(CacheDir, stem + ".en.srt"), "subtitle");
+        Db.AddItem(item);
+        return item;
+    }
+
     /// <summary>Writes a tagged copy of the test Opus file.</summary>
     public static void WriteSong(string path, string title, string artist, string album, uint track, uint year = 2019)
     {
@@ -126,14 +161,19 @@ internal sealed class ServiceFixture : IDisposable
         return (file.Tag.Title, file.Tag.Track);
     }
 
-    public List<string> LibraryFiles()
-        => Directory.EnumerateFiles(Library, "*", SearchOption.AllDirectories)
-            .Select(f => Path.GetRelativePath(Library, f).Replace('\\', '/'))
+    public List<string> LibraryFiles() => FilesIn(Library);
+
+    public List<string> VideoFiles() => FilesIn(VideoLibrary);
+
+    private static List<string> FilesIn(string folder)
+        => Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
+            .Select(f => Path.GetRelativePath(folder, f).Replace('\\', '/'))
             .Order(StringComparer.Ordinal)
             .ToList();
 
     public void Dispose()
     {
+        Videos.Dispose();
         Service.Dispose();
         Provider.Dispose();
         Catalog.Dispose();

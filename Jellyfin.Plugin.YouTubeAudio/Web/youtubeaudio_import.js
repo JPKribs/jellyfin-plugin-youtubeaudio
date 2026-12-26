@@ -1,7 +1,17 @@
 // youtubeaudio_import.js
-// Drives the Import tool, where downloaded songs are tagged, given covers, and imported into the library.
+// Drives the Import tool. Downloaded songs are tagged, given covers, and imported here, and downloaded videos are handed to youtubeaudio_import_videos.js.
 
-import { countText, createPage, createAudioPlayer, createFilteredList, createImagePicker, confirmDialog } from './configurationpage?name=youtubeaudio_shared.js';
+import {
+    countText,
+    createPage,
+    createAudioPlayer,
+    createFilteredList,
+    createImagePicker,
+    createKindSwitch,
+    deleteDownloads,
+    importResultMessage
+} from './configurationpage?name=youtubeaudio_shared.js';
+import { createVideoImport } from './configurationpage?name=youtubeaudio_import_videos.js';
 
 // normalizeGenre
 // Puts one space after every ";" in a genre list. The server splits on ";" either way.
@@ -13,30 +23,6 @@ import { countText, createPage, createAudioPlayer, createFilteredList, createIma
 // [string]: The tidied text.
 function normalizeGenre(value) {
     return (value || '').replace(/\s*;\s*/g, '; ').replace(/;\s*$/, '').trim();
-}
-
-// importResultMessage
-// Says what an import did.
-//
-// Inputs
-// t [object]: The translations handle.
-// result [object]: The server's ImportResult.
-//
-// Output
-// [string]: The status message.
-function importResultMessage(t, result) {
-    result = result || {};
-    var imported = result.ImportedIds ? result.ImportedIds.length : 0;
-    var replaced = result.ReplacedIds ? result.ReplacedIds.length : 0;
-    var skipped = result.SkippedIds ? result.SkippedIds.length : 0;
-    var errors = result.Errors ? result.Errors.length : 0;
-    var parts = [];
-    if (imported - replaced > 0) parts.push(countText(t, imported - replaced, 'MessageImportedOne', 'MessageImportedMany'));
-    if (replaced > 0) parts.push(countText(t, replaced, 'MessageReplacedOne', 'MessageReplacedMany'));
-    if (skipped > 0) parts.push(countText(t, skipped, 'MessageSkippedDuplicatesOne', 'MessageSkippedDuplicatesMany'));
-    if (result.RemovedFiles > 0) parts.push(countText(t, result.RemovedFiles, 'MessageSinglesReplacedOne', 'MessageSinglesReplacedMany'));
-    if (errors > 0) parts.push(countText(t, errors, 'ErrorImportFilesOne', 'ErrorImportFilesMany'));
-    return parts.length ? parts.join(' ') : t.tr('MessageNoFilesImported');
 }
 
 export default function (view) {
@@ -53,6 +39,10 @@ export default function (view) {
     var _bulkCover = null;
     var _coverSettings = null;
     var _rowParts = {};
+    var _kind = null;
+    var _kindChosen = false;
+    var _videos = null;
+    var _videoCount = null;
 
     // loadDownloads
     // Reads the downloaded files and hands them to the list.
@@ -161,6 +151,7 @@ export default function (view) {
         Object.keys(_rowParts).forEach(function (id) { if (ids.indexOf(id) === -1) destroyRowParts(id); });
         if (_list) _list.setItems(_downloads);
         updateBulkButtons();
+        if (_kindChosen) showCounts();
     }
 
     // fileUrl
@@ -681,41 +672,59 @@ export default function (view) {
     }
 
     // deleteSelected
-    // Deletes the selected downloaded files, after a confirm.
+    // Deletes the selected downloaded songs, after a confirm.
     //
     // Inputs
     // items [object[]]: The selected files.
     function deleteSelected(items) {
-        var ids = items.map(function (d) { return d.Id; });
-        if (!ids.length) return;
-        confirmDialog(countText(t, ids.length, 'ConfirmDeleteFilesOne', 'ConfirmDeleteFilesMany'), {
-            title: t.tr('HeaderDeleteFiles'),
-            confirmText: t.tr('Delete'),
-            destructive: true
-        }).then(function (ok) {
-            if (!ok) return;
-            Shared.setStatus('importStatus', t.tr('MessageDeleting'), false, { timeout: 0 });
-            Shared.apiRequest('Downloads/BatchDelete', 'POST', { Ids: ids })
-                .then(function (result) {
-                    var deleted = (result && result.Deleted) || 0;
-                    var errors = (result && result.Errors) || 0;
-                    var msg = countText(t, deleted, 'MessageDeletedFilesOne', 'MessageDeletedFilesMany');
-                    if (errors > 0) msg += ' ' + countText(t, errors, 'ErrorDeleteFilesOne', 'ErrorDeleteFilesMany');
-                    Shared.setStatus('importStatus', msg, errors > 0);
-                    _list.clearSelection();
-                })
-                .catch(function (err) {
-                    return Shared.errorText(err, t.tr('ErrorDeleteFiles')).then(function (text) { Shared.setStatus('importStatus', text, true); });
-                })
-                .then(loadDownloads);
+        deleteDownloads(Shared, items.map(function (d) { return d.Id; }), 'importStatus').then(function (deleted) {
+            if (!deleted) return;
+            _list.clearSelection();
+            loadDownloads();
         });
+    }
+
+    // showKind
+    // Shows the songs or the videos, and stops whatever plays in the other.
+    //
+    // Inputs
+    // kind [string]: Audio or Video.
+    function showKind(kind) {
+        Shared.getEl('audioImport').hidden = kind !== 'Audio';
+        Shared.getEl('videoImport').hidden = kind !== 'Video';
+        if (kind !== 'Audio') pausePlayers();
+    }
+
+    // showCounts
+    // Puts how many songs and videos wait on the pills, and opens the videos the first time when only they wait.
+    function showCounts() {
+        if (!_kind || _videoCount === null) return;
+        _kind.setCounts(_downloads.length, _videoCount);
+        // With one kind off and nothing of it waiting, there is nothing to choose.
+        Shared.getEl('importKind').hidden = !!_coverSettings && ((_coverSettings.VideoEnabled !== true && !_videoCount) || (_coverSettings.AudioEnabled === false && !_downloads.length));
+        if (_kindChosen) return;
+        _kindChosen = true;
+        if (!_downloads.length && _videoCount) {
+            _kind.set('Video');
+            showKind('Video');
+        }
+    }
+
+    // pausePlayers
+    // Pauses every song preview.
+    function pausePlayers() {
+        Object.keys(_rowParts).forEach(function (id) { _rowParts[id][0].pause(); });
     }
 
     // loadPage
     // Reloads the files and the cover settings each time the page shows.
     function loadPage() {
-        loadDownloads();
-        Shared.getConfig().then(function (config) { _coverSettings = config; }).catch(function () { return null; });
+        // Both are counted before the page picks which to show first.
+        Promise.all([loadDownloads(), _videos.load()]).then(showCounts);
+        Shared.getConfig().then(function (config) {
+            _coverSettings = config;
+            showCounts();
+        }).catch(function () { return null; });
     }
 
     // bindEvents
@@ -724,6 +733,17 @@ export default function (view) {
         t = Shared.t;
         if (!_artistSearch) _artistSearch = Shared.createDebouncedSearch('Artists', 300);
         buildList();
+        _videos = createVideoImport(Shared, Shared.getEl('videoImport'), function (count) {
+            _videoCount = count;
+            showCounts();
+        });
+        _kind = createKindSwitch(t, {
+            onChange: function (kind) {
+                _kindChosen = true;
+                showKind(kind);
+            }
+        });
+        Shared.getEl('importKind').appendChild(_kind.element);
 
         var bulkArtistCell = Shared.getEl('bulkArtistCell');
         if (bulkArtistCell && !_bulkArtistCombo) {
@@ -756,9 +776,7 @@ export default function (view) {
     var page = createPage(view, {
         bind: bindEvents,
         load: loadPage,
-        onHide: function () {
-            Object.keys(_rowParts).forEach(function (id) { _rowParts[id][0].pause(); });
-        }
+        onHide: pausePlayers
     });
     Shared = page.shared;
 }

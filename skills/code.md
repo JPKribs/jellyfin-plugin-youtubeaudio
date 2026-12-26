@@ -56,11 +56,11 @@ How to write, comment, and test code in this plugin. It covers C#, JavaScript, H
 | Charts | `createPieChart`, `createUsageMeter`, `createBarChart` |
 | Dialogs and sidecars | `confirmDialog` and `openDialog` for a confirmation, `promptSidecar`, `openSidecar`, `openEditorSidecar`, and `bindSidecar` for inputs and editors |
 | Files the user chooses | `createFilePicker` |
-| Public pages | `PublicPage` and `StatusPage`, with the `stolon-status-card` template |
+| Public pages | `HostedPage` and `WebClientApp` for the user page, `PublicPage` and `StatusPage` for the public queue |
 
 ### Move Code Into Stolon
 
-Code belongs in Stolon when another plugin could use it unchanged. A helper with no YouTube Audio types in its signature is a candidate.
+Code belongs in Stolon when another plugin could use it unchanged. A helper with no types of this plugin in its signature is a candidate.
 
 1. Add it to `../Siphonophore/stolon/src/`, one file per component, following Stolon's [code guide](https://github.com/siphonophore-org/stolon/blob/main/skills/code.md).
 2. Add tests in `Siphonophore.Stolon.Tests/`, and JS tests in `Siphonophore.Stolon.Tests/js/`.
@@ -166,7 +166,7 @@ export function createPage(view, opts) {
 * Do not comment the methods inside a returned handle. List them in the Output line instead.
 * Open each file with a header naming the file and saying what it holds in one sentence. Use no `// ====` banners.
 * Only `youtubeaudio_shared.js` imports Stolon, by the relative path `./configurationpage?name=youtubeaudio_stolon.js`. It exports each Stolon builder a page uses, and every page imports from `youtubeaudio_shared.js`.
-* The public pages are standalone documents that `YouTubePublicController` serves inside Stolon's status page template. Both load Stolon's script from `web/configurationpage?name=youtubeaudio_stolon.js` under the server's base path, for `loadTranslations`, and the public queue loads Stolon's CSS beside it.
+* `YouTubePublicController` serves the public pages. The user page at `/youtube` is a `HostedPage` in the web client shell, with its script in `youtubeaudio_download_public.js`. The public queue is a fragment inside Stolon's status page template, and loads Stolon's script and CSS from `web/configurationpage` under the server's base path.
 
 ### HTML
 
@@ -215,7 +215,7 @@ export function createPage(view, opts) {
 
 ## JavaScript Conventions
 
-* YouTube Audio is one menu page, `youtubeaudio`. Its script calls `createApp`, which builds Stolon's tool app from `getTools`, the one list of the tools.
+* The plugin is one menu page, `youtubeaudio`. Its script calls `createApp`, which builds Stolon's tool app from `getTools`, the one list of the tools.
 * Each tool is an ES module whose default export calls `createPage`, which wraps Stolon's `createConfigPage`. It takes no `tabIndex` and sets no Jellyfin tabs.
 * Register each tool's page and script by name in `Plugin.GetPages`. Only `youtubeaudio` is in the menu.
 * Keep one handle for each Stolon component a page draws. Call `destroy` before drawing it again, and `setValue` when only its numbers change.

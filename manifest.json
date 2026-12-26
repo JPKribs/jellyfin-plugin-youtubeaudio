@@ -1,12 +1,12 @@
 [
   {
     "guid": "7323ea64-a200-4265-ab8f-e7ae27d06c38",
-    "name": "YouTube Audio",
-    "overview": "Download YouTube audio into your music library.",
-    "description": "YouTube Audio downloads YouTube audio as Opus, MP3, or M4A, lets you review its tags, and adds it to your music library.",
+    "name": "YouTube",
+    "overview": "Download YouTube audio and video into your libraries.",
+    "description": "YouTube downloads YouTube videos and playlists as audio or video, lets you review their details, and adds them to your music and home video libraries.",
     "imageUrl": "https://raw.githubusercontent.com/JPKribs/jellyfin-plugin-youtubeaudio/refs/heads/master/Jellyfin.Plugin.YouTubeAudio/Assets/Logo.png",
     "owner": "JPKribs",
-    "category": "Music",
+    "category": "General",
     "versions": [
       {
         "version": "12.4.8.0",

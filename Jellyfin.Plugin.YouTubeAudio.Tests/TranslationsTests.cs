@@ -19,7 +19,7 @@ public sealed class TranslationsTests
     private static readonly string[] KeyPatterns =
     [
         @"data-str(?:-[a-z]+)?=""(\w+)""",
-        @"\btr\(\s*'(\w+)'",
+        @"\btr\(\s*'(\w+)'(?!\s*\+)",
         @"\bformat\(\s*'(\w+)'",
         @"countText\(\s*t\s*,[^,]+,\s*'(\w+)',\s*'(\w+)'",
         @"\bkey: '(\w+)'",
@@ -51,6 +51,12 @@ public sealed class TranslationsTests
                     }
                 }
             }
+        }
+
+        // Keys built from a kind, such as 'Enable' + kind + 'Help'.
+        foreach (var kind in new[] { "Audio", "Video" })
+        {
+            used.UnionWith([kind, kind + "KindHelp", "LabelEnable" + kind, "Enable" + kind + "Help", "ErrorSave" + kind]);
         }
 
         Assert.True(used.Count > 250, "Found only " + used.Count + " keys, so a pattern no longer matches the pages.");

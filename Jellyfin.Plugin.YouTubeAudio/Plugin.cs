@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.YouTubeAudio;
 
 /// <summary>
-/// Main plugin entry point for YouTube Audio.
+/// Main plugin entry point for the YouTube plugin.
 /// </summary>
 public class Plugin : PluginBase<Plugin, PluginConfiguration>
 {
@@ -27,17 +27,17 @@ public class Plugin : PluginBase<Plugin, PluginConfiguration>
         : base(applicationPaths, xmlSerializer)
     {
         ArgumentNullException.ThrowIfNull(logger);
-        logger.LogInformation("YouTube Audio plugin initialized");
+        logger.LogInformation("YouTube plugin initialized");
     }
 
     /// <inheritdoc />
-    public override string Name => "YouTube Audio";
+    public override string Name => "YouTube";
 
     /// <inheritdoc />
     public override Guid Id => Guid.Parse("7323ea64-a200-4265-ab8f-e7ae27d06c38");
 
     /// <inheritdoc />
-    public override string Description => "Download YouTube audio, edit metadata, and import to your Jellyfin music library.";
+    public override string Description => "Download YouTube audio and video, edit the details, and import them to your Jellyfin libraries.";
 
     /// <inheritdoc />
     public override IEnumerable<PluginPageInfo> GetPages()
@@ -50,13 +50,13 @@ public class Plugin : PluginBase<Plugin, PluginConfiguration>
             Name = "youtubeaudio",
             EmbeddedResourcePath = $"{ns}.Web.youtubeaudio.html",
             MenuSection = "server",
-            DisplayName = "YouTube Audio",
+            DisplayName = "YouTube",
             EnableInMainMenu = true,
-            MenuIcon = "music_note"
+            MenuIcon = "smart_display"
         };
 
         // Each tool's page and script, and the plugin's shared script layered on top of Stolon, which holds all shared CSS.
-        foreach (var name in new[] { "youtubeaudio.js", "youtubeaudio_dashboard", "youtubeaudio_dashboard.js", "youtubeaudio_download", "youtubeaudio_download.js", "youtubeaudio_import", "youtubeaudio_import.js", "youtubeaudio_settings", "youtubeaudio_settings.js", "youtubeaudio_troubleshooting", "youtubeaudio_troubleshooting.js", "youtubeaudio_shared.js" })
+        foreach (var name in new[] { "youtubeaudio.js", "youtubeaudio_dashboard", "youtubeaudio_dashboard.js", "youtubeaudio_download", "youtubeaudio_download.js", "youtubeaudio_queue", "youtubeaudio_queue.js", "youtubeaudio_import", "youtubeaudio_import.js", "youtubeaudio_import_videos.js", "youtubeaudio_watch", "youtubeaudio_watch.js", "youtubeaudio_settings", "youtubeaudio_settings.js", "youtubeaudio_troubleshooting", "youtubeaudio_troubleshooting.js", "youtubeaudio_shared.js", "youtubeaudio_download_public.js" })
         {
             var file = name.Contains('.', StringComparison.Ordinal) ? name : name + ".html";
             yield return new PluginPageInfo

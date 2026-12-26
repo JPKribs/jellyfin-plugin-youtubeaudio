@@ -8,6 +8,12 @@ public class QueueItemDto
     /// <summary>Gets or sets the unique identifier.</summary>
     public string Id { get; set; } = string.Empty;
 
+    /// <summary>Gets or sets what the item downloads: Audio or Video.</summary>
+    public string Kind { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets how much of the running download is done, in percent, or null when it is not known.</summary>
+    public int? Progress { get; set; }
+
     /// <summary>Gets or sets a value indicating whether the downloaded file has embedded cover art.</summary>
     public bool HasCover { get; set; }
 

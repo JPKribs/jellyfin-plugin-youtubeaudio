@@ -1,7 +1,7 @@
 namespace Jellyfin.Plugin.YouTubeAudio.Models;
 
 /// <summary>
-/// Information about a Jellyfin music library for the Settings dropdown.
+/// Information about a Jellyfin library for the Settings dropdown.
 /// </summary>
 public class LibraryInfo
 {

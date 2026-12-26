@@ -1,6 +1,8 @@
 using Jellyfin.Plugin.YouTubeAudio.Services;
 using Jellyfin.Plugin.YouTubeAudio.Services.Catalog;
 using Jellyfin.Plugin.YouTubeAudio.Services.Playlists;
+using Jellyfin.Plugin.YouTubeAudio.Services.Videos;
+using Jellyfin.Plugin.YouTubeAudio.Services.Watches;
 using MediaBrowser.Controller;
 using MediaBrowser.Controller.Plugins;
 using Microsoft.Extensions.DependencyInjection;
@@ -23,6 +25,15 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
 
         // Singleton: download service (owns SemaphoreSlim for download serialization)
         serviceCollection.AddSingleton<DownloadService>();
+
+        // Singleton: edits and imports downloaded videos (one import at a time)
+        serviceCollection.AddSingleton<VideoImportService>();
+
+        // Singleton: checks the watched playlists (one check at a time)
+        serviceCollection.AddSingleton<PlaylistWatchService>();
+
+        // Imports finished downloads for the kinds Settings does that for
+        serviceCollection.AddHostedService<AutoImportService>();
 
         // Removes leftover cache files once at startup
         serviceCollection.AddHostedService<CacheCleanupService>();

@@ -25,7 +25,7 @@ using YoutubeDLSharp.Options;
 namespace Jellyfin.Plugin.YouTubeAudio.Services;
 
 /// <summary>
-/// Handles downloading audio from YouTube, managing tags, and importing to the library.
+/// Handles downloading audio and video from YouTube, managing tags, and importing songs to the library.
 /// Registered as singleton because it owns the download lock semaphore.
 /// </summary>
 public sealed partial class DownloadService : IDisposable
@@ -132,6 +132,7 @@ public sealed partial class DownloadService : IDisposable
     /// <exception cref="ArgumentException">The URL is not a YouTube link, or the playlist is over the limit.</exception>
     public async Task<List<QueueItemDto>> QueueUrlAsync(string url, string? artist, string? album, int? year, string? title, int maxPlaylistItems = 0, CancellationToken cancellationToken = default)
     {
+        RequireKind(MediaKind.Audio);
         if (string.IsNullOrWhiteSpace(url))
         {
             throw UserMessages.Argument(TranslationKeys.MessageEnterYouTubeUrl);
@@ -253,6 +254,7 @@ public sealed partial class DownloadService : IDisposable
     public List<QueueItemDto> QueuePlaylistTracks(string source, IReadOnlyList<PlaylistTrack> tracks)
     {
         ArgumentNullException.ThrowIfNull(tracks);
+        RequireKind(MediaKind.Audio);
 
         var ext = Config.AudioFormat.ToFileExtension();
         var db = _dbProvider.Database;
@@ -373,6 +375,12 @@ public sealed partial class DownloadService : IDisposable
                         continue;
                     }
 
+                    if (item.Kind == MediaKind.Video)
+                    {
+                        await DownloadVideoAsync(ytdl, item, videoUrl, toolOptions, cacheDir, cancellationToken).ConfigureAwait(false);
+                        continue;
+                    }
+
                     var outputPath = Path.Combine(cacheDir, item.FileName);
                     var nameWithoutExt = Path.GetFileNameWithoutExtension(item.FileName);
 
@@ -429,6 +437,7 @@ public sealed partial class DownloadService : IDisposable
 
                         db.UpdateStatus(item.Id, QueueStatus.Downloaded);
                         _logger.LogDebug("Downloaded {Url} as {FileName}", FormatUtilities.SanitizeForLog(item.Url), item.FileName);
+                        await NotifyDownloadedAsync(item).ConfigureAwait(false);
                     }
                     else
                     {
@@ -475,6 +484,7 @@ public sealed partial class DownloadService : IDisposable
     [SuppressMessage("Security", "CA3003:Review code for file path injection vulnerabilities", Justification = "The path is Jellyfin's own library item path.")]
     public QueueItemDto QueueReplacement(Guid itemId, string url)
     {
+        RequireKind(MediaKind.Audio);
         if (!TryNormalizeYouTubeUrl(url, out var normalizedUrl))
         {
             throw UserMessages.Argument(TranslationKeys.MessageEnterYouTubeUrl);
@@ -576,6 +586,11 @@ public sealed partial class DownloadService : IDisposable
         if (item.Status == QueueStatus.Downloaded)
         {
             DeleteCachedFiles(item);
+        }
+
+        if (item is { Kind: MediaKind.Video, Video: not null })
+        {
+            ForgetVideoDetails(item);
         }
 
         db.UpdateResolvedUrl(item.Id, url, null);
@@ -878,7 +893,7 @@ public sealed partial class DownloadService : IDisposable
     /// </summary>
     public List<QueuedTrack> GetQueuedTracks()
         => _dbProvider.Database.GetAllItems()
-            .Where(item => !string.IsNullOrWhiteSpace(item.Title))
+            .Where(item => item.Kind == MediaKind.Audio && !string.IsNullOrWhiteSpace(item.Title))
             .Select(item => new QueuedTrack
             {
                 Id = item.Id,
@@ -905,9 +920,10 @@ public sealed partial class DownloadService : IDisposable
             .OrderBy(item => item.CreatedAt, StringComparer.Ordinal)
             .Select(item => new PublicQueueItem
             {
+                Kind = item.Kind.ToString(),
                 Title = item.Title,
-                Artist = item.Artist,
-                Album = item.Album,
+                Artist = item.Artist ?? item.Video?.Channel,
+                Album = item.Album ?? item.Video?.Playlist,
                 StatusCode = (int)item.Status,
                 Status = item.Status switch
                 {
@@ -933,16 +949,23 @@ public sealed partial class DownloadService : IDisposable
     /// </summary>
     public List<QueueItemDto> GetQueueItems()
     {
-        return _dbProvider.Database.GetAllItems().Select(item => item.ToDto()).ToList();
+        return _dbProvider.Database.GetAllItems()
+            .Select(item =>
+            {
+                var dto = item.ToDto();
+                dto.Progress = item.Status == QueueStatus.Downloading ? GetProgress(item.Id) : null;
+                return dto;
+            })
+            .ToList();
     }
 
     /// <summary>
-    /// Gets downloaded items with metadata populated from tags and info.json.
+    /// Gets downloaded songs with metadata populated from tags and info.json.
     /// </summary>
     public async Task<List<QueueItemDto>> GetDownloadedItemsAsync(CancellationToken cancellationToken = default)
     {
         var db = _dbProvider.Database;
-        var items = db.GetDownloadedItems();
+        var items = db.GetDownloadedItems().Where(item => item.Kind == MediaKind.Audio).ToList();
         var cacheDir = _dbProvider.GetAudioCacheDirectory();
         var librarySongs = items.Count == 0
             ? new HashSet<string>(StringComparer.Ordinal)
@@ -975,28 +998,29 @@ public sealed partial class DownloadService : IDisposable
     }
 
     /// <summary>
-    /// Gets the cached audio file of a downloaded item, for previewing it before import.
-    /// Returns null unless the item is downloaded and its file is in the cache folder.
+    /// Gets the cached audio file of a downloaded song, for previewing it before import.
+    /// Returns null unless the song is downloaded and its file is in the cache folder.
     /// </summary>
     /// <param name="id">The queue item ID.</param>
     /// <returns>The file path and its media type, or null.</returns>
     public (string Path, string ContentType)? GetPreviewFile(string id)
     {
         var item = _dbProvider.Database.GetItemById(id);
-        if (item == null || item.Status != QueueStatus.Downloaded)
-        {
-            return null;
-        }
+        var path = item is { Kind: MediaKind.Audio, Status: QueueStatus.Downloaded } ? GetCachedFilePath(item.FileName) : null;
+        return path == null ? null : (path, GetAudioContentType(path));
+    }
 
+    /// <summary>
+    /// Gets the full path of a file in the cache folder, or null when it is not there.
+    /// </summary>
+    internal string? GetCachedFilePath(string fileName)
+    {
         // File names are GUIDs from the database, but confine the path to the cache anyway.
         var cacheDir = Path.GetFullPath(_dbProvider.GetAudioCacheDirectory());
-        var path = Path.GetFullPath(Path.Combine(cacheDir, item.FileName));
-        if (!path.StartsWith(cacheDir.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.Ordinal) || !File.Exists(path))
-        {
-            return null;
-        }
-
-        return (path, GetAudioContentType(path));
+        var path = Path.GetFullPath(Path.Combine(cacheDir, fileName));
+        return path.StartsWith(cacheDir.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.Ordinal) && File.Exists(path)
+            ? path
+            : null;
     }
 
     /// <summary>
@@ -1230,8 +1254,11 @@ public sealed partial class DownloadService : IDisposable
         ArgumentNullException.ThrowIfNull(request);
 
         var db = _dbProvider.Database;
-        var item = db.GetItemById(request.Id)
-            ?? throw UserMessages.NotFound(TranslationKeys.ErrorQueueItemNotFound);
+        var item = db.GetItemById(request.Id);
+        if (item is not { Kind: MediaKind.Audio })
+        {
+            throw UserMessages.NotFound(TranslationKeys.ErrorQueueItemNotFound);
+        }
 
         var filePath = Path.Combine(_dbProvider.GetAudioCacheDirectory(), item.FileName);
         if (!File.Exists(filePath))
@@ -1610,7 +1637,7 @@ public sealed partial class DownloadService : IDisposable
             try
             {
                 var item = db.GetItemById(id);
-                if (item == null)
+                if (item is not { Kind: MediaKind.Audio })
                 {
                     result.Errors.Add($"Queue item not found: {id}");
                     continue;
@@ -2038,12 +2065,12 @@ public sealed partial class DownloadService : IDisposable
     }
 
     /// <summary>
-    /// Deletes every cache file of an item: the audio file, its info.json, and anything yt-dlp
+    /// Deletes every cache file of an item: the audio or video file, what was saved with it, and anything yt-dlp
     /// left from an unfinished download (.part, .webm, .ytdl and so on). All of them share the
     /// item's GUID file name.
     /// </summary>
     [SuppressMessage("Security", "CA3003:Review code for file path injection vulnerabilities", Justification = "File paths use GUID-based names from database lookup.")]
-    private void DeleteCachedFiles(QueueItem item)
+    internal void DeleteCachedFiles(QueueItem item)
     {
         var stem = GetCacheStem(item.FileName);
         if (stem == null)
@@ -2705,12 +2732,13 @@ public sealed partial class DownloadService : IDisposable
     /// mid-download.
     /// </summary>
     /// <param name="language">The language of the result message, or <c>null</c> for US English.</param>
-    /// <param name="cancellationToken">Cancels the update.</param>
+    /// <param name="waitForDownloads">Whether to wait for running downloads instead of refusing.</param>
+    /// <param name="cancellationToken">Cancels the wait and the update.</param>
     /// <returns>A human-readable result message.</returns>
     /// <exception cref="InvalidOperationException">Downloads are running, or the update failed.</exception>
-    public async Task<string> UpdateYtDlpAsync(string? language = null, CancellationToken cancellationToken = default)
+    public async Task<string> UpdateYtDlpAsync(string? language = null, bool waitForDownloads = false, CancellationToken cancellationToken = default)
     {
-        if (!await _downloadLock.WaitAsync(TimeSpan.Zero, cancellationToken).ConfigureAwait(false))
+        if (!await _downloadLock.WaitAsync(waitForDownloads ? Timeout.InfiniteTimeSpan : TimeSpan.Zero, cancellationToken).ConfigureAwait(false))
         {
             throw UserMessages.Conflict(TranslationKeys.ErrorDownloadsRunning);
         }

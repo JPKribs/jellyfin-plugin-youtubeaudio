@@ -6,9 +6,16 @@
         <div class="content-primary">
             <form id="YouTubeAudioImportForm">
                 <div class="verticalSection verticalSection-extrabottompadding">
-                    <div class="fieldDescription" data-str="ImportIntro">Tags downloaded songs and imports them into the Jellyfin music library.</div>
+                    <div class="fieldDescription" data-str="ImportIntro">Edits the details of downloaded songs and videos, and imports them into their Jellyfin libraries.</div>
+
+                    <!-- Kind -->
+                    <!-- Switches between downloaded songs and videos. -->
+                    <div id="importKind" class="yta-kind"></div>
 
                     <span id="importStatus" class="stolon-status-text" role="status"></span>
+
+                    <!-- Songs -->
+                    <div id="audioImport">
 
                     <!-- Bulk updates -->
                     <!-- Copies the filled fields into every selected file. -->
@@ -54,6 +61,11 @@
                     <!-- Downloaded Files -->
                     <!-- One edit row per downloaded song. -->
                     <div id="importList" class="yta-import-list"></div>
+                    </div>
+
+                    <!-- Videos -->
+                    <!-- Built by youtubeaudio_import_videos.js. -->
+                    <div id="videoImport" hidden></div>
 
                 </div>
             </form>
@@ -62,6 +74,11 @@
 
     <link rel="stylesheet" href="configurationpage?name=youtubeaudio_stolon.css">
     <style>
+        /* yta-kind */
+        /* The Audio and Video pills, spaced from the intro above and the list below. */
+        /* Example: <div class="yta-kind"></div> */
+        #YouTubeAudioImportPage .yta-kind { margin: var(--stolon-gap-wide) 0; }
+
         /* yta-grow */
         /* Shares a Bulk updates line's width between its fields in a fixed ratio. A number field keeps room for four digits beside its arrows. */
         /* Example: <div class="stolon-field yta-grow-3"></div> */
@@ -111,8 +128,37 @@
             #YouTubeAudioImportPage .yta-import-body { grid-template-columns: minmax(0, 1fr); }
         }
         @media (max-width: 600px) {
-            #YouTubeAudioImportPage .yta-import-tools { flex: 1 0 100%; justify-content: flex-end; }
+            #YouTubeAudioImportPage .yta-import-tools { flex: 1 0 100%; flex-wrap: wrap; justify-content: flex-end; }
             #YouTubeAudioImportPage .yta-import-fields { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "track" "artist" "album-artist" "feat" "album" "genre" "year"; }
+        }
+
+        /* yta-video-body */
+        /* A video panel's poster beside its fields. The date takes a narrow last column, and the description and the path the video is imported to take the full width. On a tablet the poster moves on top, and on a phone each field takes its own line. */
+        /* Example: <div class="stolon-panel-body yta-video-body"><div class="yta-video-thumb"></div><div class="yta-video-fields"></div></div> */
+        #YouTubeAudioImportPage .yta-video-body { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: var(--stolon-gap-wide); align-items: start; }
+        #YouTubeAudioImportPage .yta-video-fields { display: grid; grid-template-columns: minmax(0, 1fr) 10rem; gap: var(--stolon-gap-wide); }
+        #YouTubeAudioImportPage .yta-video-wide { grid-column: 1 / -1; min-width: 0; }
+        #YouTubeAudioImportPage .yta-video-fields textarea { width: 100%; height: auto; min-height: 5.5rem; font-family: inherit; line-height: 1.4; resize: vertical; }
+        #YouTubeAudioImportPage .yta-video-path { overflow-wrap: anywhere; }
+
+        /* yta-video-player */
+        /* The player in a video's sidecar, as wide as the sidecar and never taller than the screen. */
+        /* Example: <video class="yta-video-player" controls></video> */
+        .yta-video-player { display: block; width: 100%; max-height: 70vh; background: #000; }
+
+        /* yta-video-thumb */
+        /* A video's poster as a button that plays it. The frame keeps its shape while there is no picture. */
+        /* Example: <button type="button" class="yta-video-thumb"><img alt="" /><span class="material-icons">play_arrow</span></button> */
+        #YouTubeAudioImportPage .yta-video-thumb { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9; padding: 0; overflow: hidden; border: 1px solid var(--stolon-border); border-radius: var(--stolon-radius-medium); background: var(--stolon-wash); color: var(--stolon-fg); cursor: pointer; }
+        #YouTubeAudioImportPage .yta-video-thumb:focus-visible { outline: 2px solid var(--stolon-accent); outline-offset: 2px; }
+        #YouTubeAudioImportPage .yta-video-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        #YouTubeAudioImportPage .yta-video-thumb .material-icons { position: relative; padding: 0.3em; border-radius: 50%; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 1.8em; }
+        @media (max-width: 768px) {
+            #YouTubeAudioImportPage .yta-video-body { grid-template-columns: minmax(0, 1fr); }
+        }
+        @media (max-width: 600px) {
+            #YouTubeAudioImportPage .yta-video-fields { grid-template-columns: minmax(0, 1fr); }
+            #YouTubeAudioImportPage .yta-import-tools { max-width: 100%; }
         }
     </style>
 </div>

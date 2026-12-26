@@ -16,6 +16,7 @@ public static class QueueItemExtensions
         return new QueueItemDto
         {
             Id = item.Id,
+            Kind = item.Kind.ToString(),
             Url = item.Url,
             Title = item.Title,
             Source = item.Source,

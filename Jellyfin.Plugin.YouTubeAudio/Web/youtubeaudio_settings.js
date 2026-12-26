@@ -1,7 +1,16 @@
 // youtubeaudio_settings.js
 // Drives the Settings tool, where each section saves its own part of the plugin config.
 
-import { createPage, createCheckbox, createOrderedList, createSaveBar, fillLinks } from './configurationpage?name=youtubeaudio_shared.js';
+import {
+    bindTileToSwitch,
+    createPage,
+    createCheckbox,
+    createOrderedList,
+    createSaveBar,
+    createVideoFormatFields,
+    fillLinks,
+    videoOptionsOf
+} from './configurationpage?name=youtubeaudio_shared.js';
 
 // COVER_TEXT_KEYS
 // The translation key that names each text line a generated cover can show, by stored key.
@@ -44,25 +53,40 @@ export default function (view) {
     var Shared = null;
     var t = null;
     var _approvedUsers = null;
+    var _approvedVideoUsers = null;
+    var _videoFormat = null;
     var _coverText = null;
     var _saveBars = {};
+    var _enable = {};
+    var _tiles = {};
 
-    // ensureApprovedUsers
-    // Builds the approved users picker once, limited to users who are not administrators.
+    // showUserImport
+    // Shows the automatic import of approved users' downloads only while someone is approved.
+    //
+    // Inputs
+    // kind [string]: Audio or Video.
+    // ids [string[]]: The approved users.
+    function showUserImport(kind, ids) {
+        Shared.getEl('autoImportUser' + kind).hidden = !ids.length;
+    }
+
+    // buildUserPicker
+    // Builds a picker of the users who are not administrators, who need no approval.
+    //
+    // Inputs
+    // hostId [string]: The element it goes in.
+    // kind [string]: Audio or Video.
     //
     // Output
-    // [object]: The picker handle, or null when its container is missing.
-    function ensureApprovedUsers() {
-        if (_approvedUsers) return _approvedUsers;
-        var container = Shared.getEl('approvedUsersList');
-        if (!container) return null;
-        _approvedUsers = Shared.createUserMultiSelector({
+    // [object]: The picker handle.
+    function buildUserPicker(hostId, kind) {
+        var picker = Shared.createUserMultiSelector({
             adminFilter: 'exclude',
+            onChange: function (ids) { showUserImport(kind, ids); },
             emptyMessage: t.tr('MessageNoOtherUsers')
         });
-        container.innerHTML = '';
-        container.appendChild(_approvedUsers.element);
-        return _approvedUsers;
+        Shared.getEl(hostId).appendChild(picker.element);
+        return picker;
     }
 
     // ensureCoverText
@@ -91,14 +115,17 @@ export default function (view) {
     }
 
     // loadLibraries
-    // Fills the library select with the server's music libraries.
+    // Fills a library select with the server's libraries of its kind.
+    //
+    // Inputs
+    // selectId [string]: The select.
+    // route [string]: The route that lists the libraries.
     //
     // Output
-    // [Promise]: Settles once the select is filled.
-    function loadLibraries() {
-        return Shared.apiRequest('Libraries', 'GET').then(function (libraries) {
-            var sel = Shared.getEl('selMusicLibrary');
-            if (!sel) return;
+    // [Promise]: Settles once the select is filled, or its list could not be read, which must not blank the page.
+    function loadLibraries(selectId, route) {
+        return Shared.apiRequest(route, 'GET').then(function (libraries) {
+            var sel = Shared.getEl(selectId);
             while (sel.options.length > 1) sel.remove(1);
             (libraries || []).forEach(function (lib) {
                 var opt = document.createElement('option');
@@ -107,18 +134,61 @@ export default function (view) {
                 opt.dataset.path = lib.Path || '';
                 sel.appendChild(opt);
             });
+        }).catch(function () { return null; });
+    }
+
+    // showSubtitleLanguages
+    // Shows the subtitle languages only while subtitles are saved.
+    function showSubtitleLanguages() {
+        Shared.getEl('videoSubtitleLanguages').hidden = Shared.getEl('selVideoSubtitles').value === 'Off';
+    }
+
+    // showKind
+    // Shows whether a kind is on, and its sections only while it is.
+    //
+    // Inputs
+    // kind [string]: Audio or Video.
+    // on [boolean]: Whether it is on.
+    function showKind(kind, on) {
+        _enable[kind].setValue(on);
+        _tiles[kind].refresh();
+        Shared.getEl(kind.toLowerCase() + 'Options').hidden = !on;
+    }
+
+    // buildEnable
+    // Builds the large checkbox that turns a kind on or off, which saves at once, and has the group's tile follow it.
+    //
+    // Inputs
+    // kind [string]: Audio or Video.
+    function buildEnable(kind) {
+        _enable[kind] = createCheckbox({
+            size: 'large',
+            id: 'chk' + kind + 'Enabled',
+            label: t.tr('LabelEnable' + kind),
+            description: t.tr('Enable' + kind + 'Help'),
+            onChange: function (on) {
+                showKind(kind, on);
+                Shared.saveConfigWith(function (config) { config[kind + 'Enabled'] = on; }).catch(function () {
+                    showKind(kind, !on);
+                    Shared.setStatus('enable' + kind + 'Status', t.tr('ErrorSave' + kind), true);
+                });
+            }
         });
+        Shared.getEl('enable' + kind).appendChild(_enable[kind].element);
+        _tiles[kind] = bindTileToSwitch(Shared.getEl(kind.toLowerCase() + 'Group'), Shared.getEl('chk' + kind + 'Enabled'));
     }
 
     // loadConfig
     // Reads the config and the libraries, and fills every section.
     function loadConfig() {
-        // A failed library list must not blank the whole page.
         Promise.all([
             Shared.getConfig(),
-            loadLibraries().catch(function () { return null; })
+            loadLibraries('selMusicLibrary', 'Libraries'),
+            loadLibraries('selVideoLibrary', 'Videos/Libraries')
         ]).then(function (results) {
             var config = results[0];
+            showKind('Audio', config.AudioEnabled !== false);
+            showKind('Video', config.VideoEnabled === true);
             Shared.getEl('selAudioFormat').value = config.AudioFormat || 'Opus';
             Shared.getEl('selMusicLibrary').value = config.MusicLibraryId || '';
             Shared.getEl('txtLibraryPath').value = config.MusicLibraryPath || '';
@@ -130,22 +200,42 @@ export default function (view) {
             Shared.getEl('selCoverColors').value = config.GeneratedCoverColors || 'Album';
             Shared.getEl('txtCacheOverride').value = config.CacheDirectoryOverride || '';
             Shared.getEl('txtYtDlpPath').value = config.YtDlpPath || '';
-            var picker = ensureApprovedUsers();
-            if (picker) picker.setValue(config.ApprovedUserIds || []);
+            Shared.getEl('selVideoLibrary').value = config.VideoLibraryId || '';
+            Shared.getEl('txtVideoLibraryPath').value = config.VideoLibraryPath || '';
+            Shared.getEl('chkReplaceDuplicateVideos').checked = config.ReplaceDuplicateVideos === true;
+            Shared.getEl('chkAutoImportAudio').checked = config.AutoImportAudio === true;
+            Shared.getEl('chkAutoImportVideo').checked = config.AutoImportVideo === true;
+            Shared.getEl('chkAutoImportUserAudio').checked = config.AutoImportUserAudio === true;
+            Shared.getEl('chkAutoImportUserVideo').checked = config.AutoImportUserVideo === true;
+            _videoFormat.setValue(videoOptionsOf(config));
+            Shared.getEl('chkSaveVideoNfo').checked = config.SaveVideoNfo !== false;
+            Shared.getEl('chkSaveVideoPoster').checked = config.SaveVideoPoster !== false;
+            Shared.getEl('chkEmbedVideoChapters').checked = config.EmbedVideoChapters !== false;
+            Shared.getEl('selVideoSubtitles').value = config.VideoSubtitles || 'Off';
+            Shared.getEl('txtVideoSubtitleLanguages').value = config.VideoSubtitleLanguages || '';
+            Shared.getEl('selVideoSponsorBlock').value = config.VideoSponsorBlock || 'Off';
+            showSubtitleLanguages();
+            _approvedUsers.setValue(config.ApprovedUserIds || []);
+            _approvedVideoUsers.setValue(config.ApprovedVideoUserIds || []);
+            showUserImport('Audio', config.ApprovedUserIds || []);
+            showUserImport('Video', config.ApprovedVideoUserIds || []);
             Shared.getEl('txtMaxPublicPlaylistItems').value = typeof config.MaxPublicPlaylistItems === 'number' ? config.MaxPublicPlaylistItems : 200;
             Object.keys(_saveBars).forEach(function (id) { _saveBars[id].setDirty(false); });
         });
     }
 
-    // onLibrarySelectionChanged
-    // Fills the library path with the picked library's first folder.
-    function onLibrarySelectionChanged() {
-        var libSel = Shared.getEl('selMusicLibrary');
-        var pathInput = Shared.getEl('txtLibraryPath');
-        if (!libSel || !pathInput) return;
-
-        var selectedOption = libSel.options[libSel.selectedIndex];
-        pathInput.value = selectedOption && selectedOption.value && selectedOption.dataset.path ? selectedOption.dataset.path : '';
+    // bindLibraryPath
+    // Fills a library path with the first folder of the library picked beside it.
+    //
+    // Inputs
+    // selectId [string]: The library select.
+    // pathId [string]: The path field.
+    function bindLibraryPath(selectId, pathId) {
+        Shared.bindEvent(selectId, 'change', function () {
+            var sel = Shared.getEl(selectId);
+            var option = sel.options[sel.selectedIndex];
+            Shared.getEl(pathId).value = option && option.value && option.dataset.path ? option.dataset.path : '';
+        });
     }
 
     // markDirty
@@ -162,8 +252,8 @@ export default function (view) {
     //
     // Inputs
     // contentId [string]: The section's content element, which the bar ends.
-    // savedText [string]: The line after a save, such as "Library saved."
-    // failedText [string]: The line after a failed save, such as "Could not save the library."
+    // savedText [string]: The line after a save, such as "Music library saved."
+    // failedText [string]: The line after a failed save, such as "Could not save the music library."
     // mutator [function]: Writes the section's fields into the config.
     function addSaveBar(contentId, savedText, failedText, mutator) {
         var content = Shared.getEl(contentId);
@@ -213,10 +303,19 @@ export default function (view) {
         t = Shared.t;
         Shared.initCollapsibles();
         showYtDlpIntro();
+        Shared.getEl('updateYtDlpHelp').textContent = t.format('UpdateYtDlpHelp', t.tr('ButtonUpdateYtDlp'));
+        buildEnable('Audio');
+        buildEnable('Video');
 
-        Shared.bindEvent('selMusicLibrary', 'change', onLibrarySelectionChanged);
+        bindLibraryPath('selMusicLibrary', 'txtLibraryPath');
+        bindLibraryPath('selVideoLibrary', 'txtVideoLibraryPath');
+        _approvedUsers = buildUserPicker('approvedUsersList', 'Audio');
+        _approvedVideoUsers = buildUserPicker('approvedVideoUsersList', 'Video');
+        _videoFormat = createVideoFormatFields(t);
+        Shared.getEl('videoFormat').appendChild(_videoFormat.element);
+        Shared.bindEvent('selVideoSubtitles', 'change', showSubtitleLanguages);
 
-        addSaveBar('libraryContent', t.tr('MessageLibrarySaved'), t.tr('ErrorSaveLibrary'), function (config) {
+        addSaveBar('libraryContent', t.tr('MessageMusicLibrarySaved'), t.tr('ErrorSaveMusicLibrary'), function (config) {
             config.MusicLibraryId = Shared.getEl('selMusicLibrary').value || '';
             config.MusicLibraryPath = Shared.getEl('txtLibraryPath').value || '';
         });
@@ -226,9 +325,37 @@ export default function (view) {
         });
 
         addSaveBar('importBehaviorContent', t.tr('MessageImportBehaviorSaved'), t.tr('ErrorSaveImportBehavior'), function (config) {
+            config.AutoImportAudio = Shared.getEl('chkAutoImportAudio').checked;
             config.ReplaceDuplicates = Shared.getEl('chkReplaceDuplicates').checked;
             config.LookUpCatalogMetadata = Shared.getEl('chkLookUpCatalog').checked;
             config.EmbedCoverArt = Shared.getEl('chkEmbedCoverArt').checked;
+        });
+
+        addSaveBar('videoLibraryContent', t.tr('MessageVideoLibrarySaved'), t.tr('ErrorSaveVideoLibrary'), function (config) {
+            config.VideoLibraryId = Shared.getEl('selVideoLibrary').value || '';
+            config.VideoLibraryPath = Shared.getEl('txtVideoLibraryPath').value.trim();
+        });
+
+        addSaveBar('videoImportContent', t.tr('MessageVideoImportSaved'), t.tr('ErrorSaveVideoImport'), function (config) {
+            config.AutoImportVideo = Shared.getEl('chkAutoImportVideo').checked;
+            config.ReplaceDuplicateVideos = Shared.getEl('chkReplaceDuplicateVideos').checked;
+        });
+
+        addSaveBar('videoFormatContent', t.tr('MessageVideoFormatSaved'), t.tr('ErrorSaveVideoFormat'), function (config) {
+            var format = _videoFormat.getValue();
+            config.VideoMaxHeight = format.MaxHeight;
+            config.VideoContainer = format.Container;
+            config.VideoCodec = format.Codec;
+            config.VideoAudioCodec = format.AudioCodec;
+        });
+
+        addSaveBar('videoExtrasContent', t.tr('MessageVideoExtrasSaved'), t.tr('ErrorSaveVideoExtras'), function (config) {
+            config.SaveVideoNfo = Shared.getEl('chkSaveVideoNfo').checked;
+            config.SaveVideoPoster = Shared.getEl('chkSaveVideoPoster').checked;
+            config.EmbedVideoChapters = Shared.getEl('chkEmbedVideoChapters').checked;
+            config.VideoSubtitles = Shared.getEl('selVideoSubtitles').value || 'Off';
+            config.VideoSubtitleLanguages = Shared.getEl('txtVideoSubtitleLanguages').value.trim();
+            config.VideoSponsorBlock = Shared.getEl('selVideoSponsorBlock').value || 'Off';
         });
 
         addSaveBar('cacheContent', t.tr('MessageCacheDirectorySaved'), t.tr('ErrorSaveCacheDirectory'), function (config) {
@@ -243,7 +370,16 @@ export default function (view) {
         });
 
         addSaveBar('approvedUsersContent', t.tr('MessageApprovedUsersSaved'), t.tr('ErrorSaveApprovedUsers'), function (config) {
-            config.ApprovedUserIds = _approvedUsers ? _approvedUsers.getValue() : [];
+            config.ApprovedUserIds = _approvedUsers.getValue();
+            config.AutoImportUserAudio = Shared.getEl('chkAutoImportUserAudio').checked;
+        });
+
+        addSaveBar('approvedVideoUsersContent', t.tr('MessageApprovedUsersSaved'), t.tr('ErrorSaveApprovedUsers'), function (config) {
+            config.ApprovedVideoUserIds = _approvedVideoUsers.getValue();
+            config.AutoImportUserVideo = Shared.getEl('chkAutoImportUserVideo').checked;
+        });
+
+        addSaveBar('playlistLimitContent', t.tr('MessagePlaylistLimitSaved'), t.tr('ErrorSavePlaylistLimit'), function (config) {
             var limit = parseInt(Shared.getEl('txtMaxPublicPlaylistItems').value, 10);
             if (!isNaN(limit) && limit >= 0) config.MaxPublicPlaylistItems = limit;
         });

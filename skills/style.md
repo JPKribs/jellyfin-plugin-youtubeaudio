@@ -250,23 +250,28 @@ Every tool's page uses Jellyfin's page shell. The tool app takes the page's view
 
 ### User Pages
 
-`/YouTube/Download` and `/YouTube/Queue` are content fragments the controller renders through Stolon's status template with `StatusPage.Render`. The template loads no Material Icons and no Stolon script.
+`/youtube` is a `HostedPage` in the `WebClient` frame, so it is drawn inside the web client's own bar with the web client's own stylesheets.
+
+* Use the web client's classes, such as `verticalSection`, `sectionTitle`, `inputContainer`, `emby-input`, `raised button-submit`, `paperList`, and `listItem`, and Stolon's `startWebClientShell`, `webStatusTag`, and `session.toast`. Add no Stolon dashboard component.
+* Put its script in `youtubeaudio_download_public.js`. `UserPageGuard` sets a content security policy that refuses an inline script without the page's nonce.
+* Its manifest, service worker, and icons are served under `/youtube/`, which is the installed app's scope. `/YouTube/Download` redirects there.
+
+`/YouTube/Queue` is a content fragment the controller renders through Stolon's status template with `StatusPage.Render`. The template loads no Material Icons and no Stolon script.
 
 * Use only the template's classes, `stolon-status-page-card`, `stolon-fields`, `stolon-field-pair`, `stolon-hint`, `stolon-submit`, `stolon-btn`, `stolon-btn-secondary`, `stolon-btn-stack`, `stolon-status-error`, `stolon-note`, `stolon-spinner`, and `stolon-logo`, and `stolon-hidden` to switch states.
 * Never use an icon ligature or glyph. The template has no icon font, so the icon's name shows as text.
 * Show a result in the line under the form. An error takes `stolon-status-error`, which is red and hides itself when empty, and any other result takes `stolon-note`.
 * A second action, such as **View the queue**, is a `stolon-btn stolon-btn-secondary` link under the primary one.
 * The public queue imports Stolon's shared CSS and script itself, for its Record List, Pill Group, and status badges. It uses only components that draw no icons.
-* The user download page imports Stolon's script only for `loadTranslations`, and none of Stolon's CSS.
 * Hide the template's loading heading and spinner when the page leaves its loading state.
 
 ### Sidebar
 
-* YouTube Audio is one menu page, `youtubeaudio`, built by `createApp` with Stolon's tool app. Each sidebar entry is a tool, with its own registered page and script, wired with `createPage`, and swapped in place. A tool sets no Jellyfin tabs.
+* The plugin is one menu page, `youtubeaudio`, built by `createApp` with Stolon's tool app. Each sidebar entry is a tool, with its own registered page and script, wired with `createPage`, and swapped in place. A tool sets no Jellyfin tabs.
 * The Dashboard is the first entry. Its cards sum up the queue, the downloaded files, the music library, and the approved users. A card has a pill, a number, and a chart, and no `detail` line. Each card opens its tool with `openTool`.
 * Entry names are one word, each with a Material icon. No two entries share an icon.
 * Keep the list in one place, `getTools` in `youtubeaudio_shared.js`, never copied into each page.
-* Order entries from what is used most to what is set once, with the Dashboard first and Troubleshooting last. YouTube Audio is **Dashboard**, **Download**, **Import**, **Settings**, **Troubleshooting**.
+* Order entries from what is used most to what is set once, with the Dashboard first and Troubleshooting last. YouTube is **Dashboard**, **Download**, **Import**, **Settings**, **Troubleshooting**.
 * Say "tool" for a sidebar entry, never "tab". A string that points to a tool reads "in Import", never "on the Import tab".
 * Resets live in **Troubleshooting**, in one `stolon-reset-group`, never in **Settings**.
 
@@ -275,6 +280,7 @@ Every tool's page uses Jellyfin's page shell. The tool app takes the page's view
 | Need | Component |
 | :--- | :--- |
 | A page with several independent groups of settings | `stolon-collapsible-section`, one per group |
+| Groups of sections, such as Audio, Video, and System in Settings | `stolon-collapsible-section` holding more of them, which Stolon indents. A group with a switch leads with its large checkbox, and its tile follows it with `bindTileToSwitch` |
 | A group that is always open | `stolon-collapsible-section fixed`, whose header is a `div` with no icon, so it matches the collapsible sections around it |
 | A heading inside a section | `stolon-subsection-title` |
 | An ordered setup | `stolon-collapsible-section numbered`, which Stolon numbers in order |

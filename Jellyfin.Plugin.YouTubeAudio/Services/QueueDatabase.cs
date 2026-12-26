@@ -17,9 +17,9 @@ namespace Jellyfin.Plugin.YouTubeAudio.Services;
 /// <summary>
 /// SQLite database for tracking download queue items.
 /// </summary>
-public sealed class QueueDatabase : IDisposable
+public sealed partial class QueueDatabase : IDisposable
 {
-    private const int SchemaVersion = 5;
+    private const int SchemaVersion = 7;
 
     // Every migration so far only adds columns and tables, so any version can read what this one writes.
     private const int MinReaderSchemaVersion = 1;
@@ -51,7 +51,7 @@ public sealed class QueueDatabase : IDisposable
         ";
 
     // Column order must match ReadQueueItem.
-    private const string SelectColumns = "Id, Url, Title, FileName, Status, ErrorMessage, CreatedAt, UpdatedAt, Artist, Album, Year, UserTitled, Source, SourceTrack, MatchNote";
+    private const string SelectColumns = "Id, Url, Title, FileName, Status, ErrorMessage, CreatedAt, UpdatedAt, Artist, Album, Year, UserTitled, Source, SourceTrack, MatchNote, Kind, Video";
 
     private readonly ILogger<QueueDatabase> _logger;
     private readonly string _dbPath;
@@ -91,8 +91,8 @@ public sealed class QueueDatabase : IDisposable
 
             using var cmd = _connection!.CreateCommand();
             cmd.CommandText = @"
-                INSERT INTO QueueItems (Id, Url, Title, FileName, Status, ErrorMessage, CreatedAt, UpdatedAt, Artist, Album, Year, UserTitled, Source, SourceTrack, MatchNote)
-                VALUES (@Id, @Url, @Title, @FileName, @Status, @ErrorMessage, @CreatedAt, @UpdatedAt, @Artist, @Album, @Year, @UserTitled, @Source, @SourceTrack, @MatchNote)";
+                INSERT INTO QueueItems (Id, Url, Title, FileName, Status, ErrorMessage, CreatedAt, UpdatedAt, Artist, Album, Year, UserTitled, Source, SourceTrack, MatchNote, Kind, Video)
+                VALUES (@Id, @Url, @Title, @FileName, @Status, @ErrorMessage, @CreatedAt, @UpdatedAt, @Artist, @Album, @Year, @UserTitled, @Source, @SourceTrack, @MatchNote, @Kind, @Video)";
             cmd.Parameters.AddWithValue("@Id", item.Id);
             cmd.Parameters.AddWithValue("@Url", item.Url);
             cmd.Parameters.AddWithValue("@Title", (object?)item.Title ?? DBNull.Value);
@@ -108,9 +108,53 @@ public sealed class QueueDatabase : IDisposable
             cmd.Parameters.AddWithValue("@Source", (object?)item.Source ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@SourceTrack", item.SourceTrack == null ? DBNull.Value : JsonSerializer.Serialize(item.SourceTrack));
             cmd.Parameters.AddWithValue("@MatchNote", (object?)item.MatchNote ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@Kind", (int)item.Kind);
+            cmd.Parameters.AddWithValue("@Video", item.Video == null ? DBNull.Value : JsonSerializer.Serialize(item.Video));
             cmd.ExecuteNonQuery();
         }
     }
+
+    /// <summary>
+    /// Marks items as queued by an approved user, whose downloads have their own automatic import settings.
+    /// </summary>
+    /// <param name="ids">The item IDs.</param>
+    public void MarkFromUser(IReadOnlyCollection<string> ids)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+
+        lock (_writeLock)
+        {
+            ThrowIfDisposed();
+            EnsureConnection();
+
+            using var transaction = _connection!.BeginTransaction();
+            foreach (var id in ids)
+            {
+                using var cmd = _connection.CreateCommand();
+                cmd.Transaction = transaction;
+                cmd.CommandText = "UPDATE QueueItems SET FromUser = 1 WHERE Id = @Id";
+                cmd.Parameters.AddWithValue("@Id", id);
+                cmd.ExecuteNonQuery();
+            }
+
+            transaction.Commit();
+        }
+    }
+
+    /// <summary>
+    /// Returns whether an approved user queued an item. When it cannot be read, the answer is that one did.
+    /// </summary>
+    /// <param name="id">The item ID.</param>
+    public bool IsFromUser(string id)
+        => ExecuteRead(
+            () =>
+            {
+                using var cmd = _connection!.CreateCommand();
+                cmd.CommandText = "SELECT FromUser FROM QueueItems WHERE Id = @Id";
+                cmd.Parameters.AddWithValue("@Id", id);
+                return cmd.ExecuteScalar() is long value && value != 0;
+            },
+            true);
 
     /// <summary>
     /// Gets all queue items ordered by creation date descending.
@@ -212,6 +256,30 @@ public sealed class QueueDatabase : IDisposable
             cmd.Parameters.AddWithValue("@Title", title);
             cmd.Parameters.AddWithValue("@UpdatedAt", UtcTime.Format(DateTime.UtcNow));
             cmd.Parameters.AddWithValue("@Id", id);
+            cmd.ExecuteNonQuery();
+        }
+    }
+
+    /// <summary>
+    /// Saves a video's title, details and note.
+    /// </summary>
+    public void UpdateVideo(QueueItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        lock (_writeLock)
+        {
+            ThrowIfDisposed();
+            EnsureConnection();
+
+            using var cmd = _connection!.CreateCommand();
+            cmd.CommandText = "UPDATE QueueItems SET Title = @Title, UserTitled = @UserTitled, Video = @Video, MatchNote = @MatchNote, UpdatedAt = @UpdatedAt WHERE Id = @Id";
+            cmd.Parameters.AddWithValue("@Title", (object?)item.Title ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@UserTitled", item.UserTitled ? 1 : 0);
+            cmd.Parameters.AddWithValue("@Video", item.Video == null ? DBNull.Value : JsonSerializer.Serialize(item.Video));
+            cmd.Parameters.AddWithValue("@MatchNote", (object?)item.MatchNote ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@UpdatedAt", UtcTime.Format(DateTime.UtcNow));
+            cmd.Parameters.AddWithValue("@Id", item.Id);
             cmd.ExecuteNonQuery();
         }
     }
@@ -734,10 +802,13 @@ public sealed class QueueDatabase : IDisposable
                 UserTitled INTEGER NOT NULL DEFAULT 0,
                 Source TEXT,
                 SourceTrack TEXT,
-                MatchNote TEXT
+                MatchNote TEXT,
+                Kind INTEGER NOT NULL DEFAULT 0,
+                Video TEXT,
+                FromUser INTEGER NOT NULL DEFAULT 0
             );
             CREATE INDEX IF NOT EXISTS idx_queue_status ON QueueItems(Status);
-        " + PlaylistSchema;
+        " + PlaylistSchema + WatchSchema;
         cmd.ExecuteNonQuery();
     }
 
@@ -781,6 +852,25 @@ public sealed class QueueDatabase : IDisposable
             cmd.CommandText = PlaylistSchema;
             cmd.ExecuteNonQuery();
             _logger.LogInformation("Migrated queue database to schema v5 (added playlist targets)");
+        }
+
+        if (fromVersion < 6)
+        {
+            using var cmd = _connection!.CreateCommand();
+            cmd.CommandText = @"
+                ALTER TABLE QueueItems ADD COLUMN Kind INTEGER NOT NULL DEFAULT 0;
+                ALTER TABLE QueueItems ADD COLUMN Video TEXT;
+            ";
+            cmd.ExecuteNonQuery();
+            _logger.LogInformation("Migrated queue database to schema v6 (added Kind, Video)");
+        }
+
+        if (fromVersion < 7)
+        {
+            using var cmd = _connection!.CreateCommand();
+            cmd.CommandText = "ALTER TABLE QueueItems ADD COLUMN FromUser INTEGER NOT NULL DEFAULT 0;" + WatchSchema;
+            cmd.ExecuteNonQuery();
+            _logger.LogInformation("Migrated queue database to schema v7 (added FromUser and watched playlists)");
         }
     }
 
@@ -846,7 +936,9 @@ public sealed class QueueDatabase : IDisposable
             UserTitled = !reader.IsDBNull(11) && reader.GetInt32(11) != 0,
             Source = reader.IsDBNull(12) ? null : reader.GetString(12),
             SourceTrack = reader.IsDBNull(13) ? null : DeserializeTrack(reader.GetString(13)),
-            MatchNote = reader.IsDBNull(14) ? null : reader.GetString(14)
+            MatchNote = reader.IsDBNull(14) ? null : reader.GetString(14),
+            Kind = (MediaKind)reader.GetInt32(15),
+            Video = reader.IsDBNull(16) ? null : DeserializeVideo(reader.GetString(16))
         };
     }
 
@@ -861,6 +953,18 @@ public sealed class QueueDatabase : IDisposable
             JellyfinPlaylistId = reader.IsDBNull(4) ? null : reader.GetString(4),
             CreatedAt = reader.GetString(5)
         };
+    }
+
+    private static VideoInfo? DeserializeVideo(string json)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<VideoInfo>(json);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
     }
 
     private static PlaylistTrack? DeserializeTrack(string json)

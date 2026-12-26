@@ -17,7 +17,7 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.YouTubeAudio.Api;
 
 /// <summary>
-/// API controller for YouTube Audio plugin operations.
+/// API controller for the plugin's queue, song imports and settings.
 /// </summary>
 [ApiController]
 [Authorize(Policy = "RequiresElevation")]
@@ -53,18 +53,20 @@ public class YouTubeAudioController : ControllerBase
     /// <summary>
     /// Queues a YouTube URL for download.
     /// </summary>
-    /// <param name="request">The request containing the YouTube URL.</param>
+    /// <param name="request">The YouTube URL, and whether to download it as audio or video.</param>
     /// <param name="cancellationToken">Cancellation token tied to the HTTP request.</param>
-    /// <returns>List of created queue items.</returns>
+    /// <returns>The created queue items, and how many videos were left out as duplicates.</returns>
     [HttpPost("Queue")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<List<QueueItemDto>>> QueueUrl([FromBody] QueueUrlRequest request, CancellationToken cancellationToken)
+    public async Task<ActionResult<QueueResult>> QueueUrl([FromBody] QueueUrlRequest request, CancellationToken cancellationToken)
     {
         try
         {
-            var items = await _downloadService.QueueUrlAsync(request.Url, cancellationToken).ConfigureAwait(false);
-            return Ok(items);
+            var result = request.Kind == MediaKind.Video
+                ? await _downloadService.QueueVideosAsync(request.Url, request.Video, null, 0, cancellationToken).ConfigureAwait(false)
+                : new QueueResult { Items = await _downloadService.QueueUrlAsync(request.Url, cancellationToken).ConfigureAwait(false) };
+            return Ok(result);
         }
         catch (ArgumentException ex)
         {
@@ -674,7 +676,7 @@ public class YouTubeAudioController : ControllerBase
     {
         try
         {
-            var message = await _downloadService.UpdateYtDlpAsync(StolonTranslations.RequestLanguage(Request), HttpContext.RequestAborted).ConfigureAwait(false);
+            var message = await _downloadService.UpdateYtDlpAsync(StolonTranslations.RequestLanguage(Request), cancellationToken: HttpContext.RequestAborted).ConfigureAwait(false);
             return Ok(new { Success = true, Message = message });
         }
         catch (InvalidOperationException ex)

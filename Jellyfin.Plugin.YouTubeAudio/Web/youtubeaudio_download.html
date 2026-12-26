@@ -6,10 +6,17 @@
         <div class="content-primary">
             <form id="YouTubeAudioDownloadForm">
                 <div class="verticalSection verticalSection-extrabottompadding">
-                    <div class="fieldDescription" data-str="DownloadIntro">Queues songs to download as audio, ready to tag and import in Import.</div>
+                    <div class="fieldDescription" data-str="DownloadIntro">Queues songs and videos. They download from Queue and import from Import.</div>
+
+                    <!-- Kind -->
+                    <!-- The large Audio and Video buttons choose what to download, and everything below follows them. A kind that is off in Settings has none. -->
+                    <div id="downloadKind" class="yta-kind"></div>
+                    <div id="kindsOff" class="fieldDescription" data-str="MessageKindsOff" hidden>Audio and video downloads are both off. Turn one on in Settings.</div>
+
+                    <div id="downloadBody">
 
                     <!-- Sources -->
-                    <!-- Picks where songs come from, and shows that source's form below. -->
+                    <!-- Picks where songs come from, and shows that source's form below. A video only comes from a YouTube link, so these are for audio. -->
                     <div class="stolon-choice-group yta-source-choices" id="sourceChoices" role="radiogroup" aria-label="Source" data-str-label="LabelSource">
                         <label class="stolon-choice">
                             <input type="radio" name="downloadSource" value="youtube" />
@@ -34,11 +41,15 @@
                     </div>
 
                     <!-- YouTube -->
+                    <!-- A link to queue. A video also has its quality and file type. -->
                     <div class="yta-source-panel" id="panelYouTube" data-source="youtube">
                         <div class="inputContainer">
                             <label for="txtYouTubeUrl" data-str="LabelYouTubeUrl">YouTube URL</label>
                             <input is="emby-input" type="text" id="txtYouTubeUrl" placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ" />
-                            <div class="fieldDescription" data-str="YouTubeUrlHelp">A video or playlist link. Each video is queued to download as audio.</div>
+                            <div class="fieldDescription" id="youTubeUrlHelp" data-str="YouTubeUrlHelp">A video or playlist link. Each video is queued to download as audio.</div>
+                        </div>
+                        <div id="videoFields" hidden>
+                            <div id="videoFormat"></div>
                         </div>
                         <button is="emby-button" type="button" id="btnQueue" class="raised stolon-button stolon-primary stolon-small" disabled>
                             <span data-str="Queue">Queue</span>
@@ -64,13 +75,6 @@
                         <button is="emby-button" type="button" id="btnImportPlaylist" class="raised stolon-button stolon-primary stolon-small" disabled>
                             <span data-str="ButtonQueuePlaylist">Queue playlist</span>
                         </button>
-
-                        <!-- Playlist imports -->
-                        <!-- Jellyfin playlists that fill as their songs reach the library. -->
-                        <div id="playlistTargetsSection" hidden>
-                            <h3 class="stolon-subsection-title" data-str="HeaderPlaylistImports">Playlist imports in progress</h3>
-                            <div id="playlistTargets"></div>
-                        </div>
                     </div>
 
                     <!-- Replace a song -->
@@ -91,14 +95,13 @@
                         </button>
                     </div>
 
-                    <!-- Queue -->
-                    <!-- Songs waiting to download, downloading, downloaded, or failed. -->
-                    <div class="sectionTitleContainer flex align-items-center">
-                        <h2 class="sectionTitle" data-str="Queue">Queue</h2>
+                    <div class="yta-download-end">
+                        <button is="emby-button" type="button" id="btnViewQueue" class="raised stolon-button stolon-secondary stolon-small">
+                            <span data-str="ButtonViewQueue">View the queue</span>
+                        </button>
+                        <span id="downloadStatus" class="stolon-status-text" role="status"></span>
                     </div>
-                    <span id="queueStatus" class="stolon-status-text" role="status"></span>
-                    <div id="queueList"></div>
-
+                    </div>
                 </div>
             </form>
         </div>
@@ -111,5 +114,29 @@
         /* Example: <div class="yta-source-panel" data-source="youtube"></div> */
         .yta-source-choices,
         .yta-source-panel { margin-top: var(--stolon-gap-wide); }
+        #YouTubeAudioDownloadPage .yta-source-choices[hidden] { display: none; }
+
+        /* yta-kind */
+        /* The large Audio and Video buttons, side by side, spaced from the introduction above. Each has its icon over its name. */
+        /* Example: <div class="yta-kind"><div class="stolon-choice-group yta-kind-choices"></div></div> */
+        #YouTubeAudioDownloadPage .yta-kind { margin-top: var(--stolon-gap-wide); }
+        #YouTubeAudioDownloadPage .yta-kind-choices { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+        #YouTubeAudioDownloadPage .yta-kind-choices .stolon-choice { align-items: center; padding: var(--stolon-gap-wide); text-align: center; }
+        #YouTubeAudioDownloadPage .yta-kind-choices .stolon-choice[hidden] { display: none; }
+        #YouTubeAudioDownloadPage .yta-kind-choices .stolon-choice-name { font-size: 1.2em; }
+        #YouTubeAudioDownloadPage .yta-kind-icon { font-size: 2.6em; }
+
+        /* yta-download-end */
+        /* The way to the queue, with what the last download did. */
+        /* Example: <div class="yta-download-end"><span class="stolon-status-text"></span></div> */
+        #YouTubeAudioDownloadPage .yta-download-end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--stolon-gap-wide); margin-top: var(--stolon-gap-wide); }
+
+        /* yta-video-format */
+        /* The video quality and file type fields, two to a line, and one to a line on a phone. */
+        /* Example: <div class="yta-video-format"></div> */
+        #YouTubeAudioDownloadPage .yta-video-format { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--stolon-gap-wide); }
+        @media (max-width: 600px) {
+            #YouTubeAudioDownloadPage .yta-video-format { grid-template-columns: minmax(0, 1fr); }
+        }
     </style>
 </div>

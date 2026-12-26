@@ -1,4 +1,4 @@
-"""YouTube Audio screenshot server: jellyfin-web's CSS, the Stolon bundle the plugin references, the plugin's pages, and the
+"""YouTube screenshot server: jellyfin-web's CSS, the Stolon bundle the plugin references, the plugin's pages, and the
 user pages rendered through Stolon's status template the way StatusPage.Render does.
 
 Usage: python3 -I server.py 8857
@@ -21,6 +21,7 @@ def stolon_version():
 STOLONPKG = os.path.join(os.environ.get('NUGET_PACKAGES', os.path.expanduser('~/.nuget/packages')), 'siphonophore.stolon', stolon_version())
 STOLON = os.path.join(STOLONPKG, 'assets')
 STATUS = os.path.join(STOLONPKG, 'templates', 'status.html')
+WEBCLIENT = os.path.join(STOLONPKG, 'templates', 'webclient.html')
 for need, hint in ((STOLONPKG, 'restore the plugin (dotnet restore) so NuGet caches the Stolon package'),
                    (os.path.join(JF, 'index.html'), 'set JELLYFIN_WEB to a jellyfin-web folder')):
     if not os.path.exists(need):
@@ -36,8 +37,8 @@ QUEUE_ITEMS = [
     {'Title': 'Prelude in C Major, BWV 846', 'Artist': 'Johann Sebastian Bach', 'Album': 'The Well-Tempered Clavier, Book I', 'StatusCode': 0, 'Status': 'Waiting to download', 'Source': 'Spotify', 'CreatedAt': '3'},
     {'Title': 'Für Elise', 'Artist': 'Ludwig van Beethoven', 'Album': 'Piano Pieces', 'StatusCode': 2, 'Status': 'Downloaded, not yet added', 'Source': 'YouTube', 'CreatedAt': '4'},
     {'Title': 'Nocturne in E-flat Major, Op. 9 No. 2', 'Artist': 'Frédéric Chopin', 'Album': 'Nocturnes', 'StatusCode': 2, 'Status': 'Downloaded, not yet added', 'Source': 'Spotify', 'CreatedAt': '5'},
+    {'Title': 'Clair de lune, Live', 'Kind': 'Video', 'Artist': 'Piano Channel', 'Album': 'Evening Concerts', 'StatusCode': 0, 'Status': 'Waiting to download', 'Source': 'YouTube', 'CreatedAt': '9'},
     {'Title': 'Spring: I. Allegro', 'Artist': 'Antonio Vivaldi', 'Album': 'The Four Seasons', 'StatusCode': 0, 'Status': 'Waiting to download', 'Source': 'Apple Music', 'CreatedAt': '6'},
-    {'Title': 'Eine kleine Nachtmusik: I. Allegro', 'Artist': 'Wolfgang Amadeus Mozart', 'Album': 'Serenade No. 13', 'StatusCode': 0, 'Status': 'Waiting to download', 'Source': 'YouTube', 'CreatedAt': '7'},
     {'Title': 'Ave Maria', 'Artist': 'Franz Schubert', 'Album': 'Songs', 'StatusCode': 4, 'Status': 'Could not be downloaded', 'Source': 'Apple Music', 'CreatedAt': '8'},
 ]
 
@@ -104,6 +105,17 @@ def status_page(title, fragment):
         'SPINNER': '<div class="stolon-spinner" role="status" aria-label="Loading"></div>', 'BUTTON': '', 'CONTENT': fragment})
 
 
+def web_client_page(title, icon, fragment):
+    """Mirrors HostedPage's web client shell for the page at /youtube, linking the installed web client's stylesheets."""
+    links = ''.join('<link rel="stylesheet" href="web/%s" />' % name for name in stylesheets() if not name.startswith('themes/'))
+    values = dict.fromkeys(re.findall(r'\{\{([A-Z_]+)\}\}', open(WEBCLIENT, encoding='utf-8').read()), '')
+    values.update({
+        'LANGUAGE': 'en-us', 'ROOT': '../', 'SERVER_ID': 's1', 'TITLE': html.escape(title), 'WEB_CLIENT': links, 'ACCESS': 'user',
+        'GATE_HIDDEN': ' hidden', 'MARK': html.escape(title), 'MARK_ICON': icon, 'SERVER': 'Jellyfin', 'CONTENT': fragment,
+        'STYLESHEET': 'web/configurationpage?name=youtubeaudio_stolon.css', 'SCRIPT': './web/configurationpage?name=youtubeaudio_stolon.js'})
+    return fill(open(WEBCLIENT, encoding='utf-8').read(), values)
+
+
 def cover_svg(seed):
     palettes = [('#3a6ea5', '#7b4fd6'), ('#2a9d8f', '#1d3557'), ('#e76f51', '#6d597a'), ('#457b9d', '#a8dadc'), ('#8d5a97', '#e9c46a')]
     a, b = palettes[sum(map(ord, seed)) % len(palettes)]
@@ -149,14 +161,18 @@ class H(http.server.BaseHTTPRequestHandler):
             if os.path.splitext(n)[1] in ('.js', '.css'):
                 return self.file(os.path.join(REPO, n))
             return self.file(os.path.join(REPO, n + '.html'))
-        if lp == '/youtube/download':
-            return self.send(status_page('Download', open(os.path.join(REPO, 'youtubeaudio_download_public.html'), encoding='utf-8').read()), 'text/html; charset=utf-8')
+        if lp == '/youtube/':
+            return self.send(web_client_page('YouTube', 'smart_display', open(os.path.join(REPO, 'youtubeaudio_download_public.html'), encoding='utf-8').read()), 'text/html; charset=utf-8')
+        if lp == '/users/me':
+            return self.send('{"Id":"u5","Name":"taylor","Policy":{"IsAdministrator":false},"Configuration":{}}', 'application/json')
+        if lp in ('/userviews', '/users/u5/views'):
+            return self.send(json.dumps({'Items': [{'Id': 'L1', 'Name': 'Music', 'CollectionType': 'music', 'Type': 'CollectionFolder'}, {'Id': 'V1', 'Name': 'Home Videos', 'CollectionType': 'homevideos', 'Type': 'CollectionFolder'}]}), 'application/json')
         if lp == '/youtube/queue':
             return self.send(status_page('Queue', open(os.path.join(REPO, 'youtubeaudio_queue_public.html'), encoding='utf-8').read()), 'text/html; charset=utf-8')
         if lp == '/youtube/queue/items':
-            return self.send(json.dumps(QUEUE_ITEMS), 'application/json')
+            return self.send(json.dumps([{'Kind': 'Audio', **item} for item in QUEUE_ITEMS]), 'application/json')
         if lp == '/youtube/download/info':
-            return self.send('{"Approved":true}', 'application/json')
+            return self.send('{"Approved":true,"Audio":true,"Video":true}', 'application/json')
         if lp == '/youtube/download/artists':
             return self.send('["Johann Sebastian Bach"]', 'application/json')
         if lp == '/youtube/download/albums':
@@ -168,6 +184,8 @@ class H(http.server.BaseHTTPRequestHandler):
         if u.path.startswith('/api/YouTubeAudio/Downloads/'):
             if u.path.endswith('/Audio'):
                 return self.send(silence(), 'audio/wav')
+            return self.send(cover_svg(u.path), 'image/svg+xml')
+        if u.path.startswith('/api/YouTubeAudio/Videos/'):
             return self.send(cover_svg(u.path), 'image/svg+xml')
         if u.path.startswith('/jf/'):
             return self.file(os.path.join(JF, u.path[4:]))

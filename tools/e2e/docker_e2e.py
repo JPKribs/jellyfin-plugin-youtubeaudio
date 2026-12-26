@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-End-to-end test of the YouTube Audio plugin on a disposable Jellyfin Docker container.
+End-to-end test of the YouTube plugin on a disposable Jellyfin Docker container.
 
 Covers the paths that move or delete library data: an Apple Music library-export upload with
 playlist selection, duplicate rules against a pre-populated library, real YouTube search and
@@ -493,7 +493,7 @@ def main():
     print("== 8. A plain YouTube link gets its details and cover from Apple Music")
 
     def download_link():
-        lid = call("POST", "/YouTubeAudio/Queue", {"Url": LINK_URL})[0]["Id"]
+        lid = call("POST", "/YouTubeAudio/Queue", {"Url": LINK_URL})["Items"][0]["Id"]
         call("POST", "/YouTubeAudio/Queue/Process", {"Ids": [lid]})
         item = wait(lambda: (lambda i: i if i and i["StatusCode"] in (2, 4) else None)(
             next((i for i in queue() if i["Id"] == lid), None)), "link download", 300, 3)
@@ -614,7 +614,7 @@ def main():
     check("the song stays in its playlist", [t for t, _ in ltitles(favourites)] == [NEW, OWNED, UPGRADE, TITLE_TRACK], str([t for t, _ in ltitles(favourites)]))
 
     print("== 11. Cancel a running download; Reset queue removes cached files")
-    cid = call("POST", "/YouTubeAudio/Queue", {"Url": FIX_URL})[0]["Id"]
+    cid = call("POST", "/YouTubeAudio/Queue", {"Url": FIX_URL})["Items"][0]["Id"]
     call("POST", "/YouTubeAudio/Queue/Process", {"Ids": [cid]})
     state = wait(lambda: next((i["StatusCode"] for i in queue() if i["Id"] == cid and i["StatusCode"] != 0), None), "download to start", 120, 0.2)
     if state == 1:

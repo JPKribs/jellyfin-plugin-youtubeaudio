@@ -49,7 +49,7 @@ get_plugin_version() {
 # Get plugin info from build.yaml
 get_plugin_info() {
     local build_file="build.yaml"
-    local name="YouTube Audio"
+    local name="YouTube"
     local guid="7323ea64-a200-4265-ab8f-e7ae27d06c38"
 
     if [[ -f "$build_file" ]]; then
@@ -127,7 +127,7 @@ validate_resources() {
 
 # Main build process
 main() {
-    log "INFO" "Starting YouTube Audio Plugin build"
+    log "INFO" "Starting YouTube Plugin build"
 
     # Get version and plugin info once at the start
     log "INFO" "Reading version from build.yaml"

@@ -111,7 +111,7 @@ public sealed class QueueDatabaseTests : IDisposable
     }
 
     [Fact]
-    public void ExistingV5Database_KeepsRowsAndVersion()
+    public void DatabaseFromBeforeTheReaderMarker_KeepsRowsAndVersion()
     {
         var item = NewItem();
         using (var db = Open())
@@ -127,8 +127,53 @@ public sealed class QueueDatabaseTests : IDisposable
             Assert.NotNull(db.GetItemById(item.Id));
         }
 
-        Assert.Equal(5, Scalar(DbPath, "PRAGMA user_version"));
+        Assert.Equal(7, Scalar(DbPath, "PRAGMA user_version"));
         Assert.Equal(1, Scalar(DbPath, "SELECT Value FROM SchemaInfo WHERE Key = 'MinReaderVersion'"));
+    }
+
+    /// <summary>
+    /// A version 5 queue gains the video columns in place, and a version 5 build can still use the result.
+    /// True: its songs are still there as audio, and a video saves and reads back whole.
+    /// False: songs are lost, or a row written without the new columns cannot be read.
+    /// </summary>
+    [Fact]
+    public void Migration_FromV5_AddsVideoColumnsAndStaysReadableByV5()
+    {
+        var song = NewItem("https://youtu.be/abc");
+        using (var db = Open())
+        {
+            db.AddItem(song);
+        }
+
+        Execute(DbPath, "ALTER TABLE QueueItems DROP COLUMN Kind; ALTER TABLE QueueItems DROP COLUMN Video; ALTER TABLE QueueItems DROP COLUMN FromUser; DROP TABLE PlaylistWatches; DROP TABLE PlaylistWatchVideos; PRAGMA user_version = 5");
+
+        var video = NewItem("https://youtu.be/def");
+        video.Kind = MediaKind.Video;
+        video.Video = new VideoInfo { Channel = "Piano Channel", Options = new VideoOptions { Container = VideoContainer.Mkv, MaxHeight = 720 } };
+        using (var db = Open())
+        {
+            Assert.Equal(MediaKind.Audio, db.GetItemById(song.Id)!.Kind);
+            Assert.Null(db.GetItemById(song.Id)!.Video);
+            db.AddItem(video);
+            var read = db.GetItemById(video.Id)!;
+            Assert.Equal(MediaKind.Video, read.Kind);
+            Assert.Equal("Piano Channel", read.Video!.Channel);
+            Assert.Equal(VideoContainer.Mkv, read.Video.Options.Container);
+            Assert.Equal(720, read.Video.Options.MaxHeight);
+        }
+
+        // What a version 5 build runs: its own insert, which does not know the new columns.
+        Execute(DbPath, "INSERT INTO QueueItems (Id, Url, FileName, CreatedAt, UpdatedAt) VALUES ('v5', 'https://youtu.be/ghi', 'c.opus', '2026-01-01', '2026-01-01')");
+        Assert.True(Scalar(DbPath, "SELECT Value FROM SchemaInfo WHERE Key = 'MinReaderVersion'") <= 5);
+        using (var db = Open())
+        {
+            Assert.Equal(MediaKind.Audio, db.GetItemById("v5")!.Kind);
+            Assert.False(db.IsFromUser("v5"));
+            db.MarkFromUser(["v5"]);
+            Assert.True(db.IsFromUser("v5"));
+            Assert.False(db.IsFromUser(song.Id));
+            Assert.Empty(db.GetWatches());
+        }
     }
 
     [Fact]
@@ -166,8 +211,44 @@ public sealed class QueueDatabaseTests : IDisposable
             Assert.Null(db.GetItemById(item.Id));
         }
 
-        Assert.Equal(5, Scalar(DbPath, "PRAGMA user_version"));
+        Assert.Equal(7, Scalar(DbPath, "PRAGMA user_version"));
         Assert.Single(Directory.GetFiles(Path.GetDirectoryName(DbPath)!, "queue.db.newer-*"), f => !f.EndsWith("-wal", StringComparison.Ordinal) && !f.EndsWith("-shm", StringComparison.Ordinal));
+    }
+
+    // MARK: Watched playlists
+
+    /// <summary>
+    /// A watch and the videos it has dealt with are kept together, apart from every other watch.
+    /// True: it reads back whole, its videos can be replaced, and deleting it leaves the other one alone.
+    /// False: a deleted watch leaves its list behind, or one playlist hides another's videos.
+    /// </summary>
+    [Fact]
+    public void Watches_SaveChangeAndDelete()
+    {
+        using var db = Open();
+        var concerts = new PlaylistWatch { Id = "a", PlaylistId = "PL1", Name = "Concerts", Kind = MediaKind.Video, Enabled = true, CreatedAt = "2026-01-01T00:00:00Z" };
+        var songs = new PlaylistWatch { Id = "b", PlaylistId = "PL1", Name = "Songs", Kind = MediaKind.Audio, Enabled = false, CreatedAt = "2026-01-01T00:00:00Z" };
+        db.SaveWatch(concerts);
+        db.SaveWatch(songs);
+        db.AddWatchVideos("a", ["one", "two"], false);
+        db.AddWatchVideos("a", ["two", "three"], false);
+        db.AddWatchVideos("b", ["one"], false);
+
+        concerts.LastQueued = 3;
+        concerts.Error = "ErrorPlaylistUnavailable";
+        db.SaveWatch(concerts);
+
+        var read = db.GetWatches();
+        Assert.Equal(["Concerts", "Songs"], read.Select(w => w.Name));
+        Assert.Equal((MediaKind.Video, true, 3, "ErrorPlaylistUnavailable"), (read[0].Kind, read[0].Enabled, read[0].LastQueued, read[0].Error));
+        Assert.Equal(["one", "three", "two"], db.GetWatchVideos("a").Order(StringComparer.Ordinal));
+        db.AddWatchVideos("a", ["four"], true);
+        Assert.Equal(["four"], db.GetWatchVideos("a"));
+
+        db.DeleteWatch("a");
+        Assert.Equal(["b"], db.GetWatches().Select(w => w.Id));
+        Assert.Empty(db.GetWatchVideos("a"));
+        Assert.Equal(["one"], db.GetWatchVideos("b"));
     }
 
     // MARK: Playlist targets

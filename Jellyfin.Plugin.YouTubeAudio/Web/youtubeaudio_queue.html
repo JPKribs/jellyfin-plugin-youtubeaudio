@@ -1,0 +1,32 @@
+<div id="YouTubeAudioQueuePage" data-role="page"
+     class="page type-interior pluginConfigurationPage"
+     data-require="emby-input,emby-button"
+     data-controller="__plugin/youtubeaudio_queue.js">
+    <div data-role="content">
+        <div class="content-primary">
+            <div class="verticalSection verticalSection-extrabottompadding">
+                <div class="fieldDescription" data-str="QueueToolIntro">Shows what is waiting, downloading, and downloaded.</div>
+
+                <!-- Queue -->
+                <!-- Songs and videos waiting to download, downloading, downloaded, or failed. -->
+                <span id="queueStatus" class="stolon-status-text" role="status"></span>
+                <div id="queueList"></div>
+
+                <!-- Playlist imports -->
+                <!-- Jellyfin playlists that fill as their songs reach the library. -->
+                <div id="playlistTargetsSection" class="yta-playlist-targets" hidden>
+                    <h3 class="stolon-subsection-title" data-str="HeaderPlaylistImports">Playlist imports in progress</h3>
+                    <div id="playlistTargets"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <link rel="stylesheet" href="configurationpage?name=youtubeaudio_stolon.css">
+    <style>
+        /* yta-playlist-targets */
+        /* Spaces the playlist imports from the queue above them. */
+        /* Example: <div class="yta-playlist-targets"></div> */
+        #YouTubeAudioQueuePage .yta-playlist-targets { margin-top: var(--stolon-gap-wide); }
+    </style>
+</div>

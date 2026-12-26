@@ -30,7 +30,7 @@ Remove compatibility notes for versions the plugin no longer supports. The plugi
 ### Sentences
 
 * Use present tense and plain declarative sentences.
-* Describe the system in the third person. "YouTube Audio files the song under its album."
+* Describe the system in the third person. "YouTube files the song under its album."
 * Address the reader in the second person only in steps. "Select **Queue playlist**."
 * State one fact per sentence. Aim for 20 words or fewer and split anything over 30.
 * Use no contractions. Write "cannot", not "can't".
@@ -53,7 +53,7 @@ Remove compatibility notes for versions the plugin no longer supports. The plugi
 ### UI Names
 
 * Write a label exactly as the page shows it, in bold. **Playlist limit**.
-* Write a path through the UI with `>` between the steps, in bold. **Dashboard > YouTube Audio > Settings**.
+* Write a path through the UI with `>` between the steps, in bold. **Dashboard > YouTube > Settings**.
 * Write a tool as its label, in bold. **Dashboard**, **Download**, **Import**, **Settings**, **Troubleshooting**. Call it a tool, never a tab, and write "in **Download**", never "on the Download tab".
 * Quote on-screen messages in double quotes. "Download started."
 * Write routes, files, settings keys, and values in code. `POST /YouTubeAudio/Queue/Process`.
@@ -160,7 +160,7 @@ Give every admonition a short title.
 
 The README is a landing page. The docs site holds the detail.
 
-1. The icon, `<img src="docs/assets/icon.png" alt="YouTube Audio" width="96" align="left">`, then a one paragraph pitch and `<br clear="left">`.
+1. The icon, `<img src="docs/assets/icon.png" alt="YouTube" width="96" align="left">`, then a one paragraph pitch and `<br clear="left">`.
 2. `## Documentation`. One sentence on what the docs cover, a bold link to the site, then the repository URL for Jellyfin in a code block.
 3. Any closing section the owner keeps, unchanged.
 
@@ -184,7 +184,7 @@ Every capture is headless Chromium at 2x.
 | Kind | Size | How |
 | :--- | :--- | :--- |
 | Tool | 2360 wide | A 1180 px window, with the plugin's sidebar beside the tool, from the top of the page to its last element, with no Jellyfin header |
-| User page | The status card's width | The status card alone. `User-Download.png` is 840 wide from a 960 px window, and `Queue.png` is 1184 wide from a 640 px window |
+| User page | As noted | `User-Download.png` is 2360 wide, the whole page from a 1180 px window. `Public-Queue.png` is the status card alone, 1184 wide from a 640 px window |
 
 Keep each file's width when it is retaken. Its height follows the content.
 
@@ -194,9 +194,9 @@ The kit in `tools/screenshots/` captures every screenshot in `docs/screenshots/`
 
 | File | Does |
 | :--- | :--- |
-| `server.py` | Serves the [harness](testing.md#harness), each tool's HTML and JS from the repository, Stolon's assets from the NuGet package the csproj names, and jellyfin-web from the installed Jellyfin app. It renders `/YouTube/Download` and `/YouTube/Queue` through Stolon's status template the way the controller's `StatusPage.Render` does, and answers their API calls with generic songs |
+| `server.py` | Serves the [harness](testing.md#harness), each tool's HTML and JS from the repository, Stolon's assets from the NuGet package the csproj names, and jellyfin-web from the installed Jellyfin app. It renders `/youtube/` in Stolon's web client shell the way `HostedPage` does and `/YouTube/Queue` through its status template the way `StatusPage.Render` does, and answers their API calls with generic songs |
 | `harness.html`, `upgrade.js`, `stub.js` | Load the plugin's page under Jellyfin's real stylesheets, so the tool app draws its sidebar and its tools, upgrade its `emby-*` elements, and answer its API calls with a generic queue, downloaded files, playlist imports, users, and covers |
-| `shoot.mjs` | Captures **Dashboard**, **Download**, **Import**, **Settings**, **Troubleshooting**, **Queue**, and **User-Download** into `docs/screenshots/`. It opens each tool inside the tool app through `harness.html#/configurationpage?name=youtubeaudio&tool=<key>` |
+| `shoot.mjs` | Captures **Dashboard**, **Download**, **Import**, **Queue**, **Watch**, **Settings**, **Troubleshooting**, **Public-Queue**, and **User-Download** into `docs/screenshots/`. It opens each tool inside the tool app through `harness.html#/configurationpage?name=youtubeaudio&tool=<key>` |
 
 Run the kit from its folder. Set `PLAYWRIGHT_CORE` to playwright-core's `index.mjs`, `CHROMIUM` to a Chromium binary, and `JELLYFIN_WEB` to a jellyfin-web folder other than the macOS app's when the defaults do not fit.
 
@@ -205,7 +205,7 @@ python3 -I server.py 8857 &
 PLAYWRIGHT_CORE=/path/to/node_modules/playwright-core/index.mjs node shoot.mjs
 ```
 
-`node shoot.mjs Import` retakes one shot. Each run prints the size and any page error of each shot. Look at every PNG it writes before committing it. A shot that matches the committed one byte for byte, or differs only in the **Queue** card's update time, needs no commit.
+`node shoot.mjs Import` retakes one shot. Each run prints the size and any page error of each shot. Look at every PNG it writes before committing it. A shot that matches the committed one byte for byte, or differs only in the **Public-Queue** card's update time, needs no commit.
 
 ### Names and Placement
 
@@ -240,7 +240,7 @@ The server answers at http://localhost:8097, and the run's throwaway logins are 
 ./build.sh
 ```
 
-The zip lands in `dist/`. Unzip it into `<config>/plugins/YouTube Audio_<version>/` on any Jellyfin 12.4 server and restart the server.
+The zip lands in `dist/`. Unzip it into `<config>/plugins/YouTube_<version>/` on any Jellyfin 12.4 server and restart the server.
 
 ## Building the Docs
 

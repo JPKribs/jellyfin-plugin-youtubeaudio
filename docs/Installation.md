@@ -13,7 +13,7 @@ https://raw.githubusercontent.com/JPKribs/jellyfin-plugin-youtubeaudio/master/ma
 ## Install the plugin
 
 1. Open the **Catalog** tab in the Plugins section.
-2. Find **YouTube Audio** and click **Install**.
+2. Find **YouTube** and click **Install**.
 3. Wait for the installation to complete.
 
 ## Restart Jellyfin
@@ -22,6 +22,6 @@ Restart your Jellyfin server completely and wait for it to start up.
 
 ## Check it works
 
-Go to **Dashboard > Plugins > YouTube Audio** and confirm the configuration page loads.
+Go to **Dashboard > Plugins > YouTube** and confirm the configuration page loads.
 
 Next: [Settings](Settings.md).

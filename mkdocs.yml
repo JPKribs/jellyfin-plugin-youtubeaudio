@@ -1,8 +1,8 @@
-site_name: YouTube Audio
-site_description: A Jellyfin plugin to download audio tracks from YouTube URLs or playlists and import them into a Jellyfin music library.
-site_url: https://jpkribs.github.io/jellyfin-plugin-youtubeaudio/
-repo_url: https://github.com/JPKribs/jellyfin-plugin-youtubeaudio
-repo_name: JPKribs/jellyfin-plugin-youtubeaudio
+site_name: YouTube
+site_description: A Jellyfin plugin to download audio and video from YouTube links and playlists and import them into Jellyfin libraries.
+site_url: https://jpkribs.github.io/jellyfin-plugin-youtube/
+repo_url: https://github.com/JPKribs/jellyfin-plugin-youtube
+repo_name: JPKribs/jellyfin-plugin-youtube
 edit_uri: edit/master/docs/
 docs_dir: docs
 
@@ -46,7 +46,9 @@ nav:
   - Getting started:
       - Settings: Settings.md
       - Download: Download.md
+      - Queue: Queue.md
       - Import: Import.md
+      - Watch: Watch.md
       - Dashboard: Dashboard.md
       - Troubleshooting: Troubleshooting.md
       - Public queue: PublicQueue.md

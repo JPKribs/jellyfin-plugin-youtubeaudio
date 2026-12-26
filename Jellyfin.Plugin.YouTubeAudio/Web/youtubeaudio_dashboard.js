@@ -1,5 +1,5 @@
 // youtubeaudio_dashboard.js
-// Drives the Dashboard tool: one status card each for the queue, the files ready to import, the music library, and the approved users. Each card charts what it counts and opens the tool it sums up. The page only reads.
+// Drives the Dashboard tool: one status card each for the queue, the files ready to import, the watched playlists, the music library, the video library, and the approved users. A library whose kind is off in Settings has no card. Each card charts what it counts and opens the tool it sums up. The page only reads.
 
 import { createPage, createStatusCardGrid, openTool } from './configurationpage?name=youtubeaudio_shared.js';
 
@@ -17,7 +17,7 @@ function failedCard(t, card) {
 }
 
 // queueCard
-// Sums up the queue: how many songs are in it, with a column for each status.
+// Sums up the queue: how many songs and videos are in it, with a column for each status.
 //
 // Inputs
 // t [object]: The translations handle.
@@ -26,7 +26,7 @@ function failedCard(t, card) {
 // Output
 // [object]: The status card's options.
 export function queueCard(t, items) {
-    var card = { icon: 'download', title: t.tr('Queue'), tool: 'download' };
+    var card = { icon: 'schedule', title: t.tr('Queue'), tool: 'queue' };
     if (!items) return failedCard(t, card);
     function count(code) { return items.filter(function (item) { return item.StatusCode === code; }).length; }
     var waiting = count(0);
@@ -46,7 +46,7 @@ export function queueCard(t, items) {
 }
 
 // importCard
-// Sums up the downloaded files: how many wait to be imported, as one bar split into pending songs and duplicates the library already has.
+// Sums up the downloaded files: how many songs and videos wait to be imported, as one bar split into pending files and duplicates the library already has.
 //
 // Inputs
 // t [object]: The translations handle.
@@ -66,6 +66,34 @@ export function importCard(t, downloads) {
         segments: [
             { label: t.tr('LabelPending'), value: downloads.length - known, color: 'green' },
             { label: t.tr('LabelDuplicate'), value: known, color: 'orange' }
+        ]
+    });
+}
+
+// watchCard
+// Sums up the watched playlists: how many there are, as one bar split into the ones that work, the ones whose last check failed, and the ones that are off.
+//
+// Inputs
+// t [object]: The translations handle.
+// watches [object[]]: The watched playlists, or null when they could not be read.
+//
+// Output
+// [object]: The status card's options.
+export function watchCard(t, watches) {
+    var card = { icon: 'playlist_play', title: t.tr('LabelWatchedPlaylists'), tool: 'watch' };
+    if (!watches) return failedCard(t, card);
+    var off = watches.filter(function (w) { return !w.Enabled; }).length;
+    var failed = watches.filter(function (w) { return w.Enabled && w.Error; }).length;
+    var on = watches.length - off - failed;
+    return Object.assign(card, {
+        value: watches.length,
+        status: failed ? t.tr('HeaderError') : on ? t.tr('StatusOn') : t.tr('Off'),
+        statusColor: failed ? 'red' : on ? 'green' : 'gray',
+        legend: true,
+        segments: [
+            { label: t.tr('StatusOn'), value: on, color: 'green' },
+            { label: t.tr('HeaderError'), value: failed, color: 'red' },
+            { label: t.tr('Off'), value: off, color: 'gray' }
         ]
     });
 }
@@ -98,8 +126,35 @@ export function libraryCard(t, config, counts) {
     });
 }
 
+// videoLibraryCard
+// Sums up the home video library the videos import into: how many videos it holds, as one bar split into videos and folders.
+//
+// Inputs
+// t [object]: The translations handle.
+// config [object]: The plugin's configuration, or null when it could not be read.
+// counts [object]: The library's Videos and Folders, or null when they could not be read.
+//
+// Output
+// [object]: The status card's options.
+export function videoLibraryCard(t, config, counts) {
+    var card = { icon: 'video_library', title: t.tr('HeaderVideoLibrary'), tool: 'settings' };
+    if (!config) return failedCard(t, card);
+    if (!config.VideoLibraryId) return Object.assign(card, { value: 0, status: t.tr('StatusNotSet'), statusColor: 'orange', segments: [] });
+    if (!counts) return failedCard(t, card);
+    return Object.assign(card, {
+        value: counts.Videos,
+        status: t.tr('StatusReady'),
+        statusColor: 'green',
+        legend: true,
+        segments: [
+            { label: t.tr('HeaderVideos'), value: counts.Videos, color: 'blue' },
+            { label: t.tr('Folders'), value: counts.Folders, color: 'purple' }
+        ]
+    });
+}
+
 // usersCard
-// Sums up the approved users: how many there are, as one bar split into approved users, administrators, and everyone else.
+// Sums up the users approved for audio, video, or both: how many there are, as one bar split into approved users, administrators, and everyone else.
 //
 // Inputs
 // t [object]: The translations handle.
@@ -111,7 +166,7 @@ export function libraryCard(t, config, counts) {
 export function usersCard(t, config, users) {
     var card = { icon: 'group', title: t.tr('HeaderApprovedUsers'), tool: 'settings' };
     if (!config || !users) return failedCard(t, card);
-    var approved = (config.ApprovedUserIds || []).map(function (id) { return String(id).replace(/-/g, '').toLowerCase(); });
+    var approved = (config.ApprovedUserIds || []).concat(config.ApprovedVideoUserIds || []).map(function (id) { return String(id).replace(/-/g, '').toLowerCase(); });
     function isAdmin(user) { return !!(user.Policy && user.Policy.IsAdministrator); }
     function isApproved(user) { return !isAdmin(user) && approved.indexOf(String(user.Id).replace(/-/g, '').toLowerCase()) !== -1; }
     var picked = users.filter(isApproved);
@@ -161,6 +216,17 @@ export default function (view) {
         ]).then(function (counts) { return { Songs: counts[0], Albums: counts[1], Artists: counts[2] }; });
     }
 
+    // videoLibraryCounts
+    // Counts the videos and folders in the home video library the videos import into.
+    function videoLibraryCounts(config) {
+        if (!config || !config.VideoLibraryId) return Promise.resolve(null);
+        var id = config.VideoLibraryId;
+        return Promise.all([
+            total('Items', { ParentId: id, IncludeItemTypes: 'Video' }),
+            total('Items', { ParentId: id, IncludeItemTypes: 'Folder' })
+        ]).then(function (counts) { return { Videos: counts[0], Folders: counts[1] }; });
+    }
+
     // render
     // Reads everything the cards show and draws them.
     function render() {
@@ -171,16 +237,22 @@ export default function (view) {
             quiet(Shared.apiRequest('Downloads', 'GET')),
             config,
             quiet(config.then(libraryCounts)),
-            quiet(ApiClient.getUsers())
+            quiet(ApiClient.getUsers()),
+            quiet(Shared.apiRequest('Videos', 'GET')),
+            quiet(config.then(videoLibraryCounts)),
+            quiet(Shared.apiRequest('Watches', 'GET'))
         ]).then(function (results) {
             var queue = results[0] && (results[0].Items || []);
             var downloads = results[1] && (Array.isArray(results[1]) ? results[1] : (results[1].Items || []));
+            var videos = results[5] && (results[5].Items || []);
             var cards = [
                 queueCard(t, queue),
-                importCard(t, downloads),
-                libraryCard(t, results[2], results[3]),
+                importCard(t, downloads && videos ? downloads.concat(videos) : null),
+                watchCard(t, results[7]),
+                results[2] && results[2].AudioEnabled === false ? null : libraryCard(t, results[2], results[3]),
+                results[2] && results[2].VideoEnabled !== true ? null : videoLibraryCard(t, results[2], results[6]),
                 usersCard(t, results[2], results[4])
-            ].map(function (card) {
+            ].filter(Boolean).map(function (card) {
                 var key = card.tool;
                 card.onClick = function () { openTool(view, key); };
                 return card;

@@ -15,7 +15,7 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.YouTubeAudio.Services;
 
 /// <summary>
-/// Queries the local Jellyfin music libraries for artists, albums, songs, and covers, and asks for rescans.
+/// Lists the Jellyfin libraries files can go to, queries the music ones for artists, albums, songs, and covers, and asks for rescans.
 /// </summary>
 public class LibraryService
 {
@@ -39,13 +39,20 @@ public class LibraryService
     /// <summary>
     /// Gets all music libraries configured in Jellyfin.
     /// </summary>
-    public List<LibraryInfo> GetMusicLibraries()
+    public List<LibraryInfo> GetMusicLibraries() => GetLibraries(CollectionTypeOptions.music);
+
+    /// <summary>
+    /// Gets all home video libraries configured in Jellyfin.
+    /// </summary>
+    public List<LibraryInfo> GetVideoLibraries() => GetLibraries(CollectionTypeOptions.homevideos);
+
+    private List<LibraryInfo> GetLibraries(CollectionTypeOptions type)
     {
         try
         {
             var folders = _libraryManager.GetVirtualFolders();
             return folders
-                .Where(f => f.CollectionType == CollectionTypeOptions.music)
+                .Where(f => f.CollectionType == type)
                 .Select(f => new LibraryInfo
                 {
                     Id = f.ItemId,
@@ -56,7 +63,7 @@ public class LibraryService
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Failed to get music libraries");
+            _logger.LogWarning(ex, "Failed to get the {Type} libraries", type);
             return new List<LibraryInfo>();
         }
     }

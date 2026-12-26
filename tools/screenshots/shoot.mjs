@@ -1,4 +1,4 @@
-// Captures the docs screenshots at 2x: each tool at a 1180 px window, and the two user pages' status cards.
+// Captures the docs screenshots at 2x: each tool at a 1180 px window, the user page, and the public queue's status card.
 // Run python3 -I server.py 8857 in the background, then node shoot.mjs [file name ...] to take all or only the named ones.
 // Every PNG goes to docs/screenshots. PLAYWRIGHT_CORE points at playwright-core's index.mjs and CHROMIUM at the Chromium binary.
 import { existsSync } from 'node:fs';
@@ -28,12 +28,31 @@ const shots = [
     prep: async () => {}
   },
   {
+    file: 'Download-Video', tool: 'download', width: 1180,
+    prep: async () => { document.querySelectorAll('#downloadKind input')[1].click(); }
+  },
+  {
     file: 'Import', tool: 'import', width: 1180,
     prep: async () => {
       // Selects the first two files, so Import and Delete act on them.
       const boxes = [...document.querySelectorAll('.yta-import-row .yta-import-head input[type=checkbox]')];
       boxes.slice(0, 2).forEach((b) => { b.click(); });
     }
+  },
+  {
+    file: 'Import-Video', tool: 'import', width: 1180,
+    prep: async () => {
+      document.querySelector('#importKind [data-value=Video]').click();
+      document.querySelector('#videoImport .yta-import-row .yta-import-head input[type=checkbox]').click();
+    }
+  },
+  {
+    file: 'Queue', tool: 'queue', width: 1180,
+    prep: async () => {}
+  },
+  {
+    file: 'Watch', tool: 'watch', width: 1180,
+    prep: async () => {}
   },
   {
     file: 'Settings', tool: 'settings', width: 1180,
@@ -47,11 +66,11 @@ const shots = [
     prep: async () => {}
   },
   {
-    file: 'Queue', url: '/YouTube/Queue', width: 640, card: true,
+    file: 'Public-Queue', url: '/YouTube/Queue', width: 640, card: true,
     prep: async () => {}
   },
   {
-    file: 'User-Download', url: '/YouTube/Download', width: 960, card: true,
+    file: 'User-Download', url: '/youtube/', width: 1180, page: true,
     prep: async () => {
       const set = (id, v) => { const i = document.getElementById(id); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); };
       set('url', 'https://www.youtube.com/watch?v=aB3dE5fG7hJ');
@@ -70,7 +89,7 @@ for (const s of shots) {
   const ctx = await b.newContext({ viewport: { width: s.width, height: 900 }, deviceScaleFactor: 2 });
   // A sample signed in client entry for the local harness, so the user pages take their signed in path.
   await ctx.addInitScript((source) => {
-    localStorage.setItem('jellyfin_credentials', JSON.stringify({ Servers: [{ Id: 's1', AccessToken: 'sample-token', ManualAddress: location.origin }] }));
+    localStorage.setItem('jellyfin_credentials', JSON.stringify({ Servers: [{ Id: 's1', AccessToken: 'sampletoken00000000', UserId: 'u5', ManualAddress: location.origin }] }));
     if (source) localStorage.setItem('yta-download-source', source);
   }, s.source || null);
   const p = await ctx.newPage();
@@ -87,6 +106,8 @@ for (const s of shots) {
   if (s.card) {
     const r = await p.evaluate(() => { const c = document.querySelector('.stolon-status-page-card').getBoundingClientRect(); return { x: c.left, y: c.top + scrollY, w: c.width, h: c.height }; });
     clip = { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.w), height: Math.round(r.h) };
+  } else if (s.page) {
+    clip = { x: 0, y: 0, width: s.width, height: await p.evaluate(() => document.documentElement.scrollHeight) };
   } else {
     const bottom = await p.evaluate(() => {
       let max = 0;

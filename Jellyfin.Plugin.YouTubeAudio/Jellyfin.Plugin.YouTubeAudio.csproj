@@ -60,6 +60,25 @@
     <JellyfinString Include="Track" />
     <JellyfinString Include="TabDashboard" />
     <JellyfinString Include="TrackCount" />
+    <JellyfinString Include="Audio" />
+    <JellyfinString Include="DisablePlugin" />
+    <JellyfinString Include="Edit" />
+    <JellyfinString Include="EnablePlugin" />
+    <JellyfinString Include="Extras" />
+    <JellyfinString Include="Folders" />
+    <JellyfinString Include="HeaderVideos" />
+    <JellyfinString Include="LabelAudioCodec" />
+    <JellyfinString Include="LabelDate" />
+    <JellyfinString Include="LabelName" />
+    <JellyfinString Include="LabelSystem" />
+    <JellyfinString Include="LabelVideoCodec" />
+    <JellyfinString Include="Play" />
+    <JellyfinString Include="Quality" />
+    <JellyfinString Include="SubtitleLanguages" />
+    <JellyfinString Include="Subtitles" />
+    <JellyfinString Include="TasksMaintenanceCategory" Source="server" />
+    <JellyfinString Include="Video" />
+    <JellyfinString Include="Watch" />
   </ItemGroup>
 
   <ItemGroup>

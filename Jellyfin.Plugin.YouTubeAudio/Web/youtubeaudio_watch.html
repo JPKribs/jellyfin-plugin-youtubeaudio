@@ -1,0 +1,19 @@
+<div id="YouTubeAudioWatchPage" data-role="page"
+     class="page type-interior pluginConfigurationPage"
+     data-require="emby-input,emby-button"
+     data-controller="__plugin/youtubeaudio_watch.js">
+    <div data-role="content">
+        <div class="content-primary">
+            <div class="verticalSection verticalSection-extrabottompadding">
+                <div class="fieldDescription" id="watchIntro">Watches YouTube playlists and downloads what is added to them.</div>
+
+                <!-- Watched playlists -->
+                <!-- Every watched playlist, on or off, with how its last check went. -->
+                <span id="watchStatus" class="stolon-status-text" role="status"></span>
+                <div id="watchList"></div>
+            </div>
+        </div>
+    </div>
+
+    <link rel="stylesheet" href="configurationpage?name=youtubeaudio_stolon.css">
+</div>

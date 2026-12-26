@@ -9,7 +9,10 @@ public class PublicQueueItem
     /// <summary>Gets or sets the track title, or null before it is known.</summary>
     public string? Title { get; set; }
 
-    /// <summary>Gets or sets the artist, when known.</summary>
+    /// <summary>Gets or sets what the item downloads: Audio or Video.</summary>
+    public string Kind { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets the artist, or a video's channel, when known.</summary>
     public string? Artist { get; set; }
 
     /// <summary>Gets or sets the album, when known.</summary>

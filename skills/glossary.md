@@ -11,8 +11,8 @@ The agreed name for every concept in this plugin. The UI, the docs, messages, an
 
 | Term | Meaning | In Code | Not |
 | :--- | :--- | :--- | :--- |
-| Tool | One entry in the YouTube Audio page's sidebar, with its own page. **Dashboard**, **Download**, **Import**, **Settings**, and **Troubleshooting** | `getTools` | Tab, page, section |
-| Dashboard | The first tool, whose cards sum up the queue, the downloaded files, the music library, and the approved users | `youtubeaudio_dashboard` | Overview, home |
+| Tool | One entry in the YouTube page's sidebar, with its own page. **Dashboard**, **Download**, **Import**, **Settings**, and **Troubleshooting** | `getTools` | Tab, page, section |
+| Dashboard | The first tool, whose cards sum up the queue, the downloaded files, the libraries, and the approved users | `youtubeaudio_dashboard` | Overview, home |
 | Troubleshooting | The tool that holds **Reset queue** and **Reset cache** | `youtubeaudio_troubleshooting` | Maintenance, advanced |
 
 ## The Dashboard
@@ -25,7 +25,7 @@ The agreed name for every concept in this plugin. The UI, the docs, messages, an
 | Ready | The pill on **Import** while files wait, and on **Music library** while a library is picked | `StatusReady` | OK, good |
 | Not set | The pill on **Music library** while no library is picked | `StatusNotSet` | Missing, error |
 | On, Off | The pill on **Approved users**, on while any user is approved | `StatusOn`, `Off` | Enabled, disabled |
-| Approved | A user who is not an administrator and may queue songs | `ApprovedUserIds` | Allowed |
+| Approved | A user who is not an administrator and may queue downloads | `ApprovedUserIds`, `ApprovedVideoUserIds` | Allowed |
 | Administrators | The users who may always queue songs | `IsAdministrator` | Admins |
 | Others | The users who may not queue songs | `LabelOthers` | Rest |
 
@@ -41,13 +41,28 @@ The agreed name for every concept in this plugin. The UI, the docs, messages, an
 | Replace a song | Swaps a library song's audio for a different YouTube upload | `ReplaceSongRequest` | Redownload, overwrite |
 | Replacement | A queue item that overwrites a library song's file when imported | Source `replace` | Fix, swap |
 
+## Audio and Video
+
+| Term | Meaning | In Code | Not |
+| :--- | :--- | :--- | :--- |
+| Audio, Video | What a YouTube link downloads as, picked with a large button in **Download** and the user page, and a pill in **Import** | `MediaKind` | Music mode, type |
+| Song | An audio download, filed in the music library | `MediaKind.Audio` | Track, audio file |
+| Video | A video download, filed in the video library | `MediaKind.Video`, `VideoInfo` | Movie, clip |
+| Quality | The highest picture height to download | `VideoOptions.MaxHeight` | Resolution |
+| File type | MP4, MKV, or WebM | `VideoContainer` | Container, format |
+| Video name | The title as one safe name, shared by the video's folder and its files | `VideoName`, `VideoDestination` | File name, path |
+| Poster | A frame of the video cropped to 16:9, saved as `-poster.jpeg` | `SaveVideoPoster`, `DownloadService.SavePosterAsync` | Thumbnail, cover |
+| Duplicate video | A video whose name the queue or the video library already has | `QueueResult.Duplicates`, `ReplaceDuplicateVideos` | Copy, conflict |
+| Watched playlist | A YouTube playlist whose new videos are downloaded | `PlaylistWatch`, `PlaylistWatchService` | Subscription, follow |
+| Import automatically | Imports a download once it finishes, with one switch for each kind and one more for approved users' | `AutoImportService` | Auto-add |
+
 ## The Queue
 
 | Term | Meaning | In Code | Not |
 | :--- | :--- | :--- | :--- |
-| Queue | The songs waiting to download, downloading, downloaded, or failed, in **Download** | `QueueDatabase` | List, backlog |
+| Queue | The songs waiting to download, downloading, downloaded, or failed, in **Queue** | `QueueDatabase` | List, backlog |
 | Queue item | One song in the queue, drawn as a media card with its status and **Change link** | `QueueItem`, `renderQueueRow` | Job, task, entry |
-| Status cards | The cards above the queue in **Download**, one per status with its count, that each show only songs with that status. The **Dashboard** cards are status cards too, each with a pill and a chart | `QUEUE_STATES`, `createStatusCardGrid` | Count cards, tiles, filters |
+| Status cards | The cards above the queue in **Queue**, one per status with its count, that each show only songs with that status. The **Dashboard** cards are status cards too, each with a pill and a chart | `QUEUE_STATES`, `createStatusCardGrid` | Count cards, tiles, filters |
 | Download | Turns a queued song into an audio file in the download cache with yt-dlp | `DownloadService` | Fetch, rip |
 | Match | The YouTube upload a playlist track downloads from, found when it downloads | `YouTubeMatcher` | Hit, result |
 | Check match | The badge on a queue item whose match is worth a look, with its note | `MatchNote` | Warning, low confidence |
@@ -103,13 +118,17 @@ The [public queue](../docs/PublicQueue.md) names each status for any signed in u
 | Term | Meaning | In Code | Not |
 | :--- | :--- | :--- | :--- |
 | Target library | The music library imports are filed into | `MusicLibraryId` | Destination library |
+| Target video library | The home video library videos are filed into | `VideoLibraryId` | Movie library |
+| Video library path | The folder in that library videos are filed under | `VideoLibraryPath` | Output folder |
+| Extras | The Settings section for what is saved with each video | `SaveVideoNfo`, `SaveVideoPoster`, `VideoSubtitles` | Add-ons |
+| Sponsored parts | What SponsorBlock found, kept, marked as chapters, or removed | `SponsorBlockMode` | Ads |
 | Library path | The folder in that library imports are filed under | `MusicLibraryPath` | Root, output folder |
 | Download format | Opus, MP3, or M4A | `AudioFormat` | Codec, file type |
 | Album art | The Settings section that sets a generated cover's text lines and **Colors from** | `GeneratedCoverText`, `GeneratedCoverTextOrder`, `GeneratedCoverColors` | Cover settings |
 | Download cache | The folder downloaded files wait in until they are imported | `QueueDatabaseProvider.GetAudioCacheDirectory` | Staging, temp |
 | Cache directory override | A folder for the download cache instead of the Jellyfin data folder | `CacheDirectoryOverride` | Cache path |
-| Approved users | Users who may queue downloads from the user page, set in the Approved users section of Settings | `ApprovedUserIds` | Allowed users, whitelist |
-| User page | The page at `/YouTube/Download` where approved users queue links | `youtubeaudio_download_public.html` | Public download page, portal |
+| Approved users | Users who may queue audio, video, or both from the user page, set in Approved users under Audio and Video in Settings | `ApprovedUserIds`, `ApprovedVideoUserIds` | Allowed users, whitelist |
+| User page | The page at `/youtube`, which can be installed as an app, where approved users queue links | `youtubeaudio_download_public.html` | Public download page, portal |
 | Public queue | The read only queue at `/YouTube/Queue` for any signed in user | `youtubeaudio_queue_public.html`, `PublicQueueItem` | Status page, queue viewer |
 | Playlist limit | The most videos an approved user can queue from one playlist link | `MaxPublicPlaylistItems` | Cap, max items |
 | yt-dlp | The downloader the plugin fetches and keeps up to date | `ToolDownloads`, `YtDlpRunner` | youtube-dl, the tool |
