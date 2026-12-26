@@ -28,7 +28,7 @@ What is added while a playlist is off downloads at the first check after it is o
 
 ## When playlists are checked
 
-The **Check watched YouTube playlists** scheduled task checks every playlist that is on, once a day. Change its schedule in **Dashboard > Scheduled Tasks**, under **Maintenance**.
+The **Check watched YouTube playlists** scheduled task checks every playlist that is on, once a day. Change its schedule in **Dashboard > Scheduled Tasks**, under **Library**.
 
 New songs and videos download at once. They wait in [Import](Import.md) unless **Import automatically** is on for their kind in [Settings](Settings.md). A video whose name is taken is left out, as [Duplicate videos](Download.md#duplicate-videos) explains, and is not tried again.
 

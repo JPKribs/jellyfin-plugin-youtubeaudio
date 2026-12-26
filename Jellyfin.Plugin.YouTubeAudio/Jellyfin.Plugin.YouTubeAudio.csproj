@@ -76,6 +76,7 @@
     <JellyfinString Include="Quality" />
     <JellyfinString Include="SubtitleLanguages" />
     <JellyfinString Include="Subtitles" />
+    <JellyfinString Include="TasksLibraryCategory" Source="server" />
     <JellyfinString Include="TasksMaintenanceCategory" Source="server" />
     <JellyfinString Include="Video" />
     <JellyfinString Include="Watch" />

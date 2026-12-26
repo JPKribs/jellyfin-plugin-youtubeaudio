@@ -38,7 +38,7 @@ public sealed class WatchPlaylistsTask : PluginScheduledTask
     public override string Description => StolonTranslations.Get(TranslationKeys.TaskWatchPlaylistsDescription, StolonTranslations.ServerLanguage(_serverConfig));
 
     /// <inheritdoc />
-    public override string Category => StolonTranslations.Get(TranslationKeys.TasksMaintenanceCategory, StolonTranslations.ServerLanguage(_serverConfig));
+    public override string Category => StolonTranslations.Get(TranslationKeys.TasksLibraryCategory, StolonTranslations.ServerLanguage(_serverConfig));
 
     /// <inheritdoc />
     public override Task ExecuteAsync(IProgress<double> progress, CancellationToken cancellationToken) => _watches.CheckAllAsync(progress, cancellationToken);
